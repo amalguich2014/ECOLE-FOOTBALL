@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academy Manager | دخول النظام</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #7c3aed;
+            --dark: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0; padding: 0;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--dark);
+            /* خلفية بتأثير ضوئي احترافي */
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(124, 58, 237, 0.15) 0px, transparent 50%);
+            overflow: hidden;
+        }
+
+        .login-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px); /* تأثير الزجاج الضبابي */
+            padding: 50px 40px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-card h2 {
+            margin-bottom: 10px;
+            color: #fff;
+            font-weight: 900;
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+
+        .login-card p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+            text-align: right;
+        }
+
+        .login-card input:focus {
+            border-color: var(--primary);
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .login-card button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(79, 70, 229, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .login-card button:active {
+            transform: translateY(0);
+        }
+
+        .footer-note {
+            margin-top: 25px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        /* حركة اهتزاز عند الخطأ */
+        .shake {
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card" id="card">
+    <h2>Academy Manager</h2>
+    <p>أهلاً بك! سجل دخولك لإدارة الأكاديمية</p>
+    
+    <div class="input-wrapper">
+        <input type="text" id="username" placeholder="اسم المستخدم" autocomplete="off">
+    </div>
+    <div class="input-wrapper">
+        <input type="password" id="password" placeholder="كلمة المرور">
+    </div>
+    
+    <button onclick="login()">دخول النظام</button>
+    
+    <div class="footer-note">
+        جميع الحقوق محفوظة &copy; 2026
+    </div>
+</div>
+
+<script>
+function login(){
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+    const card = document.getElementById("card");
+
+    if(user === "admin" && pass === "123456"){
+        // تأثير خروج عند النجاح
+        card.style.transition = "0.5s";
+        card.style.opacity = "0";
+        card.style.transform = "scale(0.9)";
+        
+        localStorage.setItem("loggedIn", "true");
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 500);
+    } else {
+        // تأثير الاهتزاز عند الخطأ
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 400);
+        alert("خطأ في بيانات الدخول!");
+    }
+}
+
+// تفعيل زر Enter للدخول
+document.addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') login();
+});
+</script>
+
+</body>
+</html>
