@@ -1,0 +1,286 @@
+/* ================================
+   PRO FINANCE THEME (RTL/LTR)
+   Works with your existing HTML ONLY
+   No HTML changes required
+================================== */
+
+/* Base polish */
+html, body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Subtle background glow layers */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.25;
+  filter: blur(40px);
+}
+
+body::before {
+  background: radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.25), transparent 55%),
+              radial-gradient(circle at 80% 30%, rgba(251, 191, 36, 0.18), transparent 60%),
+              radial-gradient(circle at 50% 80%, rgba(34, 197, 94, 0.12), transparent 60%);
+}
+
+body::after {
+  opacity: 0.12;
+  background: radial-gradient(circle at 30% 70%, rgba(239, 68, 68, 0.20), transparent 55%),
+              radial-gradient(circle at 70% 80%, rgba(148, 163, 184, 0.18), transparent 65%);
+}
+
+/* Ensure content is above decorative layers */
+nav, main, .controls-container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Controls container: glass + better spacing */
+.controls-container {
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  padding: 10px;
+  border-radius: 18px;
+  box-shadow: 0 18px 45px rgba(0,0,0,0.25);
+}
+
+/* Buttons: micro-interactions */
+.control-btn {
+  border-radius: 16px !important; /* keep your circle size but soften */
+  box-shadow: 0 10px 25px rgba(37,99,235,0.25) !important;
+  transform: translateZ(0);
+}
+
+.control-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.control-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Sidebar: richer glass, subtle border, better scrolling */
+nav {
+  background: rgba(10, 16, 30, 0.78) !important;
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+
+/* Top identity area */
+.academy-identity-box {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)) !important;
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+}
+
+/* Logo: premium ring effect (works if logo shows) */
+#mainLogo {
+  box-shadow: 0 14px 35px rgba(0,0,0,0.35);
+  outline: 6px solid rgba(37, 99, 235, 0.12);
+}
+
+/* Sidebar links */
+nav ul li a {
+  position: relative;
+  border: 1px solid transparent;
+  background: rgba(255,255,255,0.00);
+  backdrop-filter: blur(0px);
+}
+
+nav ul li a:hover {
+  background: rgba(37, 99, 235, 0.18) !important;
+  border-color: rgba(37, 99, 235, 0.30);
+  transform: translateX(-2px);
+}
+
+[dir="ltr"] nav ul li a:hover {
+  transform: translateX(2px);
+}
+
+nav ul li a.active {
+  background: linear-gradient(90deg, rgba(37,99,235,0.95), rgba(59,130,246,0.75)) !important;
+  border-color: rgba(255,255,255,0.12);
+}
+
+/* Main spacing and typography */
+main {
+  padding-top: 55px !important;
+}
+
+.header-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px !important;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+}
+
+.header-box::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: radial-gradient(circle at 10% 10%, rgba(37,99,235,0.25), transparent 45%),
+              radial-gradient(circle at 90% 20%, rgba(251,191,36,0.15), transparent 55%);
+  opacity: 0.8;
+  z-index: 0;
+}
+
+.header-box > * {
+  position: relative;
+  z-index: 1;
+}
+
+.header-box h2 {
+  font-size: 1.7rem;
+  letter-spacing: 0.2px;
+  margin: 0 0 10px;
+}
+
+.header-box p {
+  margin: 0;
+  line-height: 1.8;
+  font-weight: 600;
+}
+
+/* Profit summary: nicer cards */
+.profit-summary-container {
+  gap: 18px !important;
+}
+
+.summary-mini-card {
+  border-radius: 22px !important;
+  box-shadow: 0 14px 45px rgba(0,0,0,0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.summary-mini-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 55%);
+  pointer-events: none;
+}
+
+.summary-mini-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(37,99,235,0.35) !important;
+}
+
+/* Icon circle: crisp */
+.summary-mini-card .icon-circle {
+  border-radius: 16px !important;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+}
+
+/* Values typography */
+.summary-mini-card .data h4 {
+  font-size: 1.35rem !important;
+  letter-spacing: 0.2px;
+}
+
+/* Finance cards: premium hover */
+.finance-grid {
+  gap: 22px !important;
+}
+
+.finance-card {
+  border-radius: 26px !important;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 18px 55px rgba(0,0,0,0.22);
+}
+
+.finance-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 15% 15%, rgba(37,99,235,0.12), transparent 45%),
+              radial-gradient(circle at 85% 25%, rgba(251,191,36,0.08), transparent 55%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.finance-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.finance-card:hover {
+  transform: translateY(-12px) scale(1.01);
+  border-color: rgba(37,99,235,0.45) !important;
+}
+
+.icon-box {
+  border-radius: 22px !important;
+  box-shadow: 0 14px 35px rgba(37,99,235,0.18);
+}
+
+.finance-card:hover .icon-box {
+  transform: rotate(-3deg) scale(1.04);
+}
+
+/* Button action look */
+.btn-action {
+  border-radius: 14px !important;
+  padding: 11px 22px !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+}
+
+.finance-card:hover .btn-action {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.18) !important;
+}
+
+/* Light theme refinement (uses your existing variables) */
+body[data-theme="light"] .controls-container {
+  background: rgba(255,255,255,0.65);
+  border-color: rgba(15,23,42,0.08);
+}
+
+body[data-theme="light"] nav {
+  background: rgba(255,255,255,0.78) !important;
+  border-color: rgba(15,23,42,0.08);
+}
+
+body[data-theme="light"] nav ul li a {
+  color: rgba(15,23,42,0.75) !important;
+}
+
+body[data-theme="light"] nav ul li a.active {
+  color: #fff !important;
+}
+
+body[data-theme="light"] .academy-identity-box {
+  background: rgba(15,23,42,0.03) !important;
+}
+
+body[data-theme="light"] #mainName {
+  color: rgba(15,23,42,0.95) !important;
+}
+
+/* Better mobile polish */
+@media (max-width: 992px) {
+  .controls-container {
+    border-radius: 16px;
+    padding: 8px;
+  }
+  .header-box {
+    border-radius: 20px !important;
+  }
+  .finance-card {
+    border-radius: 22px !important;
+  }
+}

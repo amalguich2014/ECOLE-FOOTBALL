@@ -1,0 +1,107 @@
+{
+  "players": [
+    {
+      "id": 1,
+      "name": "أحمد السوسي",
+      "team": "U11",
+      "birthdate": "2012-05-12",
+      "phone": "0600000001",
+      "email": "ahmed@example.com"
+    },
+    {
+      "id": 2,
+      "name": "ياسين العلوي",
+      "team": "U13",
+      "birthdate": "2010-08-20",
+      "phone": "0600000002",
+      "email": "yassine@example.com"
+    }
+  ],
+
+  "coaches": [
+    {
+      "id": 1,
+      "name": "محمد بنعمر",
+      "category": "U11",
+      "phone": "0611111111",
+      "email": "coach1@example.com"
+    },
+    {
+      "id": 2,
+      "name": "خالد المرزوقي",
+      "category": "U13",
+      "phone": "0611111112",
+      "email": "coach2@example.com"
+    }
+  ],
+
+  "schedules": [
+    {
+      "id": 1,
+      "day": "الاثنين",
+      "category": "U11",
+      "hour": "16:00",
+      "coach": "محمد بنعمر"
+    },
+    {
+      "id": 2,
+      "day": "الثلاثاء",
+      "category": "U13",
+      "hour": "17:00",
+      "coach": "خالد المرزوقي"
+    }
+  ],
+
+  "trainings": [
+    {
+      "id": 1,
+      "day": "الاثنين",
+      "category": "U11",
+      "coach": "محمد بنعمر",
+      "hour": "16:00",
+      "type": "Physique",
+      "notes": "جلسة قوة ولياقة"
+    },
+    {
+      "id": 2,
+      "day": "الثلاثاء",
+      "category": "U13",
+      "coach": "خالد المرزوقي",
+      "hour": "17:00",
+      "type": "Technique",
+      "notes": "تمارين مهارية"
+    }
+  ],
+
+  "fees": [
+    {
+      "id": 1,
+      "player": "أحمد السوسي",
+      "amount": 500,
+      "paid": 300
+    },
+    {
+      "id": 2,
+      "player": "ياسين العلوي",
+      "amount": 500,
+      "paid": 500
+    }
+  ],
+
+  "insurances": [
+    {
+      "id": 1,
+      "player": "أحمد السوسي",
+      "type": "تأمين رياضي سنوي",
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
+    {
+      "id": 2,
+      "player": "ياسين العلوي",
+      "type": "تأمين رياضي سنوي",
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    }
+  ]
+}

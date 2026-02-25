@@ -1,0 +1,285 @@
+:root{
+  --primary:#0d47a1;
+  --secondary:#00c853;
+  --warning:#ffa000;
+  --danger:#e53935;
+  --light:#f5f7fa;
+}
+
+*{font-family:'Cairo',sans-serif;box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(135deg,#e3f2fd,#f1f8e9)}
+header{background:var(--primary);color:#fff;padding:15px 20px;font-size:22px;font-weight:800}
+.layout{display:flex}
+aside{width:260px;background:#fff;min-height:100vh;box-shadow:0 0 20px rgba(0,0,0,.1)}
+aside h3{text-align:center;padding:20px;color:var(--primary)}
+aside a{display:block;padding:12px 20px;text-decoration:none;color:#333;font-weight:600}
+aside a:hover{background:var(--light);color:var(--primary)}
+main{flex:1;padding:25px}
+.card{background:#fff;border-radius:15px;padding:20px;margin-bottom:25px;box-shadow:0 10px 25px rgba(0,0,0,.1)}
+h2{color:var(--primary)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+input,select,textarea{padding:10px;border-radius:10px;border:1px solid #ccc}
+textarea{resize:none}
+button{border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}
+.btn-save{background:var(--secondary);color:#fff}
+.btn-edit{background:var(--warning);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+thead{background:var(--primary);color:#fff}
+th,td{padding:10px;text-align:center}
+.dashboard-buttons{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin-bottom:25px;
+}
+
+.dashboard-btn{
+  background:#ffffff;
+  border-radius:14px;
+  padding:18px;
+  text-align:center;
+  font-size:16px;
+  font-weight:600;
+  text-decoration:none;
+  color:#0d47a1;
+  box-shadow:0 6px 15px rgba(0,0,0,.1);
+  transition:.3s;
+}
+
+.dashboard-btn span{
+  display:block;
+  font-size:32px;
+  margin-bottom:8px;
+}
+
+.dashboard-btn:hover{
+  transform:translateY(-5px);
+  background:#e3f2fd;
+}
+
+
+<script src="assets-manager.js"></script>
+
+<style>
+    /* 🎨 لوحة الألوان الاحترافية المطورة (Glassmorphism) */
+    :root {
+        --primary: #0f172a;
+        --secondary: #3b82f6; /* أزرق مشرق وجذاب */
+        --accent: #f59e0b;    /* ذهبي للتنبيهات واللمسات الجمالية */
+        --success: #10b981;   /* أخضر زمردي */
+        --danger: #f43f5e;    /* أحمر وردي عصري */
+        --sidebar-width: 280px;
+        
+        /* تأثيرات الوضع الداكن الفخم */
+        --bg-body: radial-gradient(circle at top right, #1e293b, #080c14);
+        --card-bg: rgba(30, 41, 59, 0.45);
+        --header-bg: rgba(15, 23, 42, 0.6);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-alpha: rgba(255, 255, 255, 0.08);
+        --glass-blur: blur(12px);
+    }
+
+    [data-theme="light"] {
+        --bg-body: radial-gradient(circle at top right, #f1f5f9, #cbd5e1);
+        --card-bg: rgba(255, 255, 255, 0.8);
+        --header-bg: rgba(255, 255, 255, 0.5);
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border-alpha: rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    body {
+        font-family: 'Cairo', sans-serif;
+        background: var(--bg-body);
+        background-attachment: fixed;
+        margin: 0;
+        display: flex;
+        color: var(--text-main);
+        min-height: 100vh;
+    }
+
+    /* ✨ تصميم القائمة الجانبية الزجاجي العصري */
+    nav {
+        width: var(--sidebar-width);
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border-left: 1px solid var(--border-alpha);
+        height: 100vh;
+        position: fixed;
+        padding: 0 15px;
+        z-index: 1000;
+        box-shadow: 15px 0 35px rgba(0,0,0,0.3);
+    }
+
+    .academy-identity-box {
+        padding: 35px 10px;
+        background: linear-gradient(180deg, rgba(59, 130, 246, 0.15) 0%, transparent 100%);
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 25px;
+        border-bottom: 2px solid var(--secondary);
+    }
+
+    #mainLogo {
+        width: 85px; height: 85px;
+        border: 4px solid var(--secondary);
+        padding: 2px;
+        background: #fff;
+        box-shadow: 0 0 30px rgba(59, 130, 246, 0.6);
+        transform: rotate(-3deg);
+    }
+
+    /* 💎 روابط القائمة الجانبية بتأثير حركي انسيابي */
+    nav ul li a {
+        color: var(--text-muted);
+        padding: 15px 20px;
+        margin-bottom: 10px;
+        border-radius: 18px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+    }
+
+    nav ul li a i { font-size: 1.3rem; }
+
+    nav ul li a:hover, nav ul li a.active {
+        background: linear-gradient(135deg, var(--secondary), #1d4ed8);
+        color: white;
+        transform: scale(1.05) translateX(-8px);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    /* 🚀 تصميم المحتوى الرئيسي */
+    main {
+        flex: 1;
+        margin-right: var(--sidebar-width);
+        padding: 40px;
+    }
+
+    .header-top {
+        background: var(--header-bg);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--border-alpha);
+        padding: 25px 35px;
+        border-radius: 28px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    /* 📊 كروت الإحصائيات بتأثير نيون ناعم */
+    .stat-card {
+        background: var(--card-bg);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--border-alpha);
+        padding: 35px;
+        border-radius: 26px;
+        position: relative;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-15px);
+        border-color: var(--secondary);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    }
+
+    .stat-card .info span {
+        font-family: 'Changa', sans-serif;
+        font-size: 2.8rem;
+        font-weight: 800;
+        background: linear-gradient(to bottom, #fff, var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+    }
+
+    .stat-card i { 
+        font-size: 3rem; 
+        color: var(--secondary); 
+        filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.5));
+        opacity: 0.8;
+    }
+
+    /* ⚡ أزرار العمليات السريعة بتصميم حديث */
+    .quick-btn {
+        background: var(--card-bg);
+        border: 1px solid var(--border-alpha);
+        padding: 35px 20px;
+        border-radius: 28px;
+        text-decoration: none;
+    }
+
+    .quick-btn i {
+        width: 70px; height: 70px;
+        background: linear-gradient(145deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.05));
+        color: var(--secondary);
+        font-size: 2rem;
+        border-radius: 22px;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    .quick-btn:hover {
+        background: var(--secondary);
+        border-color: #fff;
+        transform: translateY(-10px) rotate(1deg);
+        color: white;
+    }
+
+    .quick-btn:hover i {
+        background: #fff;
+        color: var(--secondary);
+        transform: scale(1.1);
+    }
+
+    .quick-title {
+        color: var(--accent);
+        font-size: 1.5rem;
+        border-right: 6px solid var(--secondary);
+        padding-right: 20px;
+        margin: 45px 0 25px;
+        text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        display: block;
+    }
+
+    /* 🌗 زر تبديل الوضع العائم */
+    .mode-toggle {
+        left: 40px; top: 40px;
+        width: 55px; height: 55px;
+        background: linear-gradient(135deg, var(--secondary), #1d4ed8);
+        border: 2px solid rgba(255,255,255,0.2);
+        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.5);
+    }
+
+    /* تحسينات الشاشات المتوسطة والصغيرة */
+    @media (max-width: 992px) {
+        nav { width: 95px; padding: 10px; }
+        .identity-details, #mainName, nav ul li a span, .academy-identity-box { display: none; }
+        #mainLogo { width: 60px; height: 60px; display: block !important; margin: 10px auto; }
+        main { margin-right: 95px; padding: 25px; }
+        .header-top { padding: 15px; }
+        .mode-toggle { left: 20px; top: 20px; width: 45px; height: 45px; }
+    }
+</style>
+table th,table td{
+padding:10px;
+border-bottom:1px solid rgba(255,255,255,.1);
+text-align:center;
+font-weight:800;
+}
+
+.actionBtn{
+padding:6px 9px;
+border-radius:10px;
+cursor:pointer;
+border:none;
+font-weight:900;
+margin:2px;
+}
+
+.editBtn{background:#2563eb;color:white}
+.delBtn{background:#ef4444;color:white}
+.printBtn{background:#22c55e;color:white}
