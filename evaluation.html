@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام التقييم المتكامل | أكاديمية أمل كيش</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Changa:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #fbbf24;
+            --success: #10b981;
+            --tactic: #8b5cf6;
+            --danger: #ef4444;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --text-main: #f8fafc;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a, #000000);
+            background-attachment: fixed;
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header-title h2 {
+            font-family: 'Changa', sans-serif;
+            font-weight: 700;
+            font-size: 2.2rem;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+            margin: 0;
+        }
+
+        .eval-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            margin-top: 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--input-bg);
+            color: white;
+            font-family: 'Cairo';
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .section-title {
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .btn-group { display: flex; gap: 12px; margin-top: 25px; }
+        
+        .btn-save {
+            background: linear-gradient(135deg, var(--secondary), #1d4ed8);
+            color: white; border: none; padding: 15px; border-radius: 14px;
+            cursor: pointer; flex: 2; font-weight: 700; font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4); }
+
+        .btn-cancel {
+            background: #334155; color: white; border: none; padding: 15px;
+            border-radius: 14px; cursor: pointer; flex: 1; font-weight: 600;
+        }
+
+        /* تنسيق قسم الأنشطة المرافقة الجديد */
+        .activities-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .activity-item:last-child { border-bottom: none; }
+        .activity-item i { color: var(--accent); width: 20px; text-align: center; }
+
+        /* أشرطة التقدم */
+        .skill-bar-container { margin-bottom: 22px; }
+        .skill-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; }
+        
+        .bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            height: 14px;
+            border-radius: 50px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 50px;
+            transition: width 1.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            position: relative;
+        }
+
+        .bar-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 2s infinite;
+        }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .eval-table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .eval-table th {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--accent);
+            padding: 15px;
+            font-weight: 700;
+        }
+
+        .eval-table td {
+            padding: 15px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            height: 350px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .btn-switch {
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-switch.active {
+            background: var(--accent);
+            color: var(--primary);
+            border-color: var(--accent);
+        }
+
+        @keyframes shine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 968px) {
+            .eval-grid { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            body { background: white !important; color: black !important; padding: 0; }
+            .glass-card { background: white !important; color: black !important; border: 1px solid #000; box-shadow: none; border-radius: 0; }
+            .print-hide { display: none !important; }
+            .bar-bg { background: #f0f0f0 !important; border: 1px solid #ccc; }
+            .eval-table td, .eval-table th { color: black !important; border: 1px solid #000; }
+            .header-title h2 { color: black !important; }
+            .activities-box { border: 1px solid #000 !important; color: black !important; }
+            .activity-item i { color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">
+        <h2><i class="fas fa-chart-pie"></i> نظام التقييم الذكي - أكاديمية أمل كيش</h2>
+    </div>
+
+    <div class="eval-grid">
+        <div class="glass-card print-hide">
+            <h3 style="margin: 0 0 20px; color: var(--accent); font-family: 'Changa';"><i class="fas fa-user-edit"></i> لوحة المدرب</h3>
+            
+            <div id="ageCategoryInfo">
+                <h4 id="categoryTitle" style="margin:0; color:var(--accent);"></h4>
+                <p id="categoryFocus" style="margin:5px 0 0; font-size:0.85rem;"></p>
+            </div>
+
+            <label><i class="fas fa-users"></i> اللاعب المستهدف</label>
+            <select id="playerSelect" onchange="handlePlayerChange()">
+                <option value="">جاري تحميل القائمة...</option>
+            </select>
+
+            <div class="inputs-grid">
+                <div>
+                    <label><i class="fas fa-running"></i> المركز</label>
+                    <select id="playerPosition" onchange="toggleInputs()">
+                        <option value="player">لاعب ميدان</option>
+                        <option value="def">قلب دفاع</option>
+                        <option value="rb">دفاع أيمن</option>
+                        <option value="lb">دفاع أيسر</option>
+                        <option value="mid">وسط الميدان</option>
+                        <option value="rw">جناح أيمن</option>
+                        <option value="lw">جناح أيسر</option>
+                        <option value="st">رأس الحربة</option>
+                        <option value="gk">حارس مرمى</option>
+                    </select>
+                </div>
+                <div>
+                    <label><i class="fas fa-calendar-alt"></i> الفترة الزمنية</label>
+                    <input type="month" id="evalMonth">
+                </div>
+            </div>
+
+            <div id="fieldTech">
+                <div class="section-title" style="color: var(--secondary);"><i class="fas fa-star"></i> الكفاءة التقنية</div>
+                <div class="inputs-grid">
+                    <input type="number" id="t_control" placeholder="التحكم والكنترول">
+                    <input type="number" id="t_pass" placeholder="دقة التمرير">
+                    <input type="number" id="t_shoot" placeholder="إنهاء الهجمات">
+                    <input type="number" id="t_head" placeholder="اللعب بالرأس">
+                </div>
+            </div>
+
+            <div id="gkTech" class="hidden">
+                <div class="section-title" style="color: #06b6d4;"><i class="fas fa-hands-clapping"></i> مهارات الحراسة</div>
+                <div class="inputs-grid">
+                    <input type="number" id="gk_reflex" placeholder="سرعة رد الفعل">
+                    <input type="number" id="gk_cross" placeholder="التعامل مع العرضيات">
+                    <input type="number" id="gk_save" placeholder="التصدي للكرات">
+                    <input type="number" id="gk_feet" placeholder="اللعب بالقدمين">
+                </div>
+            </div>
+
+            <div class="section-title" style="color: var(--tactic);"><i class="fas fa-brain"></i> الوعي التكتيكي</div>
+            <div class="inputs-grid">
+                <input type="number" id="tac_pos" placeholder="التمركز الدفاعي">
+                <input type="number" id="tac_dec" placeholder="سرعة القرار">
+                <input type="number" id="tac_move" placeholder="التحرك بدون كرة">
+                <input type="number" id="tac_group" placeholder="اللعب الجماعي">
+            </div>
+
+            <div class="section-title" style="color: var(--success);"><i class="fas fa-bolt"></i> الجانب البدني والتربوي</div>
+            <div class="inputs-grid">
+                <input type="number" id="f_phys" placeholder="اللياقة البدنية">
+                <input type="number" id="p_spirit" placeholder="الانضباط والروح">
+            </div>
+
+            <label><i class="fas fa-comment-medical"></i> ملاحظات فنية للمدرب</label>
+            <textarea id="coachNotes" rows="3" placeholder="اكتب تقريرك المختصر هنا..."></textarea>
+            
+            <div class="btn-group">
+                <button class="btn-save" onclick="saveData()"><i class="fas fa-check-circle"></i> اعتماد التقييم</button>
+                <button class="btn-cancel" onclick="cancelEdit()">إلغاء</button>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <div class="report-header">
+                <h2 id="dispName" style="margin:0; font-family: 'Changa'; color: var(--accent);">تقرير الأداء الفني</h2>
+                <div style="margin-top: 10px;">
+                    <span id="dispCat" style="background: rgba(255,255,255,0.1); padding: 4px 12px; border-radius: 8px; font-size: 0.85rem; color: #cbd5e1;">--</span>
+                    <span id="dispMonth" style="margin-right: 10px; color: var(--secondary); font-weight: bold;">اختر لاعباً للمعاينة</span>
+                </div>
+            </div>
+
+            <div class="chart-switcher print-hide">
+                <button class="btn-switch active" onclick="changeChartType('radar', this)">راداري</button>
+                <button class="btn-switch" onclick="changeChartType('bar', this)">عمودي</button>
+                <button class="btn-switch" onclick="changeChartType('pie', this)">دائري</button>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+            <div class="skill-bar-container">
+                <div class="skill-label"><span><i class="fas fa-star" style="color:var(--secondary)"></i> المستوى التقني</span><span id="v_tech">0%</span></div>
+                <div class="bar-bg"><div id="b_tech" class="bar-fill" style="background: var(--secondary)"></div></div>
+            </div>
+            <div class="skill-bar-container">
+                <div class="skill-label"><span><i class="fas fa-brain" style="color:var(--tactic)"></i> المستوى التكتيكي</span><span id="v_tac">0%</span></div>
+                <div class="bar-bg"><div id="b_tac" class="bar-fill" style="background: var(--tactic)"></div></div>
+            </div>
+            <div class="skill-bar-container">
+                <div class="skill-label"><span><i class="fas fa-heartbeat" style="color:var(--success)"></i> الجاهزية البدنية</span><span id="v_phys">0%</span></div>
+                <div class="bar-bg"><div id="b_phys" class="bar-fill" style="background: var(--success)"></div></div>
+            </div>
+            <div class="skill-bar-container">
+                <div class="skill-label"><span><i class="fas fa-medal" style="color:var(--accent)"></i> السلوك والتربية</span><span id="v_psy">0%</span></div>
+                <div class="bar-bg"><div id="b_psy" class="bar-fill" style="background: var(--accent)"></div></div>
+            </div>
+
+            <table class="eval-table" id="detailsTable">
+                <thead>
+                    <tr>
+                        <th>التقني</th>
+                        <th>التكتيكي</th>
+                        <th>البدني</th>
+                        <th>التربوي</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="td_tech">-</td>
+                        <td id="td_tac">-</td>
+                        <td id="td_phys">-</td>
+                        <td id="td_psy">-</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="activities-box">
+                <div class="section-title" style="margin-top:0; font-size: 1rem; color: var(--accent);">
+                    <i class="fas fa-clipboard-list"></i> الأنشطة المرافقة
+                </div>
+                <div class="activity-item"><i class="fas fa-futbol"></i> مباريات ودية</div>
+                <div class="activity-item"><i class="fas fa-trophy"></i> دوريات داخلية</div>
+                <div class="activity-item"><i class="fas fa-campground"></i> تربصات تدريبية</div>
+                <div class="activity-item"><i class="fas fa-comments"></i> لقاءات مع أولياء الأمور</div>
+            </div>
+
+            <div class="controls-row print-hide" style="margin-top: 25px; display: flex; gap: 10px;">
+                <button class="btn-edit" onclick="editData()" style="flex:1; background:#64748b; color:white; border:none; padding:12px; border-radius:10px; cursor:pointer;"><i class="fas fa-edit"></i> تعديل</button>
+                <button class="btn-delete" onclick="deleteData()" style="flex:1; background:var(--danger); color:white; border:none; padding:12px; border-radius:10px; cursor:pointer;"><i class="fas fa-trash"></i> حذف</button>
+            </div>
+
+            <button onclick="window.print()" class="btn-save print-hide" style="background: white; color: var(--primary); border: none; margin-top: 20px; width: 100%;">
+                <i class="fas fa-file-pdf"></i> تصدير التقرير النهائي (PDF)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // المحرك البرمجي (نفس المنطق الأصلي)
+        const DB_NAME = "AmalGuichSystem"; 
+        const STORE_NAME = "players";
+        let db;
+        let myChart;
+        let currentChartType = 'radar';
+        let currentStats = [0, 0, 0, 0];
+
+        function initChart(type) {
+            if (myChart) myChart.destroy();
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = 'Cairo';
+
+            const config = {
+                type: type,
+                data: {
+                    labels: ['التقني', 'التكتيكي', 'البدني', 'التربوي'],
+                    datasets: [{
+                        label: 'معدل الأداء العام %',
+                        data: currentStats,
+                        backgroundColor: type === 'pie' ? 
+                            ['rgba(59, 130, 246, 0.7)', 'rgba(139, 92, 246, 0.7)', 'rgba(16, 185, 129, 0.7)', 'rgba(251, 191, 36, 0.7)'] : 
+                            'rgba(59, 130, 246, 0.2)',
+                        borderColor: type === 'pie' ? 'transparent' : '#3b82f6',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fbbf24',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { 
+                            display: type === 'pie',
+                            position: 'bottom'
+                        }
+                    },
+                    scales: type === 'radar' ? {
+                        r: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            angleLines: { color: 'rgba(255,255,255,0.05)' },
+                            pointLabels: { font: { size: 14, weight: '700' } },
+                            ticks: { display: false },
+                            suggestedMin: 0, suggestedMax: 100
+                        }
+                    } : type === 'bar' ? {
+                        y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { grid: { display: false } }
+                    } : {}
+                }
+            };
+            myChart = new Chart(ctx, config);
+        }
+
+        function changeChartType(type, btn) {
+            currentChartType = type;
+            document.querySelectorAll('.btn-switch').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            initChart(type);
+        }
+
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onsuccess = (e) => {
+            db = e.target.result;
+            loadPlayersFromDB();
+            initChart('radar');
+        };
+
+        function loadPlayersFromDB() {
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const store = tx.objectStore(STORE_NAME);
+            store.getAll().onsuccess = (ev) => {
+                const select = document.getElementById('playerSelect');
+                const players = ev.target.result;
+                select.innerHTML = '<option value="">-- اختر لاعب من المسجلين --</option>';
+                players.forEach(p => {
+                    select.innerHTML += `<option value="${p.id}" data-cat="${p.category}">${p.name}</option>`;
+                });
+            };
+        }
+
+        function handlePlayerChange() {
+            const select = document.getElementById('playerSelect');
+            const selectedOption = select.options[select.selectedIndex];
+            if(!select.value) return;
+            document.getElementById('dispCat').innerText = "الفئة: " + selectedOption.getAttribute('data-cat');
+            const month = document.getElementById('evalMonth').value;
+            if(month) showEvaluation(select.value, month);
+        }
+
+        function toggleInputs() {
+            const isGK = document.getElementById('playerPosition').value === 'gk';
+            document.getElementById('gkTech').classList.toggle('hidden', !isGK);
+            document.getElementById('fieldTech').classList.toggle('hidden', isGK);
+        }
+
+        function saveData() {
+            const pId = document.getElementById('playerSelect').value;
+            const month = document.getElementById('evalMonth').value;
+            if(!pId || !month) return alert("يرجى اختيار اللاعب والشهر");
+            const getV = (id) => parseInt(document.getElementById(id).value || 0);
+            const isGK = document.getElementById('playerPosition').value === 'gk';
+            const tech = isGK ? (getV('gk_reflex')+getV('gk_cross')+getV('gk_save')+getV('gk_feet'))/4 : (getV('t_control')+getV('t_pass')+getV('t_shoot')+getV('t_head'))/4;
+            const tac = (getV('tac_pos')+getV('tac_dec')+getV('tac_move')+getV('tac_group'))/4;
+            const finalData = { 
+                tech, tac, phys: getV('f_phys'), psy: getV('p_spirit'), 
+                notes: document.getElementById('coachNotes').value,
+                raw: { pos: document.getElementById('playerPosition').value, ...getRawInputs() }
+            };
+            localStorage.setItem(`eval_${pId}_${month}`, JSON.stringify(finalData));
+            showEvaluation(pId, month);
+            alert("تم حفظ التقييم بنجاح");
+        }
+
+        function getRawInputs() {
+            const ids = ['t_control','t_pass','t_shoot','t_head','gk_reflex','gk_cross','gk_save','gk_feet','tac_pos','tac_dec','tac_move','tac_group','f_phys','p_spirit'];
+            let r = {}; ids.forEach(id => r[id] = document.getElementById(id).value); return r;
+        }
+
+        function showEvaluation(pId, month) {
+            const data = JSON.parse(localStorage.getItem(`eval_${pId}_${month}`));
+            if(!data) { resetBars(); return; }
+            document.getElementById('dispName').innerText = document.getElementById('playerSelect').options[document.getElementById('playerSelect').selectedIndex].text;
+            document.getElementById('dispMonth').innerText = "تقرير شهر: " + month;
+            updateBar('tech', data.tech); updateBar('tac', data.tac); updateBar('phys', data.phys); updateBar('psy', data.psy);
+            document.getElementById('td_tech').innerText = Math.round(data.tech) + "%";
+            document.getElementById('td_tac').innerText = Math.round(data.tac) + "%";
+            document.getElementById('td_phys').innerText = Math.round(data.phys) + "%";
+            document.getElementById('td_psy').innerText = Math.round(data.psy) + "%";
+            currentStats = [data.tech, data.tac, data.phys, data.psy];
+            myChart.data.datasets[0].data = currentStats;
+            myChart.update();
+        }
+
+        function updateBar(id, v) {
+            document.getElementById(`v_${id}`).innerText = Math.round(v) + "%";
+            document.getElementById(`b_${id}`).style.width = v + "%";
+        }
+
+        function resetBars() {
+            currentStats = [0, 0, 0, 0];
+            myChart.data.datasets[0].data = currentStats;
+            myChart.update();
+            ['tech','tac','phys','psy'].forEach(id => updateBar(id, 0));
+        }
+
+        function editData() {
+            const pId = document.getElementById('playerSelect').value;
+            const month = document.getElementById('evalMonth').value;
+            const data = JSON.parse(localStorage.getItem(`eval_${pId}_${month}`));
+            if(!data) return alert("لا يوجد تقييم لتعديله");
+            const r = data.raw;
+            document.getElementById('playerPosition').value = r.pos; toggleInputs();
+            Object.keys(r).forEach(key => { if(document.getElementById(key)) document.getElementById(key).value = r[key]; });
+        }
+
+        function deleteData() {
+            const pId = document.getElementById('playerSelect').value;
+            const month = document.getElementById('evalMonth').value;
+            if(confirm("هل أنت متأكد من حذف هذا التقييم؟")) {
+                localStorage.removeItem(`eval_${pId}_${month}`);
+                resetBars();
+                alert("تم الحذف");
+            }
+        }
+
+        document.getElementById('evalMonth').addEventListener('change', function() {
+            const pId = document.getElementById('playerSelect').value;
+            if(pId) showEvaluation(pId, this.value);
+        });
+
+        function cancelEdit() { 
+            if(confirm("هل تريد إفراغ جميع الحقول؟")) {
+                document.querySelectorAll('input[type="number"], textarea').forEach(i => i.value = ""); 
+            }
+        }
+    </script>
+</body>
+</html>

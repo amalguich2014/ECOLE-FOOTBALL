@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة أكاديمية أمل كيش | نسخة التخزين الشامل</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0f172a; --secondary: #2563eb; --accent: #fbbf24;
+            --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+            --card-bg: rgba(30, 41, 59, 0.75); --text-main: #f1f5f9;
+            --success: #22c55e; --danger: #ef4444;
+        }
+
+        body { font-family: 'Cairo', sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; padding: 20px; min-height: 100vh; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        .glass-card { 
+            background: var(--card-bg); backdrop-filter: blur(15px); 
+            border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); 
+            padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .header-form { text-align: center; margin-bottom: 30px; border-bottom: 2px solid var(--accent); padding-bottom: 15px; }
+        .header-form h1 { font-family: 'Changa'; font-size: 1.8rem; color: var(--accent); margin: 0; }
+
+        .section-title { 
+            font-family: 'Changa'; font-size: 1.1rem; color: var(--secondary); 
+            margin: 20px 0 10px; display: flex; align-items: center; gap: 10px; 
+        }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
+        
+        input, select, textarea { 
+            background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.1); 
+            padding: 10px; border-radius: 10px; color: #fff; font-family: 'Cairo'; outline: none; 
+        }
+
+        .photo-upload { 
+            width: 110px; height: 130px; border: 2px dashed rgba(255,255,255,0.2); 
+            border-radius: 15px; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; cursor: pointer; 
+            margin: 0 auto 20px; overflow: hidden; position: relative; background: rgba(0,0,0,0.2);
+        }
+        .photo-upload img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+        .btn-submit { 
+            width: 100%; padding: 15px; background: var(--secondary); 
+            color: white; border: none; border-radius: 12px; font-weight: 800; 
+            cursor: pointer; margin-top: 25px; transition: 0.3s; font-size: 1.1rem;
+        }
+
+        .admin-section { margin-top: 40px; }
+        .table-container { overflow-x: auto; background: rgba(15, 23, 42, 0.6); border-radius: 15px; padding: 15px; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { padding: 12px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+        th { color: var(--accent); font-family: 'Changa'; }
+        
+        .player-img-table { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; border: 1px solid var(--accent); }
+        .status-badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; }
+        .status-pending { background: #64748b; }
+        .status-approved { background: var(--success); }
+
+        .actions { display: flex; gap: 8px; }
+        .btn-icon { border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; }
+        .btn-approve { background: var(--success); }
+        .btn-delete { background: var(--danger); }
+
+        @media print { .btn-submit, .admin-section, .photo-upload i { display: none !important; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="glass-card">
+            <div class="header-form">
+                <h1>استمارة طلب الانخراط</h1>
+                <p>ACADEMIE SPORT AMAL GUICH</p>
+            </div>
+
+            <form id="registrationForm">
+                <div class="photo-upload" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-camera fa-2x" id="camIcon"></i>
+                    <span id="textPhoto" style="font-size: 0.7rem; margin-top: 5px;">صورة اللاعب</span>
+                    <img id="playerPhotoPreview" src="">
+                    <input type="file" id="fileInput" hidden accept="image/*">
+                </div>
+
+                <div class="section-title"><i class="fas fa-user"></i> معلومات اللاعب</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>الاسم الكامل</label><input type="text" id="fullName" required></div>
+                    <div class="form-group"><label>تاريخ الازدياد</label><input type="date" id="birthDate" required></div>
+                    <div class="form-group">
+                        <label>الجنس</label>
+                        <select id="gender"><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select>
+                    </div>
+                </div>
+
+                <div class="section-title"><i class="fas fa-phone"></i> معلومات التواصل</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>اسم ولي الأمر</label><input type="text" id="parentName" required></div>
+                    <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="parentPhone" required></div>
+                    <div class="form-group">
+                        <label>الفئة</label>
+                        <select id="category">
+                            <option value="U3-4">U3-4</option>
+                            <option value="U5-6">U5-6</option>
+                            <option value="U7-8">U7-8</option>
+                            <option value="U9-10">U9-10</option>
+                            <option value="U11-12">U11-12</option>
+                            <option value="U13-14">U13-14</option>
+                            <option value="U15-16">U15-16</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i> حفظ طلب الانخراط
+                </button>
+            </form>
+        </div>
+
+        <div class="admin-section">
+            <div class="section-title" style="justify-content: space-between;">
+                <span><i class="fas fa-database"></i> طلبات الانخراط الجديدة</span>
+                <button onclick="exportToCSV()" style="background:none; border:1px solid var(--accent); color:var(--accent); padding:5px 12px; border-radius:8px; cursor:pointer; font-size:0.8rem;">
+                    <i class="fas fa-file-excel"></i> تصدير للـ Excel
+                </button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الصورة</th>
+                            <th>الاسم</th>
+                            <th>الفئة</th>
+                            <th>ولي الأمر</th>
+                            <th>الهاتف</th>
+                            <th>الحالة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="playersTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPhotoBase64 = "";
+
+        // 1. معالجة الصورة
+        document.getElementById('fileInput').onchange = function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    currentPhotoBase64 = event.target.result;
+                    const preview = document.getElementById('playerPhotoPreview');
+                    preview.src = currentPhotoBase64;
+                    preview.style.display = 'block';
+                    document.getElementById('camIcon').style.display = 'none';
+                    document.getElementById('textPhoto').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // 2. تحديث الجدول فوراً
+        function refreshTable() {
+            const tbody = document.getElementById('playersTableBody');
+            const data = JSON.parse(localStorage.getItem('academy_full_db') || '[]');
+            tbody.innerHTML = '';
+
+            data.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><img src="${item.photo || 'https://via.placeholder.com/45'}" class="player-img-table"></td>
+                    <td>${item.fullName}</td>
+                    <td>${item.category}</td>
+                    <td>${item.parentName}</td>
+                    <td>${item.parentPhone}</td>
+                    <td><span class="status-badge ${item.status === 'مقبول' ? 'status-approved' : 'status-pending'}">${item.status}</span></td>
+                    <td class="actions">
+                        <button class="btn-icon btn-approve" onclick="updateStatus(${index}, 'مقبول')"><i class="fas fa-check"></i></button>
+                        <button class="btn-icon btn-delete" onclick="deleteEntry(${index})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 3. حفظ البيانات وربطها بالجدول
+        document.getElementById('registrationForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            const newEntry = {
+                photo: currentPhotoBase64,
+                fullName: document.getElementById('fullName').value,
+                birthDate: document.getElementById('birthDate').value,
+                gender: document.getElementById('gender').value,
+                parentName: document.getElementById('parentName').value,
+                parentPhone: document.getElementById('parentPhone').value,
+                category: document.getElementById('category').value,
+                status: 'قيد الانتظار',
+                regDate: new Date().toLocaleDateString('ar-MA')
+            };
+
+            // جلب البيانات القديمة وإضافة الجديدة
+            let db = JSON.parse(localStorage.getItem('academy_full_db') || '[]');
+            db.push(newEntry);
+            localStorage.setItem('academy_full_db', JSON.stringify(db));
+
+            alert('تم تسجيل البيانات بنجاح في الجدول!');
+            
+            // تصفير النموذج
+            this.reset();
+            document.getElementById('playerPhotoPreview').style.display = 'none';
+            document.getElementById('camIcon').style.display = 'block';
+            document.getElementById('textPhoto').style.display = 'block';
+            currentPhotoBase64 = "";
+            
+            // أهم خطوة: تحديث الجدول في نفس اللحظة
+            refreshTable();
+        };
+
+        // وظائف الإدارة
+        window.updateStatus = function(index, status) {
+            let db = JSON.parse(localStorage.getItem('academy_full_db'));
+            db[index].status = status;
+            localStorage.setItem('academy_full_db', JSON.stringify(db));
+            refreshTable();
+        };
+
+        window.deleteEntry = function(index) {
+            if(confirm('حذف هذا الطلب؟')) {
+                let db = JSON.parse(localStorage.getItem('academy_full_db'));
+                db.splice(index, 1);
+                localStorage.setItem('academy_full_db', JSON.stringify(db));
+                refreshTable();
+            }
+        };
+
+        window.exportToCSV = function() {
+            const db = JSON.parse(localStorage.getItem('academy_full_db') || '[]');
+            if(db.length === 0) return alert('لا توجد بيانات');
+            let csv = "\uFEFFالاسم,الفئة,ولي الأمر,الهاتف,الحالة\n";
+            db.forEach(i => csv += `${i.fullName},${i.category},${i.parentName},${i.parentPhone},${i.status}\n`);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "جدول_المنخرطين.csv";
+            link.click();
+        };
+
+        // تشغيل الجدول عند فتح الصفحة لأول مرة
+        window.onload = refreshTable;
+    </script>
+</body>
+</html>

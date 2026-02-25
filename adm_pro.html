@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإدارة المالية | أكاديمية أمل كيش</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* باليتة الألوان الاحترافية */
+            --primary-dark: #0f172a;
+            --brand-blue: #3b82f6;
+            --brand-gold: #fbbf24;
+            --sidebar-width: 280px;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-glass: rgba(255, 255, 255, 0.03);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-glass: rgba(255, 255, 255, 0.7);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary-dark: #f1f5f9;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* التحكم العلوي - تصميم عائم */
+        .top-nav {
+            position: fixed;
+            top: 20px;
+            z-index: 1100;
+            display: flex;
+            gap: 15px;
+            padding: 10px 20px;
+            background: var(--card-glass);
+            backdrop-filter: blur(15px);
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        [dir="rtl"] .top-nav { left: 30px; }
+        [dir="ltr"] .top-nav { right: 30px; }
+
+        .nav-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--brand-blue);
+            color: white;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .nav-btn:hover { transform: translateY(-3px) scale(1.1); filter: brightness(1.2); }
+
+        /* القائمة الجانبية - Sidebar */
+        nav {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            height: 100vh;
+            position: fixed;
+            padding: 20px;
+            z-index: 1000;
+            border-inline-end: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        [dir="ltr"] nav { left: 0; }
+        [dir="rtl"] nav { right: 0; }
+
+        .brand-box {
+            text-align: center;
+            padding: 30px 10px;
+            margin-bottom: 20px;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        #mainLogo {
+            width: 85px; height: 85px;
+            border-radius: 20px;
+            border: 2px solid var(--brand-blue);
+            background: white;
+            padding: 5px;
+            object-fit: contain;
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: -5px; right: -5px;
+            width: 20px; height: 20px;
+            background: #22c55e;
+            border: 3px solid #0f172a;
+            border-radius: 50%;
+        }
+
+        nav ul { list-style: none; padding: 0; flex-grow: 1; }
+        nav ul li a {
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        nav ul li a i { font-size: 1.2rem; width: 30px; }
+        [dir="rtl"] nav ul li a i { margin-left: 10px; }
+        [dir="ltr"] nav ul li a i { margin-right: 10px; }
+
+        nav ul li a:hover, nav ul li a.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), transparent);
+            color: var(--brand-blue);
+        }
+
+        nav ul li a.active {
+            border-inline-start: 4px solid var(--brand-blue);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* المحتوى الرئيسي */
+        main {
+            flex: 1;
+            padding: 40px;
+            margin-inline-start: var(--sidebar-width);
+            max-width: 1400px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(251, 191, 36, 0.05));
+            padding: 50px 40px;
+            border-radius: 35px;
+            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-card h2 {
+            font-family: 'Changa', sans-serif;
+            font-size: 2.8rem;
+            margin: 0;
+            background: linear-gradient(to left, #fff, var(--brand-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* شبكة الأنظمة */
+        .system-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .system-card {
+            background: var(--card-glass);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .system-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--brand-blue);
+            background: rgba(59, 130, 246, 0.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .icon-circle {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, var(--brand-blue), #1e40af);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.2rem;
+            color: white;
+            margin: 0 auto 25px;
+            transform: rotate(-5deg);
+        }
+
+        .system-card h3 {
+            font-family: 'Changa', sans-serif;
+            font-size: 1.6rem;
+            margin: 0 0 15px 0;
+        }
+
+        .action-label {
+            margin-top: 25px;
+            display: inline-block;
+            padding: 10px 25px;
+            background: var(--brand-blue);
+            color: white;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        /* الجوال */
+        @media (max-width: 992px) {
+            nav { width: 85px; padding: 15px 5px; }
+            #mainName, nav ul li a span, .status-dot { display: none; }
+            main { margin-inline-start: 85px; padding: 20px; }
+            .welcome-card h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <div class="top-nav">
+        <button class="nav-btn" onclick="toggleLang()" id="langBtn">FR</button>
+        <button class="nav-btn" onclick="toggleMode()">
+            <i class="fas fa-sun" id="themeIcon"></i>
+        </button>
+    </div>
+
+    <nav>
+        <div class="brand-box">
+            <div class="logo-wrapper">
+                <img id="mainLogo" src="https://via.placeholder.com/100/3b82f6/ffffff?text=LOGO" alt="Logo">
+                <div class="status-dot"></div>
+            </div>
+            <h1 id="mainName" data-key="loading">الأكاديمية</h1>
+        </div>
+
+        <ul>
+            <li><a href="../index.html"><i class="fas fa-grid-2"></i> <span data-key="nav_home">الرئيسية</span></a></li>
+			 <li><a href="pages/adm_pro.html"><i class="fas fa-star"></i> <span>بوابة الأبطال</span></a></li>
+            
+            <li><a href="../pages/coaches.html"><i class="fas fa-user-ninja"></i> <span data-key="nav_coaches">المدربين</span></a></li>
+            <li><a href="../pages/players.html"><i class="fas fa-users-viewfinder"></i> <span data-key="nav_players">اللاعبين</span></a></li>
+            <li><a href="../pages/parametre.html"><i class="fas fa-sliders"></i> <span data-key="nav_settings">الإعدادات</span></a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="welcome-card">
+            <h2 data-key="header_title">بوابة الأبطال الرقمية 🏆</h2>
+            <p data-key="header_subtitle" style="color: var(--text-muted); font-size: 1.1rem; margin-top: 15px;">
+                تحكم كامل في التقييمات، البيانات، وتطوير مهارات لاعبي الأكاديمية.
+            </p>
+        </div>
+
+        <div class="system-grid">
+            <a href="evaluation.html" class="system-card">
+                <div class="icon-circle"><i class="fas fa-brain"></i></div>
+                <h3 data-key="card1_title">التقييم الذكي</h3>
+                <p data-key="card1_desc" style="color: var(--text-muted);">نظام متطور لتحليل الأداء الفني والبدني للاعبين.</p>
+                <div class="action-label" data-key="btn_view">دخول النظام</div>
+            </a>
+
+            <a href="PRO.html" class="system-card">
+                <div class="icon-circle" style="background: linear-gradient(135deg, var(--brand-gold), #d97706);"><i class="fas fa-crown"></i></div>
+                <h3 data-key="card2_title">مركز الأبطال PRO</h3>
+                <p data-key="card2_desc" style="color: var(--text-muted);">إدارة النخبة وتجهيزهم للاحتراف والمنافسات.</p>
+                <div class="action-label" data-key="btn_manage" style="background: var(--brand-gold); color: #000;">إدارة PRO</div>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        const i18n = {
+            ar: {
+                nav_home: "الرئيسية",
+                nav_finance: "الإدارة المالية",
+                nav_coaches: "المدربين",
+                nav_players: "اللاعبين",
+                nav_settings: "الإعدادات",
+                header_title: "بوابة الأبطال الرقمية 🏆",
+                header_subtitle: "تحكم كامل في التقييمات، البيانات، وتطوير مهارات لاعبي الأكاديمية.",
+                card1_title: "التقييم الذكي",
+                card1_desc: "نظام متطور لتحليل الأداء الفني والبدني للاعبين.",
+                btn_view: "دخول النظام",
+                card2_title: "مركز الأبطال PRO",
+                card2_desc: "إدارة النخبة وتجهيزهم للاحتراف والمنافسات.",
+                btn_manage: "إدارة PRO",
+                loading: "جاري التحميل..."
+            },
+            fr: {
+                nav_home: "Accueil",
+                nav_finance: "Finance",
+                nav_coaches: "Coachs",
+                nav_players: "Joueurs",
+                nav_settings: "Paramètres",
+                header_title: "Portail Digital 🏆",
+                header_subtitle: "Contrôle total des évaluations et du développement des athlètes.",
+                card1_title: "Évaluation Smart",
+                card1_desc: "Système avancé d'analyse technique et physique.",
+                btn_view: "Accéder",
+                card2_title: "Centre PRO",
+                card2_desc: "Gestion de l'élite pour les compétitions professionnelles.",
+                btn_manage: "Gérer PRO",
+                loading: "Chargement..."
+            }
+        };
+
+        function toggleLang() {
+            const lang = document.documentElement.lang === 'ar' ? 'fr' : 'ar';
+            applyLang(lang);
+            localStorage.setItem('user-lang', lang);
+        }
+
+        function applyLang(lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').innerText = lang === 'ar' ? 'FR' : 'AR';
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (i18n[lang][key]) el.innerText = i18n[lang][key];
+            });
+        }
+
+        function toggleMode() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeIcon').className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+            localStorage.setItem('user-theme', isDark ? 'light' : 'dark');
+        }
+
+        window.onload = () => {
+            applyLang(localStorage.getItem('user-lang') || 'ar');
+            const theme = localStorage.getItem('user-theme') || 'dark';
+            document.body.setAttribute('data-theme', theme);
+            document.getElementById('mainName').innerText = localStorage.getItem('academyName') || "أكاديمية أمل كيش";
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الملابس الرياضية | أكاديمية أمل كيش</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0f172a; --secondary: #2563eb; --accent: #fbbf24;
+            --danger: #ef4444; --success: #22c55e; --sidebar-width: 280px;
+            --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+            --card-bg: rgba(30, 41, 59, 0.7); --header-bg: rgba(30, 41, 59, 0.5);
+            --text-main: #f1f5f9; --text-muted: #94a3b8;
+        }
+
+        body { font-family: 'Cairo', sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; display: flex; overflow-x: hidden; }
+
+        aside { width: var(--sidebar-width); background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); border-left: 1px solid rgba(255,255,255,0.1); padding: 2rem 1.5rem; position: fixed; height: 100vh; z-index: 1000; }
+        aside h3 { color: var(--accent); font-family: 'Changa', sans-serif; font-size: 1.4rem; margin-bottom: 2.5rem; display: flex; align-items: center; gap: 12px; }
+        aside nav a { display: flex; align-items: center; gap: 12px; padding: 12px 1rem; color: var(--text-main); text-decoration: none; border-radius: 12px; margin-bottom: 0.5rem; transition: all 0.3s ease; }
+        aside nav a:hover, aside nav a.active { background: var(--secondary); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+
+        main { flex: 1; margin-right: var(--sidebar-width); padding: 2rem; max-width: calc(100vw - var(--sidebar-width)); }
+        header { background: var(--header-bg); backdrop-filter: blur(10px); padding: 1.5rem 2rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .page-title { font-family: 'Changa', sans-serif; font-size: 1.8rem; margin: 0; background: linear-gradient(to left, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .glass-card { background: var(--card-bg); backdrop-filter: blur(15px); border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); padding: 2rem; margin-bottom: 2rem; }
+        form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+        input, select { background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255,255,255,0.1); padding: 12px 1rem; border-radius: 12px; color: #fff; font-family: 'Cairo', sans-serif; outline: none; }
+
+        .img-preview-box { width: 140px; height: 140px; background: rgba(0,0,0,0.2); border: 2px dashed rgba(255,255,255,0.2); border-radius: 20px; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        #imagePreview { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+        .btn { padding: 12px 24px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.3s; font-family: 'Cairo', sans-serif; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-primary { background: var(--secondary); color: white; }
+        .btn-print { background: #64748b; color: white; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { padding: 1.2rem; text-align: center; color: var(--accent); border-bottom: 2px solid rgba(255,255,255,0.1); font-family: 'Changa', sans-serif; }
+        td { padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: center; }
+        .img-cell { width: 45px; height: 45px; border-radius: 10px; object-fit: cover; }
+        
+        .search-wrapper { position: relative; margin-bottom: 1.5rem; }
+        .search-wrapper i { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-wrapper input { width: 100%; padding-right: 3rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 12px; padding: 12px;}
+    </style>
+</head>
+<body>
+
+    <aside>
+        <h3><i class="fas fa-medal"></i> أكاديمية أمل كيش</h3>
+        <nav>
+            <a href="../index.html"><i class="fas fa-chart-pie"></i> لوحة التحكم</a>
+            <a href="players.html"><i class="fas fa-users"></i> اللاعبين</a>
+            <a href="suppliers.html"><i class="fas fa-truck-loading"></i> المزودين</a>
+            <a href="uniforms.html" class="active"><i class="fas fa-tshirt"></i> الملابس الرياضية</a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <h1 class="page-title">إدارة طلبات الملابس</h1>
+            <div id="academyNameDisplay" style="color: var(--text-muted); font-weight: 600;">ACADEMIE SPORT AMAL GUICH</div>
+        </header>
+
+        <div class="glass-card form-section">
+            <h2 id="formHeader" style="margin-top: 0; font-family: 'Changa';"><i class="fas fa-plus-circle"></i> إضافة طلبية جديدة</h2>
+            <div class="img-preview-box">
+                <div id="noImg" style="font-size: 0.8rem; color: var(--text-muted); text-align: center;"><i class="fas fa-image fa-2x"></i><br>صورة المنتج</div>
+                <img id="imagePreview" src="">
+            </div>
+            <form id="uniformForm">
+                <input type="hidden" id="uid"><input type="hidden" id="productImageData">
+                <input type="text" id="orderNo" placeholder="رقم السند" readonly style="background: rgba(0,0,0,0.2);">
+                <select id="supplierSelect" required><option value="">اختر المزود...</option></select>
+                <input type="text" id="company" placeholder="اسم الشركة" readonly>
+                <input type="text" id="type" placeholder="تصنيف المزود" readonly>
+                <input type="text" id="phone" placeholder="الهاتف" readonly>
+                <input type="text" id="product" list="productTypes" placeholder="اسم المنتج / الزي" required>
+                <datalist id="productTypes"></datalist>
+                <select id="productSize" required>
+                    <option value="">الحجم...</option>
+					 <option value="6">6</option><option value="8">8</option><option 
+				     value="10">10</option><option value="12">12</option><option value="14">14</option>	<option value="16">16</option><option value="18">18</option>								   
+                    <option value="XS">XS</option><option value="S">S</option><option value="M">M</option>
+                    <option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+                    <option value="30-34">30-34</option><option value="36-40">36-40</option><option value="42-46">42-46</option>
+                </select>
+                <input type="number" id="qty" placeholder="الكمية" required min="1">
+                <input type="number" id="price" placeholder="الثمن الفردي" required step="0.01">
+                <input type="text" id="total" placeholder="الإجمالي" readonly style="color: var(--success); font-weight: bold;">
+                <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 15px;">
+                    <label>تحميل صورة:</label><input type="file" id="imageInput" accept="image/*">
+                </div>
+                <div style="grid-column: 1 / -1; display: flex; gap: 10px;">
+                    <button type="submit" id="submitBtn" class="btn btn-success" style="flex: 2;"><i class="fas fa-save"></i> حفظ الطلبية</button>
+                    <button type="button" id="cancelBtn" onclick="location.reload()" class="btn btn-danger" style="display: none; flex: 1;">إلغاء التعديل</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-card">
+            <div class="search-wrapper"><i class="fas fa-search"></i><input type="text" id="search" placeholder="بحث سريع عن شركة أو منتج..."></div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr><th>الصورة</th><th>السند</th><th>الشركة</th><th>المنتج</th><th>الحجم</th><th>الكمية</th><th>الإجمالي</th><th>إجراءات</th></tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const DB_UNIFORM = "AmalUniformsDB", STORE_UNIFORM = "uniforms";
+        const DB_SUP = "AmalGuichDB", STORE_SUP = "suppliers";
+        let dbU, dbS;
+
+        function init() {
+            const reqU = indexedDB.open(DB_UNIFORM, 1);
+            reqU.onupgradeneeded = e => e.target.result.createObjectStore(STORE_UNIFORM, { keyPath: "id", autoIncrement: true });
+            reqU.onsuccess = e => { dbU = e.target.result; loadData(); getNextOrderNo(); };
+
+            const reqS = indexedDB.open(DB_SUP, 4);
+            reqS.onsuccess = e => { dbS = e.target.result; populateSuppliers(); };
+        }
+
+        function populateSuppliers() {
+            const select = document.getElementById("supplierSelect");
+            dbS.transaction(STORE_SUP, "readonly").objectStore(STORE_SUP).openCursor().onsuccess = e => {
+                const c = e.target.result;
+                if (c) {
+                    let opt = document.createElement("option");
+                    opt.value = c.value.id; opt.text = c.value.name;
+                    opt.dataset.info = JSON.stringify(c.value);
+                    select.appendChild(opt);
+                    c.continue();
+                }
+            };
+        }
+
+        document.getElementById("supplierSelect").onchange = e => {
+            const opt = e.target.selectedOptions[0];
+            if (opt.value) {
+                const s = JSON.parse(opt.dataset.info);
+                document.getElementById("company").value = s.name;
+                document.getElementById("type").value = s.category || "";
+                document.getElementById("phone").value = s.phone || "";
+                document.getElementById("product").value = s.category || "";
+            }
+        };
+
+        document.getElementById("imageInput").onchange = e => {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                document.getElementById("productImageData").value = ev.target.result;
+                document.getElementById("imagePreview").src = ev.target.result;
+                document.getElementById("imagePreview").style.display = "block";
+                document.getElementById("noImg").style.display = "none";
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        };
+
+        const q = document.getElementById("qty"), p = document.getElementById("price");
+        [q, p].forEach(i => i.oninput = () => document.getElementById("total").value = (q.value * p.value).toFixed(2) + " درهم");
+
+        document.getElementById("uniformForm").onsubmit = e => {
+            e.preventDefault();
+            const id = document.getElementById("uid").value;
+            const data = {
+                orderNo: parseInt(document.getElementById("orderNo").value),
+                company: document.getElementById("company").value,
+                product: document.getElementById("product").value,
+                size: document.getElementById("productSize").value, 
+                qty: parseInt(q.value), price: parseFloat(p.value),
+                total: (q.value * p.value).toFixed(2),
+                phone: document.getElementById("phone").value,
+                image: document.getElementById("productImageData").value
+            };
+            if (id) data.id = parseInt(id);
+            dbU.transaction(STORE_UNIFORM, "readwrite").objectStore(STORE_UNIFORM).put(data).onsuccess = () => location.reload();
+        };
+
+        function loadData(filter = "") {
+            const tbody = document.getElementById("tbody");
+            tbody.innerHTML = "";
+            dbU.transaction(STORE_UNIFORM, "readonly").objectStore(STORE_UNIFORM).openCursor(null, "prev").onsuccess = e => {
+                const c = e.target.result;
+                if (c) {
+                    const u = c.value;
+                    if (u.company.includes(filter) || u.product.includes(filter)) {
+                        tbody.innerHTML += `<tr>
+                            <td><img src="${u.image || ''}" class="img-cell" onerror="this.style.opacity='0'"></td>
+                            <td>#${u.orderNo}</td><td><strong style="color:var(--accent)">${u.company}</strong></td>
+                            <td>${u.product}</td><td>${u.size}</td><td>${u.qty}</td>
+                            <td style="color:var(--success)">${u.total} DH</td>
+                            <td>
+                                <button onclick="printInvoice(${u.id})" class="btn btn-print" style="padding:5px 10px"><i class="fas fa-print"></i></button>
+                                <button onclick="editRow(${u.id})" class="btn btn-primary" style="padding:5px 10px"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteRow(${u.id})" class="btn btn-danger" style="padding:5px 10px"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>`;
+                    }
+                    c.continue();
+                }
+            };
+        }
+
+        // دالة طباعة الفاتورة المحسنة
+        window.printInvoice = id => {
+            dbU.transaction(STORE_UNIFORM, "readonly").objectStore(STORE_UNIFORM).get(id).onsuccess = e => {
+                const u = e.target.result;
+                const academyName = localStorage.getItem('academyName') || 'أكاديمية أمل كيش الرياضية';
+                const academyLogo = localStorage.getItem('academyLogo') || '';
+                
+                const printWin = window.open('', '', 'width=900,height=800');
+                printWin.document.write(`
+                    <html>
+                    <head>
+                        <title>فاتورة رقم ${u.orderNo}</title>
+                        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+                        <style>
+                            body { font-family: 'Cairo', sans-serif; direction: rtl; padding: 40px; color: #333; }
+                            .header-bill { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #2563eb; padding-bottom: 20px; margin-bottom: 30px; }
+                            .logo-area { width: 100px; height: 100px; object-fit: contain; }
+                            .info-bill { text-align: left; }
+                            table { width: 100%; border-collapse: collapse; margin: 30px 0; }
+                            th, td { border: 1px solid #ddd; padding: 15px; text-align: center; }
+                            th { background: #f8f9fa; color: #2563eb; font-weight: 800; }
+                            .total-area { text-align: left; font-size: 1.5rem; font-weight: bold; border-top: 2px solid #2563eb; padding-top: 10px; }
+                            .footer-bill { margin-top: 60px; display: flex; justify-content: space-between; text-align: center; }
+                            .signature { border-top: 1px solid #333; width: 200px; margin-top: 40px; padding-top: 10px; }
+                            @media print { .no-print { display: none; } }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header-bill">
+                            <div>
+                                ${academyLogo ? `<img src="${academyLogo}" class="logo-area">` : `<h2 style="color:#2563eb">${academyName}</h2>`}
+                                <h2>${academyName}</h2>
+                            </div>
+                            <div class="info-bill">
+                                <h1 style="margin:0; color:#2563eb;">سند طلب منتجات</h1>
+                                <p>رقم السند: <b>#${u.orderNo}</b></p>
+                                <p>التاريخ: ${new Date().toLocaleDateString('ar-MA')}</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 20px;">
+                            <p><strong>موجه إلى المزود:</strong> ${u.company}</p>
+                            <p><strong>الهاتف:</strong> ${u.phone || '-'}</p>
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr><th>الوصف / المنتج</th><th>الحجم</th><th>الكمية</th><th>الثمن الفردي</th><th>المجموع</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>${u.product}</td>
+                                    <td>${u.size}</td>
+                                    <td>${u.qty}</td>
+                                    <td>${u.price} DH</td>
+                                    <td>${u.total} DH</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="total-area">المجموع الإجمالي: ${u.total} درهم مغربي</div>
+
+                        <div class="footer-bill">
+                            <div>
+                                <p>توقيع الإدارة</p>
+                                <div class="signature"></div>
+                            </div>
+                            <div>
+                                <p>توقيع وختم المزود</p>
+                                <div class="signature"></div>
+                            </div>
+                        </div>
+                        <script>
+                            window.onload = function() { 
+                                window.print(); 
+                                setTimeout(() => window.close(), 500);
+                            };
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+                printWin.document.close();
+            };
+        };
+
+        window.editRow = id => {
+            dbU.transaction(STORE_UNIFORM, "readonly").objectStore(STORE_UNIFORM).get(id).onsuccess = e => {
+                const u = e.target.result;
+                document.getElementById("uid").value = u.id;
+                document.getElementById("orderNo").value = u.orderNo;
+                document.getElementById("company").value = u.company;
+                document.getElementById("product").value = u.product;
+                document.getElementById("productSize").value = u.size;
+                document.getElementById("qty").value = u.qty;
+                document.getElementById("price").value = u.price;
+                document.getElementById("total").value = u.total + " درهم";
+                if(u.image) {
+                    document.getElementById("productImageData").value = u.image;
+                    document.getElementById("imagePreview").src = u.image;
+                    document.getElementById("imagePreview").style.display = "block";
+                    document.getElementById("noImg").style.display = "none";
+                }
+                document.getElementById("submitBtn").innerHTML = '<i class="fas fa-sync"></i> تحديث البيانات';
+                document.getElementById("cancelBtn").style.display = "block";
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            };
+        };
+
+        function getNextOrderNo() {
+            dbU.transaction(STORE_UNIFORM, "readonly").objectStore(STORE_UNIFORM).getAll().onsuccess = e => {
+                let max = 0; e.target.result.forEach(i => { if(i.orderNo > max) max = i.orderNo; });
+                document.getElementById("orderNo").value = max + 1;
+            };
+        }
+
+        window.deleteRow = id => { if(confirm("حذف هذه الطلبية نهائياً؟")) dbU.transaction(STORE_UNIFORM, "readwrite").objectStore(STORE_UNIFORM).delete(id).onsuccess = () => location.reload(); };
+        document.getElementById("search").oninput = e => loadData(e.target.value);
+        
+        init();
+    </script>
+</body>
+</html>

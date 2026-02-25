@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="mainApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الإدارة الذكي 2026 - Smart Management System Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1a5276;
+            --ai-glow: #8e44ad;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --cancel: #95a5a6;
+            --bg-body: #f0f3f4;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --border-color: #dcd0ff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #1a1a2e;
+            --card-bg: #16213e;
+            --text-main: #e9ecef;
+            --primary-blue: #4db8ff;
+            --border-color: #2e2e48;
+            --shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--bg-body); 
+            padding: 20px; 
+            color: var(--text-main); 
+            transition: background 0.4s, color 0.3s; 
+        }
+
+        .no-print-zone {
+            max-width: 950px;
+            margin: 0 auto 20px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border-inline-start: 8px solid var(--ai-glow);
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            left: 80px;
+            cursor: pointer;
+            background: var(--ai-glow);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 50px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, rgba(142, 68, 173, 0.1) 0%, rgba(26, 82, 118, 0.1) 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .lang-switch {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 5px;
+        }
+        [dir="ltr"] .lang-switch { left: auto; right: 10px; }
+
+        .lang-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--ai-glow);
+            color: var(--text-main);
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .lang-btn.active { background: var(--ai-glow); color: white; }
+
+        .ai-icon-container {
+            position: relative;
+            width: 70px;
+            height: 70px;
+        }
+
+        .ai-chip {
+            width: 100%; height: 100%;
+            background: linear-gradient(45deg, var(--ai-glow), var(--primary-blue));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 30px;
+            box-shadow: 0 0 25px rgba(142, 68, 173, 0.5);
+            transition: 0.4s;
+            z-index: 2;
+        }
+
+        .ai-waves {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%; border: 2px solid var(--ai-glow);
+            animation: waveRipple 2s infinite linear; opacity: 0;
+        }
+
+        @keyframes waveRipple { 
+            0% { transform: scale(1); opacity: 0.8; } 
+            100% { transform: scale(1.8); opacity: 0; } 
+        }
+
+        .document {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 50px 70px;
+            min-height: 1050px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+            position: relative;
+            box-sizing: border-box;
+            border: 1px solid #eee;
+            color: #2c3e50;
+        }
+
+        /* ===== ترتيب الهيدر الجديد: يمين معلومات الجمعية - وسط شعار - يسار بيانات الوثيقة ===== */
+        .header-grid{
+            display: grid;
+            grid-template-columns: 1fr 140px 1fr;
+            gap: 15px;
+            align-items: start;
+            border-bottom: 3px double var(--primary-blue);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header-assoc{ text-align: right; }
+        .header-logo{ display:flex; justify-content:center; }
+        .header-doc{ text-align: left; }
+
+        /* ✅ تحسين ترتيب خانات: حرر بتاريخ / رقم المرجع / بمدينة (بدون لمس IDs ولا HTML) */
+        .doc-fields{
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: rgba(26, 82, 118, 0.04);
+        }
+
+        .doc-row{
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .doc-row strong{
+            font-size: 0.95em;
+            opacity: 0.85;
+            white-space: nowrap;
+            text-align: start; /* RTL/LTR */
+        }
+
+        .doc-row input{
+            width: 100%;
+            max-width: 210px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        html[dir="rtl"] .header-doc{ text-align: right; }
+        html[dir="rtl"] .doc-row{ grid-template-columns: 110px 1fr; }
+
+        html[dir="ltr"] .header-doc{ text-align: left; }
+
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background-color: #f8f9fa; border: 1px solid #ddd; padding: 12px; color: #333; }
+        td { border: 1px solid #eee; padding: 10px; text-align: center; }
+
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn { 
+            border: none; padding: 12px 22px; border-radius: 12px; cursor: pointer; 
+            font-weight: 600; display: flex; align-items: center; gap: 10px; 
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); color: white; font-size: 14px; 
+        }
+        .btn-save { background: var(--success); box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3); }
+        .btn-print-main { background: var(--primary-blue); box-shadow: 0 4px 15px rgba(26, 82, 118, 0.3); }
+        .btn-ai { background: var(--ai-glow); box-shadow: 0 4px 15px rgba(142, 68, 173, 0.3); }
+        .btn-cancel { background: var(--cancel); }
+        .btn:hover { transform: translateY(-3px); filter: brightness(1.1); }
+
+        .action-btns { display: flex; gap: 8px; justify-content: center; }
+        .btn-sm { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+
+        input { 
+            border: 1.5px solid var(--border-color); padding: 8px; 
+            border-radius: 8px; background: var(--card-bg); color: var(--text-main);
+            transition: 0.3s; 
+        }
+        input:focus { border-color: var(--ai-glow); outline: none; box-shadow: 0 0 8px rgba(142, 68, 173, 0.2); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: var(--ai-glow); border-radius: 10px; }
+
+        @media print {
+            .no-print-zone, .theme-toggle { display: none !important; }
+
+            /* ✅ A4 + هوامش 1cm من جميع الجهات */
+            @page { size: A4; margin: 1cm; }
+
+            body { background: white; padding: 0; }
+
+            /* ✅ نخلي .document ياخذ المساحة داخل الهوامش بدون padding إضافي */
+            .document {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important; /* مهم: الهامش يتحكم فيه @page */
+            }
+
+            input { border: none !important; background: transparent !important; color: black !important; }
+            .doc-fields{ border:none !important; background:transparent !important; padding:0 !important; }
+            .doc-row input{ border:none !important; padding:0 !important; width:auto !important; max-width:none !important; }
+        }
+    </style>
+</head>
+<body id="mainBody">
+
+<div class="no-print-zone">
+    <button class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-moon" id="themeIcon"></i>
+        <span id="themeText">الوضع الليلي</span>
+    </button>
+
+    <div class="ai-header">
+        <div class="lang-switch">
+            <button class="lang-btn" id="btnAr" onclick="setLanguage('ar')">العربية</button>
+            <button class="lang-btn" id="btnFr" onclick="setLanguage('fr')">Français</button>
+        </div>
+        <div class="ai-icon-container">
+            <div class="ai-waves"></div>
+            <div class="ai-chip" id="aiChip"><i class="fas fa-robot"></i></div>
+        </div>
+        <div style="flex-grow: 1; margin-right: 15px;">
+            <h3 id="ui-title" style="margin: 0; color: var(--ai-glow); font-size: 1.5rem;">النظام الذكي للإدارة</h3>
+            <p id="ui-desc" style="margin: 5px 0; font-size: 13px; opacity: 0.8;">المعالج الذكي جاهز لمساعدتك...</p>
+            <select id="requestSelector" onchange="applyTemplate()" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); cursor: pointer; font-weight: 500;">
+            </select>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-save" onclick="saveToArchive()"><i class="fas fa-cloud-upload-alt"></i> <span id="ui-save">حفظ</span></button>
+        <button class="btn btn-print-main" onclick="window.print()"><i class="fas fa-print"></i> <span id="ui-print">طباعة</span></button>
+        <button class="btn btn-ai" onclick="autoFillAI()"><i class="fas fa-magic"></i> <span id="ui-ai">معالجة ذكية</span></button>
+        <button class="btn btn-cancel" onclick="clearForm()"><i class="fas fa-eraser"></i> <span id="ui-clear">مسح</span></button>
+
+        <button class="btn btn-print-main" onclick="exportDB()"><i class="fas fa-file-export"></i> تصدير</button>
+        <button class="btn btn-ai" onclick="triggerImport()"><i class="fas fa-file-import"></i> استيراد</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importDBFile(event)">
+    </div>
+
+    <div style="margin-top: 30px;">
+        <h4 id="ui-history-title" style="margin-bottom: 15px; color: var(--ai-glow); display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-history"></i> السجلات المحفوظة
+        </h4>
+        <div style="background: var(--card-bg); border-radius: 15px; border: 1px solid var(--border-color); overflow: hidden; max-height: 250px; overflow-y: auto;">
+            <table style="margin: 0; font-size: 13px; width: 100%;">
+                <thead style="background: var(--ai-glow); color: white; position: sticky; top: 0; z-index: 10;">
+                    <tr id="ui-history-head"></tr>
+                </thead>
+                <tbody id="archiveBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="document" id="printableArea">
+
+    <div class="header-grid">
+
+        <div class="header-assoc">
+            <input type="text" id="assoc_name" placeholder="Association Name"
+                   style="font-size: 1.3em; font-weight: bold; width: 260px; border: none; border-bottom: 1px dashed #ccc; text-align:right;"><br>
+
+            <div class="contact-info" style="font-size: 0.9em; color: #555; margin-top: 8px; line-height:1.9;">
+                <div>
+                    <i class="fas fa-phone"></i> <span id="ui-phone"></span>:
+                    <input type="text" id="assoc_phone" placeholder="06..."
+                           style="width: 140px; border:none; border-bottom:1px solid #eee; text-align:right;">
+                </div>
+                <div>
+                    <i class="fas fa-envelope"></i> <span id="ui-email"></span>:
+                    <input type="email" id="assoc_email" placeholder="mail@..."
+                           style="width: 220px; border:none; border-bottom:1px solid #eee; text-align:right;">
+                </div>
+            </div>
+        </div>
+
+        <div class="header-logo">
+            <div style="width: 100px; height: 100px; border: 2.5px solid var(--primary-blue);
+                        border-radius: 15px; display: flex; align-items: center; justify-content: center;
+                        background: #fafafa; overflow: hidden;">
+                <i class="fas fa-university" style="font-size: 45px; color: #ddd;"></i>
+            </div>
+        </div>
+
+        <div class="header-doc">
+            <div class="doc-fields">
+
+                <div class="doc-row">
+                    <strong id="ui-date-label"></strong>
+                    <input type="text" id="doc_date" value="18 فبراير 2026">
+                </div>
+
+                <div class="doc-row">
+                    <strong id="ui-ref-label"></strong>
+                    <input type="text" id="doc_ref" placeholder="2026/001">
+                </div>
+
+                <div class="doc-row">
+                    <strong id="ui-city-label"></strong>
+                    <input type="text" id="doc_city" placeholder="...">
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div style="margin: 45px 0;">
+        <h2 style="font-size: 1.4em;"><span id="ui-to-label"></span> <input type="text" id="target_boss" style="width: 380px; font-weight: bold; border:none; border-bottom: 2px solid #eee;"> <span id="ui-respect"></span></h2>
+    </div>
+
+    <div class="subject-line" style="margin: 35px 0; font-weight: bold; font-size: 1.3em; text-align: center; background: #f4f7f6; padding: 15px; border-radius: 8px;">
+        <span id="display_subject"></span>
+    </div>
+
+    <div class="content" id="ui-content-intro" style="line-height: 1.8; font-size: 1.1em; margin-bottom: 20px;"></div>
+
+    <table id="mainItemsTable">
+        <thead id="ui-table-head"></thead>
+        <tbody id="itemsBody"></tbody>
+    </table>
+
+    <div class="content" id="ui-content-close" style="line-height: 1.8; font-size: 1.1em; margin-top: 30px;"></div>
+
+    <div style="display: flex; justify-content: space-between; margin-top: 60px;">
+        <div style="text-align: center;">
+            <p><strong id="ui-stamp"></strong></p>
+            <div style="height: 100px; width:160px; margin: 15px auto; border: 2px dashed #eee; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #eee; font-size: 0.8em;">STAMP</div>
+        </div>
+        <div style="text-align: center;">
+            <p><strong id="ui-signature"></strong></p>
+            <div style="height: 40px;"></div>
+            <input type="text" id="president_name" placeholder="..." style="text-align: center; font-weight: bold; border: none; font-size: 1.2em; width: 220px; border-bottom: 2px solid #333;">
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentLang = 'ar';
+    let editingId = null;
+
+    const langData = {
+        ar: {
+            dir: 'rtl',
+            ui_title: "النظام الذكي للإدارة Pro",
+            ui_desc: "الذكاء الاصطناعي جاهز لتنسيق طلبك...",
+            ui_save: "أرشفة الطلب",
+            ui_print: "طباعة فورية",
+            ui_ai: "تحسين ذكي",
+            ui_clear: "مسح الحقول",
+            ui_history_title: "أرشيف المهام والطلبات",
+            ui_history_head: ["التاريخ", "الجهة", "الموضوع", "إجراءات"],
+            ui_phone: "الهاتف",
+            ui_email: "البريد",
+            ui_date_label: "حرر بتاريخ:",
+            ui_ref_label: "رقم المرجع:",
+            ui_city_label: "بمدينة:",
+            ui_to_label: "إلى السيد رئيس:",
+            ui_respect: "المحترم",
+            ui_stamp: "ختم الجمعية",
+            ui_signature: "توقيع الرئيس",
+            ui_content_intro: `سلام تام بوجود مولانا الإمام، وبعد؛<br>يتشرف مكتب جمعية <strong><span id="span_assoc_name" style="color: var(--primary-blue);">................</span></strong> أن يتقدم لسيادتكم بطلبنا هذا قصد التماس <span id="text_request_type">توفير الدعم</span> لأجل <strong><input type="text" id="event_purpose" style="width: 320px;" placeholder="الغرض من الطلب..."></strong>.<br><br>وعليه، نرجو منكم التفضل بالموافقة على الحاجيات التالية:`,
+            ui_content_close: `وفي انتظار ردكم الإيجابي، تقبلوا السيد الرئيس أسمى عبارات التقدير والاحترام.`,
+            ui_table_head: ["#", "بيان الحاجيات", "العدد", "ملاحظات"],
+            templates: {
+                sports: { subject: "الموضوع: طلب دعم لتنظيم تظاهرة رياضية", text: "توفير جوائز ومعدات رياضية",
+                    items: [["1","كؤوس رياضية (المركز 1، 2، 3)","3",""],["2","ميداليات تشجيعية","30",""],["3","كرات قدم احترافية","10","ذات جودة عالية"],["4","أطقم رياضية كاملة للفرق","4","قميص + شورت + جوارب"]] },
+                transport: { subject: "الموضوع: طلب حافلة للنقل", text: "توفير وسيلة نقل", items: [["1","حافلة نقل","1",""]] },
+                hall: { subject: "الموضوع: طلب استغلال قاعة", text: "الترخيص باستعمال القاعة", items: [["1","القاعة الكبرى","1",""]] },
+                custom: { subject: "الموضوع: طلب مخصص", text: "دعم جمعيتنا", items: [["1","","",""]] }
+            },
+            msg_save: "💾 تمت الأرشفة بنجاح!",
+            msg_ai: "✨ تم تحسين الصياغة وتنسيق البيانات ذكياً",
+            theme_light: "الوضع النهاري",
+            theme_dark: "الوضع الليلي"
+        },
+        fr: {
+            dir: 'ltr',
+            ui_title: "Smart Management Pro",
+            ui_desc: "AI is ready to process your request...",
+            ui_save: "Save to Archive",
+            ui_print: "Print Now",
+            ui_ai: "AI Optimize",
+            ui_clear: "Clear All",
+            ui_history_title: "Task History",
+            ui_history_head: ["Date", "Entity", "Subject", "Actions"],
+            ui_phone: "Phone",
+            ui_email: "Email",
+            ui_date_label: "Date:",
+            ui_ref_label: "Ref:",
+            ui_city_label: "City:",
+            ui_to_label: "To Mr. President:",
+            ui_respect: "",
+            ui_stamp: "Official Stamp",
+            ui_signature: "President Signature",
+            ui_content_intro: `Monsieur le Président,<br>Le bureau de l'association <strong><span id="span_assoc_name" style="color: var(--primary-blue);">................</span></strong> a l'honneur de solliciter votre bienveillance pour <span id="text_request_type">...</span> concernant <strong><input type="text" id="event_purpose" style="width: 320px;" placeholder="Details..."></strong>.<br><br>À cet effet, veuillez agréer la liste des besoins suivants:`,
+            ui_content_close: `Dans l'attente d'une réponse favorable, agréer Monsieur le Président, nos salutations distinguées.`,
+            ui_table_head: ["#", "Description", "Qty", "Note"],
+            templates: {
+                sports: { subject: "Objet: Demande de soutien sportif", text: "fournir du matériel sportif",
+                    items: [["1","Trophées (1, 2, 3)","3",""],["2","Médailles","30",""],["3","Ballons de football","10","High Quality"],["4","Equipements complets","4","Full Kit"]] },
+                transport: { subject: "Objet: Demande de transport", text: "fournir un bus", items: [["1","Bus","1",""]] },
+                hall: { subject: "Objet: Demande de salle", text: "accès à la salle", items: [["1","Grande salle","1",""]] },
+                custom: { subject: "Objet: Demande spécifique", text: "soutenir notre project", items: [["1","","",""]] }
+            },
+            msg_save: "💾 Archived successfully!",
+            msg_ai: "✨ AI Optimization Complete",
+            theme_light: "Light Mode",
+            theme_dark: "Dark Mode"
+        }
+    };
+
+    const DB_NAME = 'assoc_db_pro_v2';
+    const DB_STORE = 'requests';
+    let dbInstance = null;
+
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(DB_STORE)) {
+                    const store = db.createObjectStore(DB_STORE, { keyPath: 'id' });
+                    store.createIndex('date', 'date', { unique: false });
+                }
+            };
+            req.onsuccess = () => { dbInstance = req.result; resolve(dbInstance); };
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    function dbPut(record) {
+        return new Promise((resolve, reject) => {
+            const tx = dbInstance.transaction(DB_STORE, 'readwrite');
+            const store = tx.objectStore(DB_STORE);
+            const req = store.put(record);
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    function dbGetAll() {
+        return new Promise((resolve, reject) => {
+            const tx = dbInstance.transaction(DB_STORE, 'readonly');
+            const store = tx.objectStore(DB_STORE);
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    function dbGet(id) {
+        return new Promise((resolve, reject) => {
+            const tx = dbInstance.transaction(DB_STORE, 'readonly');
+            const store = tx.objectStore(DB_STORE);
+            const req = store.get(id);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    function dbDelete(id) {
+        return new Promise((resolve, reject) => {
+            const tx = dbInstance.transaction(DB_STORE, 'readwrite');
+            const store = tx.objectStore(DB_STORE);
+            const req = store.delete(id);
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function exportDB() {
+        if (!dbInstance) await openDB();
+        const records = await dbGetAll();
+        const payload = { app: "Smart Management System Pro", version: 1, exported_at: new Date().toISOString(), count: records.length, data: records };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "assoc_db_backup.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+        document.getElementById("importFile").click();
+    }
+
+    async function importDBFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            const json = JSON.parse(text);
+            const records = Array.isArray(json) ? json : (json.data || []);
+            if (!Array.isArray(records)) { alert("ملف الاستيراد غير صالح."); return; }
+            if (!dbInstance) await openDB();
+            for (const r of records) { if (r && typeof r === "object" && r.id) { await dbPut(r); } }
+            await loadArchive();
+            alert("✅ تم الاستيراد بنجاح");
+        } catch (e) {
+            console.error(e);
+            alert("❌ فشل الاستيراد: الملف غير صالح أو به خطأ.");
+        } finally {
+            event.target.value = "";
+        }
+    }
+
+    function toggleTheme() {
+        const body = document.documentElement;
+        const currentTheme = body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        body.setAttribute('data-theme', newTheme);
+        const icon = document.getElementById('themeIcon');
+        const text = document.getElementById('themeText');
+        if (newTheme === 'dark') { icon.className = 'fas fa-sun'; text.innerText = langData[currentLang].theme_light; }
+        else { icon.className = 'fas fa-moon'; text.innerText = langData[currentLang].theme_dark; }
+    }
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        const data = langData[lang];
+        document.getElementById('mainApp').dir = data.dir;
+        document.getElementById('mainApp').lang = lang;
+        document.getElementById('btnAr').classList.toggle('active', lang === 'ar');
+        document.getElementById('btnFr').classList.toggle('active', lang === 'fr');
+        document.getElementById('ui-title').innerText = data.ui_title;
+        document.getElementById('ui-desc').innerText = data.ui_desc;
+        document.getElementById('ui-save').innerText = editingId ? (lang === 'ar' ? "تحديث السجل" : "Update Record") : data.ui_save;
+        document.getElementById('ui-print').innerText = data.ui_print;
+        document.getElementById('ui-ai').innerText = data.ui_ai;
+        document.getElementById('ui-clear').innerText = data.ui_clear;
+        document.getElementById('ui-history-title').innerHTML = `<i class="fas fa-history"></i> ${data.ui_history_title}`;
+        document.getElementById('ui-phone').innerText = data.ui_phone;
+        document.getElementById('ui-email').innerText = data.ui_email;
+        document.getElementById('ui-date-label').innerText = data.ui_date_label;
+        document.getElementById('ui-ref-label').innerText = data.ui_ref_label;
+        document.getElementById('ui-city-label').innerText = data.ui_city_label;
+        document.getElementById('ui-to-label').innerText = data.ui_to_label;
+        document.getElementById('ui-respect').innerText = data.ui_respect;
+        document.getElementById('ui-stamp').innerText = data.ui_stamp;
+        document.getElementById('ui-signature').innerText = data.ui_signature;
+        document.getElementById('ui-content-intro').innerHTML = data.ui_content_intro;
+        document.getElementById('ui-content-close').innerHTML = data.ui_content_close;
+        document.getElementById('ui-history-head').innerHTML = data.ui_history_head.map(h => `<th>${h}</th>`).join('');
+        document.getElementById('ui-table-head').innerHTML = `<tr>${data.ui_table_head.map(h => `<th>${h}</th>`).join('')}</tr>`;
+        const sel = document.getElementById('requestSelector');
+        sel.innerHTML = '';
+        for (let key in data.templates) {
+            let opt = document.createElement('option');
+            opt.value = key; opt.innerText = data.templates[key].subject;
+            sel.appendChild(opt);
+        }
+        applyTemplate();
+        loadArchive();
+    }
+
+    function applyTemplate() {
+        if(editingId) return;
+        const type = document.getElementById('requestSelector').value;
+        const temp = langData[currentLang].templates[type];
+        document.getElementById('display_subject').innerText = temp.subject;
+        document.getElementById('text_request_type').innerText = temp.text;
+        document.getElementById('itemsBody').innerHTML = temp.items.map(item => `
+            <tr>
+                <td>${item[0]}</td>
+                <td><input type="text" class="row-data" value="${item[1]}" style="width:95%"></td>
+                <td><input type="text" class="row-qty" value="${item[2]}" style="width:90%"></td>
+                <td><input type="text" class="row-note" value="${item[3]}" style="width:95%"></td>
+            </tr>
+        `).join('');
+    }
+
+    function autoFillAI() {
+        const chip = document.getElementById('aiChip');
+        chip.style.transform = "scale(1.2) rotate(360deg)";
+        const name = document.getElementById('assoc_name').value || "جمعيتكم الموقرة";
+        document.getElementById('span_assoc_name').innerText = name;
+        document.getElementById('ui-desc').innerText = "جاري تحليل البيانات وتحسين الصياغة...";
+        setTimeout(() => {
+            chip.style.transform = "scale(1) rotate(0deg)";
+            document.getElementById('ui-desc').innerText = "تمت المعالجة بنجاح ✨";
+            alert(langData[currentLang].msg_ai);
+        }, 800);
+    }
+
+    async function saveToArchive() {
+        if (!dbInstance) await openDB();
+
+        const rows = document.querySelectorAll('#itemsBody tr');
+        const items = [];
+
+        rows.forEach((row, index) => {
+            const data = row.querySelector('.row-data')?.value ?? "";
+            const qty  = row.querySelector('.row-qty')?.value ?? "";
+            const note = row.querySelector('.row-note')?.value ?? "";
+            items.push([index + 1, data, qty, note]);
+        });
+
+        const docData = {
+            id: editingId ? editingId : Date.now(),
+            date: document.getElementById('doc_date')?.value ?? "",
+            ref: document.getElementById('doc_ref')?.value ?? "",
+            city: document.getElementById('doc_city')?.value ?? "",
+            assoc_name: document.getElementById('assoc_name')?.value ?? "",
+            assoc_phone: document.getElementById('assoc_phone')?.value ?? "",
+            assoc_email: document.getElementById('assoc_email')?.value ?? "",
+            target: document.getElementById('target_boss')?.value ?? "",
+            subject: document.getElementById('display_subject')?.innerText ?? "",
+            purpose: document.getElementById('event_purpose')?.value ?? "",
+            president_name: document.getElementById('president_name')?.value ?? "",
+            items: items,
+            updated_at: new Date().toISOString()
+        };
+
+        await dbPut(docData);
+
+        if(editingId) {
+            editingId = null;
+            const btn = document.querySelector('.btn-save');
+            btn.style.background = "var(--success)";
+            document.getElementById('ui-save').innerText = langData[currentLang].ui_save;
+        }
+
+        await loadArchive();
+
+        const btn = document.querySelector('.btn-save');
+        btn.style.background = "#2ecc71";
+        setTimeout(() => btn.style.background = editingId ? "var(--ai-glow)" : "var(--success)", 1000);
+
+        alert(langData[currentLang].msg_save);
+    }
+
+    async function loadArchive() {
+        if (!dbInstance) return;
+        const db = await dbGetAll();
+        const sorted = db.slice().sort((a,b) => (b.id || 0) - (a.id || 0));
+        document.getElementById('archiveBody').innerHTML = sorted.map(item => `
+            <tr>
+                <td style="font-weight:bold">${item.date || ''}</td>
+                <td>${item.target ?? ''}</td>
+                <td><span style="color:var(--ai-glow)">${(item.subject || '').substring(0,30)}...</span></td>
+                <td>
+                    <div class="action-btns">
+                        <button class="btn-sm" style="background:var(--ai-glow)" onclick="editItem(${item.id})" title="تعديل"><i class="fas fa-edit"></i></button>
+                        <button class="btn-sm" style="background:var(--primary-blue)" onclick="printItem(${item.id})" title="طباعة"><i class="fas fa-print"></i></button>
+                        <button class="btn-sm" style="background:var(--danger)" onclick="deleteItem(${item.id})" title="حذف"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    async function editItem(id) {
+        if (!dbInstance) await openDB();
+        const item = await dbGet(id);
+        if (!item) return;
+
+        editingId = id;
+        document.getElementById('ui-desc').innerText = "أنت في وضع التعديل الذكي للسجل المختار..";
+        const btnSave = document.querySelector('.btn-save');
+        btnSave.style.background = "var(--ai-glow)";
+        document.getElementById('ui-save').innerText = currentLang === 'ar' ? "تحديث التغييرات" : "Update Changes";
+
+        document.getElementById('doc_date').value = item.date || "";
+        document.getElementById('doc_ref').value = item.ref || "";
+        document.getElementById('doc_city').value = item.city || "";
+
+        document.getElementById('target_boss').value = item.target || "";
+        document.getElementById('assoc_name').value = item.assoc_name || "";
+        document.getElementById('assoc_phone').value = item.assoc_phone || "";
+        document.getElementById('assoc_email').value = item.assoc_email || "";
+
+        document.getElementById('display_subject').innerText = item.subject || "";
+        document.getElementById('event_purpose').value = item.purpose || "";
+        document.getElementById('president_name').value = item.president_name || "";
+
+        document.getElementById('span_assoc_name').innerText = item.assoc_name || "...";
+        
+        document.getElementById('itemsBody').innerHTML = (item.items || []).map(row => `
+            <tr>
+                <td>${row[0]}</td>
+                <td><input type="text" class="row-data" value="${row[1] ?? ""}" style="width:95%"></td>
+                <td><input type="text" class="row-qty" value="${row[2] ?? ""}" style="width:90%"></td>
+                <td><input type="text" class="row-note" value="${row[3] ?? ""}" style="width:95%"></td>
+            </tr>
+        `).join('');
+
+        const chip = document.getElementById('aiChip');
+        chip.style.transform = "scale(1.2) rotate(10deg)";
+        setTimeout(()=> chip.style.transform="scale(1) rotate(0deg)", 400);
+
+        window.scrollTo({ top: document.getElementById('printableArea').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function printItem(id) { editItem(id); setTimeout(() => { window.print(); }, 500); }
+
+    async function deleteItem(id) {
+        if(!confirm("هل أنت متأكد من حذف هذا السجل نهائياً؟")) return;
+        if (!dbInstance) await openDB();
+        await dbDelete(id);
+        await loadArchive();
+    }
+
+    function clearForm() { 
+        if(confirm("هل تريد مسح جميع البيانات الحالية؟")) {
+            editingId = null;
+            location.reload(); 
+        }
+    }
+
+    window.onload = async () => {
+        setLanguage('ar');
+        await openDB();
+        await loadArchive();
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            toggleTheme();
+        }
+    };
+</script>
+
+</body>
+</html>

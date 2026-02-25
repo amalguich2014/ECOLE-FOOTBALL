@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>إدارة الإعلانات | لوحة الأكاديمية</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/pro-theme.css">
+
+  <style>
+    :root{
+      --primary:#0f172a;
+      --secondary:#2563eb;
+      --accent:#fbbf24;
+      --danger:#ef4444;
+      --success:#22c55e;
+
+      --sidebar-width:280px;
+      --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+      --card-bg: rgba(30, 41, 59, 0.70);
+      --header-bg: rgba(30, 41, 59, 0.50);
+      --text-main:#f1f5f9;
+      --text-muted:#94a3b8;
+      --border-alpha: rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.15);
+      --shadow-sm: 0 4px 6px -1px rgba(0,0,0,.10);
+
+      /* Luxury gradient borders */
+      --lux-gold: #fbbf24;
+      --lux-gold2:#fde68a;
+      --lux-blue: #2563eb;
+      --lux-blue2:#60a5fa;
+      --lux-border: linear-gradient(135deg, var(--lux-gold), var(--lux-blue), var(--lux-gold2), var(--lux-blue2));
+    }
+    [data-theme="light"]{
+      --bg-body: radial-gradient(circle at top left, #f8fafc, #e2e8f0);
+      --card-bg: rgba(255,255,255,.92);
+      --header-bg: rgba(255,255,255,.86);
+      --text-main:#0f172a;
+      --text-muted:#475569;
+      --border-alpha: rgba(15, 23, 42, 0.10);
+    }
+
+    *{ box-sizing:border-box; transition: all .25s cubic-bezier(.4,0,.2,1); }
+    body{
+      font-family:'Cairo',sans-serif;
+      background:var(--bg-body);
+      background-attachment:fixed;
+      margin:0;
+      display:flex;
+      color:var(--text-main);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    ::-webkit-scrollbar{ width:6px; }
+    ::-webkit-scrollbar-thumb{ background:var(--secondary); border-radius:10px; }
+
+    .mode-toggle{
+      position:fixed; top:25px; left:25px; z-index:1100;
+      width:50px; height:50px; border-radius:16px;
+      background:var(--secondary); color:#fff; border:none; cursor:pointer;
+      box-shadow:0 8px 20px rgba(37,99,235,.30);
+    }
+    .lang-toggle{
+      position:fixed; top:25px; left:85px; z-index:1100; display:flex; gap:6px;
+    }
+    .lang-btn{
+      background:var(--card-bg); color:var(--text-main);
+      border:1px solid var(--border-alpha);
+      padding:10px 14px; border-radius:12px; cursor:pointer;
+      font-weight:800; font-family:'Changa';
+      backdrop-filter: blur(10px);
+    }
+
+    nav{
+      width:var(--sidebar-width);
+      background:rgba(15,23,42,.95);
+      backdrop-filter: blur(15px);
+      border-left:1px solid var(--border-alpha);
+      border-right:1px solid var(--border-alpha);
+      height:100vh;
+      position:fixed;
+      display:flex;
+      flex-direction:column;
+      padding:0 20px 20px;
+      z-index:1000;
+    }
+    html[dir="rtl"] nav{ right:0; left:auto; }
+    html[dir="ltr"] nav{ left:0; right:auto; }
+
+    .academy-identity-box{
+      padding:30px 10px; text-align:center;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      margin-bottom:18px;
+    }
+    #mainLogo{
+      width:90px; height:90px; border-radius:22px; object-fit:cover;
+      border:3px solid var(--secondary); padding:5px; background:#fff;
+      margin-bottom:12px; display:none;
+    }
+    #defaultIcon{ color:#fff; margin-bottom:10px; }
+    #mainName{
+      font-family:'Changa',sans-serif;
+      font-size:1.15rem; font-weight:900;
+      color:#fff; margin:0;
+    }
+    .identity-details{
+      display:flex; flex-direction:column; gap:6px;
+      margin-top:10px; color:#cbd5e1; font-weight:600; font-size:.9rem;
+    }
+    .identity-details span{ opacity:.9; }
+    .identity-details i{ width:18px; display:inline-block; color:var(--accent); }
+
+    nav ul{ list-style:none; padding:0; margin:0; flex:1; overflow:auto; }
+    nav ul li a{
+      color:#94a3b8; text-decoration:none;
+      display:flex; align-items:center;
+      padding:14px 18px; border-radius:16px; margin-bottom:8px;
+      font-weight:800;
+      position:relative;
+    }
+    nav ul li a i{ width:25px; font-size:1.1rem; }
+    nav ul li a:hover, nav ul li a.active{
+      background:linear-gradient(90deg,var(--secondary),#3b82f6);
+      color:#fff;
+      box-shadow:0 10px 30px rgba(37,99,235,.25);
+    }
+
+    main{
+      flex:1;
+      padding:40px;
+      max-width: calc(100vw - var(--sidebar-width));
+    }
+    html[dir="rtl"] main{ margin-right: var(--sidebar-width); }
+    html[dir="ltr"] main{ margin-left: var(--sidebar-width); margin-right:0; }
+
+    .header-top{
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:22px;
+      background:var(--header-bg);
+      backdrop-filter: blur(10px);
+      padding:20px 26px;
+      border-radius:24px;
+      border:1px solid var(--border-alpha);
+      box-shadow: 0 18px 50px rgba(0,0,0,.12);
+      position:relative;
+      overflow:hidden;
+    }
+    .header-top::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(800px 200px at 20% -10%, rgba(251,191,36,.20), transparent 60%),
+                  radial-gradient(700px 200px at 90% 0%, rgba(37,99,235,.20), transparent 60%);
+      pointer-events:none;
+    }
+    .header-top > *{ position:relative; z-index:1; }
+    .header-top h2{ margin:0; font-weight:900; }
+    .header-top p{ margin:6px 0 0; color:var(--text-muted); font-weight:800; }
+
+    .glass{
+      background:var(--card-bg);
+      backdrop-filter: blur(12px);
+      border:1px solid transparent; /* will be replaced by gradient border layer */
+      box-shadow: var(--shadow);
+      border-radius:24px;
+      padding:22px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      nav{ width:85px; padding:15px 10px; }
+      #mainName, .identity-details, nav ul li a span{ display:none; }
+      #mainLogo{ width:55px; height:55px; }
+      html[dir="rtl"] main{ margin-right:85px; }
+      html[dir="ltr"] main{ margin-left:85px; }
+      main{ padding:20px; }
+      .header-top{ flex-direction:column; text-align:center; gap:10px; }
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    label{ display:block; font-weight:900; margin:6px 0 6px; }
+    input, select, textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid var(--border-alpha);
+      background: rgba(255,255,255,.04);
+      color:var(--text-main);
+      outline:none;
+      font-family:'Cairo';
+      font-weight:700;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(251,191,36,.35);
+      box-shadow: 0 0 0 3px rgba(251,191,36,.12), 0 0 0 1px rgba(37,99,235,.12) inset;
+    }
+    [data-theme="light"] input,
+    [data-theme="light"] select,
+    [data-theme="light"] textarea{
+      background: rgba(0,0,0,.02);
+      color: var(--text-main);
+    }
+    textarea{ min-height:130px; resize:vertical; }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .btn{
+      border:none; border-radius:14px; cursor:pointer;
+      font-family:'Cairo'; font-weight:900;
+      padding:10px 14px;
+      display:inline-flex; gap:8px; align-items:center;
+      box-shadow: var(--shadow-sm);
+      position:relative;
+      overflow:hidden;
+    }
+    .btn::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(120px 40px at 15% 0%, rgba(255,255,255,.28), transparent 60%);
+      opacity:.35;
+      pointer-events:none;
+    }
+    .btn:active{ transform: scale(.98); }
+    .btn-primary{ background:var(--secondary); color:#fff; }
+    .btn-dark{ background: rgba(2,6,23,.75); color:#fff; }
+    .btn-warn{ background: var(--accent); color:#111827; }
+    .btn-success{ background: var(--success); color:#fff; }
+    .btn-danger{ background: var(--danger); color:#fff; }
+
+    .hint{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px dashed var(--border-alpha);
+      background: rgba(255,255,255,.03);
+      color: var(--text-muted);
+      font-weight:800;
+      line-height:1.8;
+    }
+
+    .cards{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px,1fr));
+      gap:14px;
+    }
+    .card{
+      background: var(--card-bg);
+      border:1px solid transparent; /* will be replaced by gradient border layer */
+      border-radius:22px;
+      padding:18px;
+      box-shadow: var(--shadow-sm);
+      position:relative;
+      overflow:hidden;
+      isolation:isolate;
+    }
+    .badge{
+      position:absolute; top:14px; left:14px;
+      background: rgba(34,197,94,.90);
+      color:#fff; padding:6px 10px;
+      border-radius:12px; font-weight:900; font-size:12px;
+      box-shadow:0 8px 18px rgba(34,197,94,.22);
+    }
+    .card h3{ margin:24px 0 8px; font-weight:900; line-height:1.5; color: var(--text-main); }
+    .card p{ margin:0; color: var(--text-main); line-height:1.9; opacity:.95; }
+    .meta{
+      margin-top:12px; padding-top:12px;
+      border-top:1px dashed var(--border-alpha);
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      color: var(--text-muted); font-weight:800; font-size:12px;
+    }
+    .card-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+
+    .table-box{
+      margin-top:16px;
+      overflow:auto;
+      border-radius:24px;
+      border:1px solid transparent; /* will be replaced by gradient border layer */
+      background: var(--card-bg);
+      box-shadow: var(--shadow-sm);
+      position:relative;
+    }
+    table{
+      width:100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      min-width: 1500px;
+      margin: 0;
+    }
+    thead th{
+      padding:14px 16px;
+      text-align:right;
+      color: var(--text-muted);
+      font-weight:900;
+      font-size: .85rem;
+      letter-spacing: .5px;
+      white-space:nowrap;
+    }
+    html[dir="ltr"] thead th{ text-align:left; }
+    tbody td{
+      padding:14px 16px;
+      background: rgba(255,255,255,.04);
+      border: none;
+      vertical-align:top;
+      font-weight:800;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    [data-theme="light"] tbody td{ background: rgba(0,0,0,.02); }
+    tbody tr:hover td{
+      background: rgba(37,99,235,.12);
+      transform: scale(1.002);
+    }
+    tbody td:first-child{ border-radius: 0 16px 16px 0; }
+    tbody td:last-child{ border-radius: 16px 0 0 16px; }
+    html[dir="ltr"] tbody td:first-child{ border-radius: 16px 0 0 16px; }
+    html[dir="ltr"] tbody td:last-child{ border-radius: 0 16px 16px 0; }
+
+    .cell-edit{
+      outline:none;
+      border-radius:12px;
+      padding:8px 10px;
+      background: transparent;
+      min-width: 120px;
+    }
+    .cell-edit:focus{
+      border:1px solid rgba(147,197,253,.9);
+      box-shadow:0 0 0 3px rgba(59,130,246,.15);
+      background: rgba(255,255,255,.04);
+    }
+
+    .row-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+    .row-actions .btn{ padding:8px 10px; border-radius:12px; font-size:12px; }
+
+    .filters{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top:16px;
+    }
+
+    .status-badge{
+      padding:6px 14px;
+      border-radius: 12px;
+      font-size: .85rem;
+      font-weight: 900;
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      background: rgba(37,99,235,.15);
+      color: var(--secondary);
+      border: 1px solid rgba(37,99,235,.20);
+    }
+
+    /* ===== Gradient Borders (CSS only) =====
+       Applies luxury gradient border to: .card, .glass, .table-box
+       No change to data, DB, or JS logic
+    */
+    .card::before,
+    .glass::before,
+    .table-box::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      padding:1px; /* border thickness */
+      border-radius: inherit;
+      background: var(--lux-border);
+      opacity:.95;
+      pointer-events:none;
+
+      /* mask to show border only */
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+              mask-composite: exclude;
+    }
+
+    /* subtle inner glow */
+    .card::after,
+    .glass::after{
+      content:"";
+      position:absolute;
+      inset:2px;
+      border-radius: inherit;
+      background:
+        radial-gradient(600px 140px at 15% 0%, rgba(251,191,36,.14), transparent 55%),
+        radial-gradient(520px 160px at 95% 10%, rgba(37,99,235,.14), transparent 60%);
+      pointer-events:none;
+      opacity:.9;
+      z-index:0;
+    }
+    .card > *, .glass > *{ position:relative; z-index:1; }
+    .table-box > *{ position:relative; z-index:1; }
+
+    /* hover luxury */
+    .card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 20px 55px rgba(0,0,0,.18);
+    }
+    .card:hover::before{ opacity:1; }
+
+    @media print{
+      nav, .mode-toggle, .lang-toggle, .header-top, .filters, .glass, .table-box { display:none !important; }
+      body{ background:#fff; color:#000; }
+    }
+
+    /* ===== PROFESSIONAL PRINT ===== */
+    @page{
+      size: A4;
+      margin: 1cm;
+    }
+    @media print{
+      body *{ visibility:hidden !important; }
+
+      #printArea, #printArea *{ visibility:visible !important; }
+
+      #printArea{
+        position:fixed;
+        inset:0;
+        background:#ffffff !important;
+        color:#000 !important;
+        font-family:"Cairo", sans-serif;
+        display:block !important;
+      }
+
+      .print-doc{
+        width:100%;
+        border:1px solid #e5e7eb;
+        border-radius:14px;
+        padding:18px;
+      }
+
+      .print-head{
+        display:flex;
+        justify-content:space-between;
+        align-items:flex-start;
+        border-bottom:1px dashed #cbd5e1;
+        padding-bottom:12px;
+        margin-bottom:14px;
+        gap:10px;
+      }
+
+      .print-brand{
+        display:flex;
+        gap:12px;
+        align-items:center;
+      }
+
+      .print-logo{
+        width:60px;
+        height:60px;
+        border-radius:14px;
+        object-fit:cover;
+        border:1px solid #e5e7eb;
+        background:#fff;
+      }
+
+      .print-title{
+        margin:0;
+        font-size:18px;
+        font-weight:900;
+      }
+
+      .print-sub{
+        font-size:12px;
+        font-weight:700;
+        color:#334155;
+        margin-top:6px;
+        line-height:1.6;
+      }
+
+      .print-meta{
+        font-size:12px;
+        font-weight:800;
+        white-space:nowrap;
+        text-align:right;
+      }
+      html[dir="ltr"] .print-meta{ text-align:left; }
+
+      .print-body{
+        font-size:14px;
+        line-height:1.9;
+        white-space:pre-line;
+        font-weight:600;
+      }
+
+      .print-footer{
+        margin-top:18px;
+        padding-top:12px;
+        border-top:1px dashed #cbd5e7;
+        display:flex;
+        justify-content:space-between;
+        font-size:12px;
+        font-weight:800;
+      }
+    }
+  </style>
+</head>
+
+<body data-theme="dark">
+  <button class="mode-toggle" id="themeBtn" onclick="toggleMode()">
+    <i class="fas fa-sun" id="themeIcon"></i>
+  </button>
+  <div class="lang-toggle">
+    <button onclick="changeLanguage('ar')" class="lang-btn">AR</button>
+    <button onclick="changeLanguage('fr')" class="lang-btn">FR</button>
+  </div>
+
+  <nav>
+    <div class="academy-identity-box">
+      <img id="mainLogo" src="" alt="Logo">
+      <i id="defaultIcon" class="fas fa-bullhorn fa-3x"></i>
+      <h1 id="mainName">تحميل...</h1>
+      <div class="identity-details">
+        <span id="mainPhone"></span>
+        <span id="mainEmail"></span>
+        <span id="mainAddress"></span>
+      </div>
+    </div>
+
+    <ul id="sidebarMenu">
+      <li><a href="../index.html" data-i18n="sb_home"><i class="fas fa-th-large"></i> <span>الرئيسية</span></a></li>
+      <li><a href="adm_players.html" data-i18n="sb_players"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+      <li><a href="registration.html" data-i18n="sb_requests"><i class="fas fa-user-clock"></i> <span>طلبات الانخراط</span></a></li>
+      <li><a href="coaches.html" data-i18n="sb_coaches"><i class="fas fa-chalkboard-teacher"></i> <span>المدربين</span></a></li>
+      <li><a href="schedule.html" data-i18n="sb_schedule"><i class="fas fa-calendar-alt"></i> <span>الجدول</span></a></li>
+
+      <li><a href="announcements.html" class="active" data-i18n="sb_ann"><i class="fas fa-bullhorn"></i> <span>الإعلانات</span></a></li>
+
+      <li><a href="fournisseur.html" data-i18n="sb_suppliers"><i class="fas fa-handshake"></i> <span>المزودين</span></a></li>
+      <li><a href="contracts.html" data-i18n="sb_contracts"><i class="fas fa-file-signature"></i> <span>عقود الشراكة</span></a></li>
+      <li><a href="adm-finance.html" data-i18n="sb_finance"><i class="fas fa-wallet"></i> <span>المالية</span></a></li>
+      <li><a href="insurance.html" data-i18n="sb_insurance"><i class="fas fa-user-shield"></i> <span>التأمين</span></a></li>
+      <li><a href="uniforms.html" data-i18n="sb_uniforms"><i class="fas fa-tshirt"></i> <span>الملابس الرياضية</span></a></li>
+      <li><a href="adm_pro.html" data-i18n="sb_champions"><i class="fas fa-star"></i> <span>بوابة الأبطال</span></a></li>
+      <li><a href="adml-statistics.html" data-i18n="sb_stats"><i class="fas fa-chart-line"></i> <span>الإحصائيات</span></a></li>
+      <li><a href="parametre.html" data-i18n="sb_settings"><i class="fas fa-cogs"></i> <span>الإعدادات</span></a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="header-top">
+      <div>
+        <h2 id="pageTitle" style="font-weight:900;margin:0;">
+          <i class="fas fa-bullhorn" style="color:var(--accent)"></i> إدارة الإعلانات
+        </h2>
+        <p id="pageSub">حفظ في IndexedDB + تعديل داخل الجدول + WhatsApp — بدون تغيير بنية التخزين</p>
+      </div>
+      <div class="status-badge">
+        <i class="fas fa-database"></i>
+        <span id="countBadge">0</span>
+      </div>
+    </div>
+
+    <section class="glass">
+      <div class="grid">
+        <div>
+          <label id="lb_academyName">🏛️ اسم الأكاديمية (اختياري)</label>
+          <input type="text" id="academyName" placeholder="مثال: أكاديمية ..." />
+
+          <label id="lb_issuer">👤 جهة الإصدار (اختياري)</label>
+          <input type="text" id="issuer" placeholder="مثال: إدارة الأكاديمية" />
+        </div>
+
+        <div>
+          <label id="lb_tone">🎚️ مستوى الصياغة</label>
+          <select id="tone">
+            <option value="veryFormal">رسمي جداً</option>
+            <option value="formal" selected>رسمي</option>
+            <option value="short">مختصر</option>
+          </select>
+
+          <label id="lb_topic">📌 موضوع الإعلان</label>
+          <select id="topic">
+            <option value="">— اختر موضوعًا لتوليد إعلان —</option>
+            <option value="special">برنامج خاص</option>
+            <option value="annual">البرنامج السنوي</option>
+            <option value="ramadan">برنامج رمضان</option>
+            <option value="summer">البرنامج الصيفي</option>
+            <option value="conflict">تضارب المواعيد</option>
+            <option value="security">اعتبارات أمنية</option>
+            <option value="clubs">الأندية المشاركة</option>
+            <option value="postponeExam">تأجيل اختبار</option>
+            <option value="changeCenters">تغيير مراكز</option>
+            <option value="callList">لوائح الاستدعاء</option>
+            <option value="matches">تغيير مباريات</option>
+            <option value="holidays">العطل الرسمية</option>
+            <option value="duty">المداومة</option>
+            <option value="friday">توقيت الجمعة</option>
+            <option value="examsProgram">برنامج الامتحانات</option>
+            <option value="parallel">أنشطة موازية</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:8px;">
+        <div>
+          <label id="lb_x_level">🎯 المستوى (اختياري)</label>
+          <input type="text" id="x_level" placeholder="مثال: U13 / مبتدئين" />
+        </div>
+        <div>
+          <label id="lb_x_group">👥 المجموعة (اختياري)</label>
+          <input type="text" id="x_group" placeholder="مثال: المجموعة A" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label id="lb_x_day">📅 اليوم (اختياري)</label>
+          <input type="text" id="x_day" placeholder="مثال: الإثنين" />
+        </div>
+        <div>
+          <label id="lb_x_coach">🧑‍🏫 المدرب (اختياري)</label>
+          <input type="text" id="x_coach" placeholder="مثال: المدرب أحمد" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label id="lb_x_start">🟦 توقيت بداية (اختياري)</label>
+          <input type="text" id="x_start" placeholder="مثال: 17:00" />
+        </div>
+        <div>
+          <label id="lb_x_end">🟪 توقيت نهاية (اختياري)</label>
+          <input type="text" id="x_end" placeholder="مثال: 18:30" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label id="lb_x_duration">⏱️ مدة الحصة (اختياري)</label>
+          <input type="text" id="x_duration" placeholder="مثال: 90 دقيقة" />
+        </div>
+        <div>
+          <label id="lb_x_place">📍 المكان (اختياري)</label>
+          <input type="text" id="x_place" placeholder="مثال: ملعب الأكاديمية / قاعة" />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:8px;">
+        <div>
+          <label id="lb_timeOld">🕒 التوقيت السابق (اختياري)</label>
+          <input type="text" id="timeOld" placeholder="مثال: 18:00" />
+        </div>
+        <div>
+          <label id="lb_timeNew">🕘 التوقيت الجديد (اختياري)</label>
+          <input type="text" id="timeNew" placeholder="مثال: 21:30" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label id="lb_breakTime">⏸️ مدة الاستراحة (اختياري)</label>
+          <input type="text" id="breakTime" placeholder="مثال: 15 دقيقة" />
+        </div>
+        <div>
+          <label id="lb_place">📍 المكان/المركز (اختياري)</label>
+          <input type="text" id="place" placeholder="مثال: ملعب الأكاديمية" />
+        </div>
+      </div>
+
+      <div class="btns" style="margin-top:8px;">
+        <button class="btn btn-warn" onclick="generateTemplate()"><i class="fas fa-wand-magic-sparkles"></i> توليد إعلان</button>
+        <button class="btn btn-dark" onclick="regenerate()"><i class="fas fa-rotate"></i> إعادة توليد</button>
+        <button class="btn btn-primary" onclick="insertExtrasIntoContent()"><i class="fas fa-puzzle-piece"></i> إدراج بيانات الحصة داخل النص</button>
+        <button class="btn btn-success" onclick="addAnnouncement()"><i class="fas fa-cloud-arrow-up"></i> نشر الإعلان</button>
+        <button class="btn btn-danger" onclick="clearForm()"><i class="fas fa-eraser"></i> مسح</button>
+      </div>
+
+      <div class="hint" id="hintBox">
+        ✅ الأعمدة الإضافية كتتخزن داخل <b>content</b> فقط (قسم: <b>بيانات الحصة</b>)<br>
+        ✅ IndexedDB ما تبدلاتش: نفس الحقول (<b>title / category / content / date</b>)
+      </div>
+
+      <div style="margin-top:18px;">
+        <label id="lb_title">📝 عنوان الإعلان</label>
+        <input type="text" id="title" placeholder="عنوان الإعلان" />
+
+        <label id="lb_category">🏷️ التصنيف</label>
+        <select id="category">
+          <option value="برنامج سنوي">برنامج سنوي</option>
+          <option value="رمضان">رمضان</option>
+          <option value="صيفي">صيفي</option>
+          <option value="مباريات">تغيير مباريات</option>
+          <option value="امتحانات">امتحانات واختبارات</option>
+          <option value="مداومة">برنامج المداومة</option>
+          <option value="عطل">العطل الرسمية</option>
+          <option value="أنشطة">أنشطة موازية</option>
+          <option value="تنظيمي / إداري">تنظيمي / إداري</option>
+        </select>
+
+        <label id="lb_content">📄 نص الإعلان</label>
+        <textarea id="content" placeholder="نص الإعلان..."></textarea>
+      </div>
+    </section>
+
+    <div class="filters">
+      <select id="filterCat" onchange="filterCategory(this.value)">
+        <option value="all">عرض الكل</option>
+        <option value="برنامج سنوي">برنامج سنوي</option>
+        <option value="رمضان">رمضان</option>
+        <option value="صيفي">صيفي</option>
+        <option value="مباريات">مباريات</option>
+        <option value="امتحانات">امتحانات</option>
+        <option value="مداومة">مداومة</option>
+        <option value="عطل">عطل</option>
+        <option value="أنشطة">أنشطة</option>
+        <option value="تنظيمي / إداري">تنظيمي</option>
+      </select>
+
+      <input id="search" type="text" placeholder="🔎 بحث داخل العنوان أو النص..." oninput="searchAll()" />
+
+      <button class="btn btn-danger" onclick="clearAllAnnouncements()">
+        <i class="fas fa-trash-can"></i> حذف جميع الإعلانات (IndexedDB)
+      </button>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th id="th_id">#</th>
+            <th id="th_date">التاريخ</th>
+            <th id="th_cat">التصنيف</th>
+            <th id="th_title">العنوان</th>
+
+            <th id="th_level">المستوى</th>
+            <th id="th_group">المجموعة</th>
+            <th id="th_day">اليوم</th>
+            <th id="th_coach">المدرب</th>
+            <th id="th_start">بداية</th>
+            <th id="th_end">نهاية</th>
+            <th id="th_duration">المدة</th>
+            <th id="th_place">المكان</th>
+
+            <th id="th_text">النص</th>
+            <th id="th_actions">إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="cards" id="cards"></div>
+  </main>
+
+  <script>
+    function loadAcademyIdentityFromLocalStorage(){
+      const name = localStorage.getItem("academyName") || "أكاديمية";
+      document.getElementById("mainName").innerText = name;
+
+      const aInput = document.getElementById("academyName");
+      if(aInput && !aInput.value) aInput.value = name;
+
+      const logoData = localStorage.getItem("academyLogo");
+      if(logoData){
+        const img = document.getElementById("mainLogo");
+        img.src = logoData;
+        img.style.display = "block";
+        document.getElementById("defaultIcon").style.display = "none";
+      }
+
+      const phone = localStorage.getItem("academyPhone") || "";
+      const email = localStorage.getItem("academyEmail") || "";
+      const addr  = localStorage.getItem("academyAddress") || "";
+
+      document.getElementById("mainPhone").innerHTML   = phone ? `<i class="fas fa-phone"></i> ${phone}` : "";
+      document.getElementById("mainEmail").innerHTML   = email ? `<i class="fas fa-envelope"></i> ${email}` : "";
+      document.getElementById("mainAddress").innerHTML = addr  ? `<i class="fas fa-location-dot"></i> ${addr}` : "";
+    }
+
+    function toggleMode(){
+      const body = document.body;
+      const icon = document.getElementById("themeIcon");
+      const current = body.getAttribute("data-theme");
+      const next = (current === "dark") ? "light" : "dark";
+      body.setAttribute("data-theme", next);
+      icon.className = (next === "light") ? "fas fa-moon" : "fas fa-sun";
+      localStorage.setItem("user-theme", next);
+    }
+
+    // ========= i18n (UI only) ========
+    const CATEGORY_LABELS = {
+      "برنامج سنوي":      { ar:"برنامج سنوي",         fr:"Programme annuel" },
+      "رمضان":            { ar:"رمضان",               fr:"Ramadan" },
+      "صيفي":             { ar:"صيفي",                fr:"Été" },
+      "مباريات":          { ar:"مباريات",             fr:"Matchs" },
+      "امتحانات":         { ar:"امتحانات واختبارات",  fr:"Examens & Tests" },
+      "مداومة":           { ar:"برنامج المداومة",     fr:"Permanence" },
+      "عطل":              { ar:"العطل الرسمية",        fr:"Jours fériés" },
+      "أنشطة":            { ar:"أنشطة موازية",        fr:"Activités" },
+      "تنظيمي / إداري":   { ar:"تنظيمي / إداري",      fr:"Administratif" }
+    };
+
+    const translations = {
+      ar: {
+        dir:"rtl", lang:"ar",
+        pageTitle: "إدارة الإعلانات",
+        pageSub: "حفظ في IndexedDB + تعديل داخل الجدول + WhatsApp — بدون تغيير بنية التخزين",
+        badgeSuffix: "إعلان",
+        ui:{
+          sb_home:"الرئيسية", sb_players:"اللاعبين", sb_requests:"طلبات الانخراط", sb_coaches:"المدربين",
+          sb_schedule:"الجدول", sb_ann:"الإعلانات", sb_suppliers:"المزودين", sb_contracts:"عقود الشراكة",
+          sb_finance:"المالية", sb_insurance:"التأمين", sb_uniforms:"الملابس الرياضية", sb_champions:"بوابة الأبطال",
+          sb_stats:"الإحصائيات", sb_settings:"الإعدادات",
+
+          gen:"توليد إعلان", regen:"إعادة توليد", insertExtras:"إدراج بيانات الحصة داخل النص", publish:"نشر الإعلان", clear:"مسح",
+          hint1:"✅ الأعمدة الإضافية كتتخزن داخل content فقط (قسم: بيانات الحصة)",
+          hint2:"✅ IndexedDB ما تبدلاتش: نفس الحقول (title / category / content / date)",
+
+          academyName:"🏛️ اسم الأكاديمية (اختياري)", issuer:"👤 جهة الإصدار (اختياري)",
+          tone:"🎚️ مستوى الصياغة", topic:"📌 موضوع الإعلان",
+          level:"🎯 المستوى (اختياري)", group:"👥 المجموعة (اختياري)", day:"📅 اليوم (اختياري)", coach:"🧑‍🏫 المدرب (اختياري)",
+          start:"🟦 توقيت بداية (اختياري)", end:"🟪 توقيت نهاية (اختياري)", duration:"⏱️ مدة الحصة (اختياري)", xplace:"📍 المكان (اختياري)",
+          timeOld:"🕒 التوقيت السابق (اختياري)", timeNew:"🕘 التوقيت الجديد (اختياري)", breakTime:"⏸️ مدة الاستراحة (اختياري)", place:"📍 المكان/المركز (اختياري)",
+          title:"📝 عنوان الإعلان", category:"🏷️ التصنيف", content:"📄 نص الإعلان",
+
+          phAcademy:"مثال: أكاديمية ...", phIssuer:"مثال: إدارة الأكاديمية",
+          phLevel:"مثال: U13 / مبتدئين", phGroup:"مثال: المجموعة A", phDay:"مثال: الإثنين", phCoach:"مثال: المدرب أحمد",
+          phStart:"مثال: 17:00", phEnd:"مثال: 18:30", phDuration:"مثال: 90 دقيقة", phXPlace:"مثال: ملعب الأكاديمية / قاعة",
+          phTimeOld:"مثال: 18:00", phTimeNew:"مثال: 21:30", phBreak:"مثال: 15 دقيقة", phPlace:"مثال: ملعب الأكاديمية",
+          phTitle:"عنوان الإعلان", phContent:"نص الإعلان...", phSearch:"🔎 بحث داخل العنوان أو النص...",
+
+          all:"عرض الكل", delAll:"حذف جميع الإعلانات (IndexedDB)",
+          th_id:"#", th_date:"التاريخ", th_cat:"التصنيف", th_title:"العنوان",
+          th_level:"المستوى", th_group:"المجموعة", th_day:"اليوم", th_coach:"المدرب",
+          th_start:"بداية", th_end:"نهاية", th_duration:"المدة", th_place:"المكان",
+          th_text:"النص", th_actions:"إجراءات",
+          edit:"تعديل", cancel:"إلغاء", save:"حفظ", print:"طباعة", copy:"نسخ", wa:"WhatsApp", del:"حذف"
+        }
+      },
+      fr: {
+        dir:"ltr", lang:"fr",
+        pageTitle: "Gestion des annonces",
+        pageSub: "Sauvegarde IndexedDB + édition tableau + WhatsApp — sans changer la structure",
+        badgeSuffix: "annonces",
+        ui:{
+          sb_home:"Accueil", sb_players:"Joueurs", sb_requests:"Demandes d'inscription", sb_coaches:"Coachs",
+          sb_schedule:"Planning", sb_ann:"Annonces", sb_suppliers:"Fournisseurs", sb_contracts:"Contrats de partenariat",
+          sb_finance:"Finance", sb_insurance:"Assurance", sb_uniforms:"Tenues sportives", sb_champions:"Portail des champions",
+          sb_stats:"Statistiques", sb_settings:"Paramètres",
+
+          gen:"Générer", regen:"Régénérer", insertExtras:"Insérer infos séance", publish:"Publier", clear:"Vider",
+          hint1:"✅ Les champs supplémentaires sont enregistrés uniquement dans content (section : Données de séance)",
+          hint2:"✅ IndexedDB inchangé : mêmes champs (title / category / content / date)",
+
+          academyName:"🏛️ Nom de l'académie (optionnel)", issuer:"👤 Émetteur (optionnel)",
+          tone:"🎚️ Ton", topic:"📌 Sujet de l'annonce",
+          level:"🎯 Niveau (optionnel)", group:"👥 Groupe (optionnel)", day:"📅 Jour (optionnel)", coach:"🧑‍🏫 Coach (optionnel)",
+          start:"🟦 Heure début (optionnel)", end:"🟪 Heure fin (optionnel)", duration:"⏱️ Durée (optionnel)", xplace:"📍 Lieu (optionnel)",
+          timeOld:"🕒 Ancienne heure (optionnel)", timeNew:"🕘 Nouvelle heure (optionnel)", breakTime:"⏸️ Pause (optionnel)", place:"📍 Terrain/Centre (optionnel)",
+          title:"📝 Titre", category:"🏷️ Catégorie", content:"📄 Contenu",
+
+          phAcademy:"Ex : Académie ...", phIssuer:"Ex : Administration",
+          phLevel:"Ex : U13 / Débutants", phGroup:"Ex : Groupe A", phDay:"Ex : Lundi", phCoach:"Ex : Coach Ahmed",
+          phStart:"Ex : 17:00", phEnd:"Ex : 18:30", phDuration:"Ex : 90 min", phXPlace:"Ex : Terrain / Salle",
+          phTimeOld:"Ex : 18:00", phTimeNew:"Ex : 21:30", phBreak:"Ex : 15 min", phPlace:"Ex : Terrain",
+          phTitle:"Titre de l'annonce", phContent:"Texte de l'annonce...", phSearch:"🔎 Rechercher dans le titre ou le texte...",
+
+          all:"Tout afficher", delAll:"Supprimer toutes les annonces (IndexedDB)",
+          th_id:"#", th_date:"Date", th_cat:"Catégorie", th_title:"Titre",
+          th_level:"Niveau", th_group:"Groupe", th_day:"Jour", th_coach:"Coach",
+          th_start:"Début", th_end:"Fin", th_duration:"Durée", th_place:"Lieu",
+          th_text:"Texte", th_actions:"Actions",
+          edit:"Modifier", cancel:"Annuler", save:"Enregistrer", print:"Imprimer", copy:"Copier", wa:"WhatsApp", del:"Supprimer"
+        }
+      }
+    };
+
+    function currentLang(){ return localStorage.getItem("pref-lang") || "ar"; }
+
+    function applyUI(lang){
+      const t = translations[lang] || translations.ar;
+      const U = t.ui;
+
+      document.querySelectorAll('#sidebarMenu a[data-i18n]').forEach(a=>{
+        const key = a.getAttribute("data-i18n");
+        const span = a.querySelector("span");
+        if(span && U[key]) span.textContent = U[key];
+      });
+
+      const setText=(id,txt)=>{ const el=document.getElementById(id); if(el) el.textContent=txt; };
+      setText("lb_academyName", U.academyName);
+      setText("lb_issuer", U.issuer);
+      setText("lb_tone", U.tone);
+      setText("lb_topic", U.topic);
+      setText("lb_x_level", U.level);
+      setText("lb_x_group", U.group);
+      setText("lb_x_day", U.day);
+      setText("lb_x_coach", U.coach);
+      setText("lb_x_start", U.start);
+      setText("lb_x_end", U.end);
+      setText("lb_x_duration", U.duration);
+      setText("lb_x_place", U.xplace);
+      setText("lb_timeOld", U.timeOld);
+      setText("lb_timeNew", U.timeNew);
+      setText("lb_breakTime", U.breakTime);
+      setText("lb_place", U.place);
+      setText("lb_title", U.title);
+      setText("lb_category", U.category);
+      setText("lb_content", U.content);
+
+      const ph=(id,val)=>{ const el=document.getElementById(id); if(el) el.placeholder=val; };
+      ph("academyName", U.phAcademy);
+      ph("issuer", U.phIssuer);
+      ph("x_level", U.phLevel);
+      ph("x_group", U.phGroup);
+      ph("x_day", U.phDay);
+      ph("x_coach", U.phCoach);
+      ph("x_start", U.phStart);
+      ph("x_end", U.phEnd);
+      ph("x_duration", U.phDuration);
+      ph("x_place", U.phXPlace);
+      ph("timeOld", U.phTimeOld);
+      ph("timeNew", U.phTimeNew);
+      ph("breakTime", U.phBreak);
+      ph("place", U.phPlace);
+      ph("title", U.phTitle);
+      ph("content", U.phContent);
+      ph("search", U.phSearch);
+
+      const setBtn=(selector,text)=>{
+        const b=document.querySelector(selector);
+        if(!b) return;
+        const i=b.querySelector("i");
+        b.innerHTML=(i?i.outerHTML+" ":"")+text;
+      };
+      setBtn('button[onclick="generateTemplate()"]', U.gen);
+      setBtn('button[onclick="regenerate()"]', U.regen);
+      setBtn('button[onclick="insertExtrasIntoContent()"]', U.insertExtras);
+      setBtn('button[onclick="addAnnouncement()"]', U.publish);
+      setBtn('button[onclick="clearForm()"]', U.clear);
+      setBtn('button[onclick="clearAllAnnouncements()"]', U.delAll);
+
+      const hint=document.getElementById("hintBox");
+      if(hint) hint.innerHTML = `${U.hint1}<br>${U.hint2}`;
+
+      const thMap={
+        th_id:U.th_id, th_date:U.th_date, th_cat:U.th_cat, th_title:U.th_title,
+        th_level:U.th_level, th_group:U.th_group, th_day:U.th_day, th_coach:U.th_coach,
+        th_start:U.th_start, th_end:U.th_end, th_duration:U.th_duration, th_place:U.th_place,
+        th_text:U.th_text, th_actions:U.th_actions
+      };
+      Object.keys(thMap).forEach(id=> setText(id, thMap[id]));
+
+      const filter=document.getElementById("filterCat");
+      if(filter){
+        const optAll=filter.querySelector('option[value="all"]');
+        if(optAll) optAll.textContent=U.all;
+        filter.querySelectorAll('option:not([value="all"])').forEach(opt=>{
+          const v=opt.value;
+          if(CATEGORY_LABELS[v]) opt.textContent = CATEGORY_LABELS[v][lang] || CATEGORY_LABELS[v].ar;
+        });
+      }
+      const catSel=document.getElementById("category");
+      if(catSel){
+        catSel.querySelectorAll("option").forEach(opt=>{
+          const v=opt.value;
+          if(CATEGORY_LABELS[v]) opt.textContent = CATEGORY_LABELS[v][lang] || CATEGORY_LABELS[v].ar;
+        });
+      }
+
+      document.querySelectorAll('#cards .card').forEach(card=>{
+        const btns=card.querySelectorAll(".card-actions .btn");
+        if(btns[0]){ const i=btns[0].querySelector("i"); btns[0].innerHTML=(i?i.outerHTML+" ":"")+U.print; }
+        if(btns[1]){ const i=btns[1].querySelector("i"); btns[1].innerHTML=(i?i.outerHTML+" ":"")+U.copy; }
+        if(btns[2]){ const i=btns[2].querySelector("i"); btns[2].innerHTML=(i?i.outerHTML+" ":"")+U.wa; }
+        if(btns[3]){ const i=btns[3].querySelector("i"); btns[3].innerHTML=(i?i.outerHTML+" ":"")+U.del; }
+      });
+
+      const topicSel=document.getElementById("topic");
+      if(topicSel){
+        const mapFR={
+          "":"— Choisir un sujet —",
+          special:"Programme spécial", annual:"Programme annuel", ramadan:"Programme Ramadan", summer:"Programme d'été",
+          conflict:"Conflit d'horaires", security:"Mesures de sécurité", clubs:"Clubs participants",
+          postponeExam:"Report d'un test", changeCenters:"Changement des centres", callList:"Listes d'appel",
+          matches:"Changement des matchs", holidays:"Jours fériés", duty:"Permanence", friday:"Horaire du vendredi",
+          examsProgram:"Programme des examens", parallel:"Activités parallèles"
+        };
+        const mapAR={
+          "":"— اختر موضوعًا لتوليد إعلان —",
+          special:"برنامج خاص", annual:"البرنامج السنوي", ramadan:"برنامج رمضان", summer:"البرنامج الصيفي",
+          conflict:"تضارب المواعيد", security:"اعتبارات أمنية", clubs:"الأندية المشاركة",
+          postponeExam:"تأجيل اختبار", changeCenters:"تغيير مراكز", callList:"لوائح الاستدعاء",
+          matches:"تغيير مباريات", holidays:"العطل الرسمية", duty:"المداومة", friday:"توقيت الجمعة",
+          examsProgram:"برنامج الامتحانات", parallel:"أنشطة موازية"
+        };
+        const m = (lang==="fr") ? mapFR : mapAR;
+        [...topicSel.options].forEach(opt=>{
+          const v=opt.value;
+          if(m[v] !== undefined) opt.textContent = m[v];
+        });
+      }
+
+      document.querySelectorAll("#tableBody tr").forEach(tr=>{
+        const bEdit = tr.querySelector('button[data-role="edit"]');
+        const bSave = tr.querySelector('button[data-role="save"]');
+        const bCancel = tr.querySelector('button[data-role="cancel"]');
+        if(bEdit){ const i=bEdit.querySelector("i"); bEdit.innerHTML=(i?i.outerHTML+" ":"")+U.edit; }
+        if(bSave){ const i=bSave.querySelector("i"); bSave.innerHTML=(i?i.outerHTML+" ":"")+U.save; }
+        if(bCancel){ const i=bCancel.querySelector("i"); bCancel.innerHTML=(i?i.outerHTML+" ":"")+U.cancel; }
+      });
+    }
+
+    function changeLanguage(lang){
+      const t = translations[lang] || translations.ar;
+      document.documentElement.dir = t.dir;
+      document.documentElement.lang = t.lang;
+      localStorage.setItem("pref-lang", lang);
+
+      document.getElementById("pageTitle").innerHTML = `<i class="fas fa-bullhorn" style="color:var(--accent)"></i> ${t.pageTitle}`;
+      document.getElementById("pageSub").innerText = t.pageSub;
+      document.title = (lang==="fr") ? "Gestion des annonces | Tableau de l'académie" : "إدارة الإعلانات | لوحة الأكاديمية";
+
+      applyUI(lang);
+      refreshCountBadge();
+      renderAll(__CACHE);
+    }
+
+    // ========= IndexedDB (unchanged) =========
+    const DB_NAME="academy_announcements_db";
+    const DB_VERSION=1;
+    const STORE="announcements";
+    let db=null;
+
+    function openDB(){
+      return new Promise((resolve,reject)=>{
+        const req=indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded=(e)=>{
+          const _db=e.target.result;
+          if(!_db.objectStoreNames.contains(STORE)){
+            const store=_db.createObjectStore(STORE,{keyPath:"id",autoIncrement:true});
+            store.createIndex("date","date",{unique:false});
+            store.createIndex("category","category",{unique:false});
+          }
+        };
+        req.onsuccess=()=>{ db=req.result; resolve(db); };
+        req.onerror=()=>reject(req.error);
+      });
+    }
+    function txStore(mode="readonly"){ return db.transaction(STORE, mode).objectStore(STORE); }
+    function dbAdd(ann){
+      return new Promise((resolve,reject)=>{
+        const req=txStore("readwrite").add(ann);
+        req.onsuccess=()=>resolve(req.result);
+        req.onerror=()=>reject(req.error);
+      });
+    }
+    function dbGetAll(){
+      return new Promise((resolve,reject)=>{
+        const req=txStore("readonly").getAll();
+        req.onsuccess=()=>resolve(req.result||[]);
+        req.onerror=()=>reject(req.error);
+      });
+    }
+    function dbDelete(id){
+      return new Promise((resolve,reject)=>{
+        const req=txStore("readwrite").delete(id);
+        req.onsuccess=()=>resolve(true);
+        req.onerror=()=>reject(req.error);
+      });
+    }
+    function dbClear(){
+      return new Promise((resolve,reject)=>{
+        const req=txStore("readwrite").clear();
+        req.onsuccess=()=>resolve(true);
+        req.onerror=()=>reject(req.error);
+      });
+    }
+    function dbUpdate(ann){
+      return new Promise((resolve,reject)=>{
+        const req=txStore("readwrite").put(ann);
+        req.onsuccess=()=>resolve(true);
+        req.onerror=()=>reject(req.error);
+      });
+    }
+
+    // ========= Helpers =========
+    function clean(v){ return (v||"").toString().trim(); }
+    function today(){
+      const lang=currentLang();
+      const locale=(lang==="fr") ? "fr-FR" : "ar-MA";
+      return new Date().toLocaleDateString(locale,{year:"numeric",month:"2-digit",day:"2-digit"});
+    }
+    function escapeHtml(str){
+      return (str ?? "").toString()
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+    function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    function academy(){
+      return clean(document.getElementById("academyName").value) || (localStorage.getItem("academyName")||"أكاديمية");
+    }
+    function issuer(){
+      const lang=currentLang();
+      const v=clean(document.getElementById("issuer").value);
+      if(v) return v;
+      return (lang==="fr") ? "Administration de l'académie" : "إدارة الأكاديمية";
+    }
+    function defaults(){
+      const lang=currentLang();
+      return {
+        timeOld: clean(document.getElementById("timeOld").value) || "18:00",
+        timeNew: clean(document.getElementById("timeNew").value) || "21:30",
+        breakTime: clean(document.getElementById("breakTime").value) || (lang==="fr" ? "15 min" : "15 دقيقة"),
+        place: clean(document.getElementById("place").value) || (lang==="fr" ? "Terrain de l'académie / salle" : "ملعب الأكاديمية / القاعة المعتمدة"),
+        noteArrival: (lang==="fr")
+          ? "Merci d’arriver 15 minutes avant l’horaire pour une meilleure organisation."
+          : "يرجى الحضور قبل الموعد بـ 15 دقيقة لضمان حسن التنظيم.",
+        noteDocs: (lang==="fr")
+          ? "Merci de présenter la convocation et la pièce d’identité si nécessaire."
+          : "يرجى إحضار الاستدعاء وبطاقة التعريف عند الاقتضاء."
+      };
+    }
+    function tonePack(){
+      const tone=document.getElementById("tone").value;
+      const packs={
+        veryFormal:{
+          openings:[
+            (a)=>`تعلن ${a} إلى علم كافة المعنيين بالأمر`,
+            (a)=>`تنهي ${a} إلى علم جميع السيدات والسادة المعنيين`,
+            (a)=>`تبعاً للترتيبات المعتمدة، تُعلم ${a} كافة الأطراف المعنية`,
+            (a)=>`عملاً بمقتضيات التنظيم الداخلي، تُخبر ${a} الجميع`
+          ],
+          closings:[
+            (d,i)=>`حرّر بتاريخ: ${d}\nالجهة: ${i}`,
+            (d,i)=>`وحرّر في: ${d}\nالإمضاء: ${i}`,
+            (d,i)=>`المرجع: إعلان داخلي\nالتاريخ: ${d}\n${i}`
+          ],
+          thanks:[
+            "وتشكر الإدارة حسن تفهمكم وتعاونكم.",
+            "وتؤكد الإدارة على ضرورة الالتزام بما ورد أعلاه.",
+            "ويُعتدّ بهذا الإعلان مرجعاً تنظيمياً."
+          ]
+        },
+        formal:{
+          openings:[
+            (a)=>`تعلن ${a} إلى علم كافة المعنيين`,
+            (a)=>`تُخبر ${a} جميع المنخرطين والمترشحين`,
+            (a)=>`في إطار ضمان حسن سير الأنشطة، تُعلم ${a} الجميع`,
+            (a)=>`حرصاً على جودة التنظيم، تنهي ${a} إلى علمكم`
+          ],
+          closings:[
+            (d,i)=>`حرّر بتاريخ: ${d}\nالجهة: ${i}`,
+            (d,i)=>`بتاريخ: ${d}\n${i}`,
+            (d,i)=>`${d}\n${i}`
+          ],
+          thanks:["نشكر تعاونكم والتزامكم.","شكراً لتفهمكم.","مع خالص التقدير."]
+        },
+        short:{
+          openings:[(a)=>`إعلان من ${a}`,(a)=>`إشعار من ${a}`,(a)=>`تنبيه من ${a}`],
+          closings:[(d,i)=>`التاريخ: ${d} — ${i}`,(d,i)=>`${d} — ${i}`],
+          thanks:["شكراً لتفهمكم.","يرجى الالتزام.","شكراً."]
+        }
+      };
+      return packs[tone] || packs.formal;
+    }
+    function randomAnnRef(){
+      const n=Math.floor(Math.random()*900)+100;
+      return `${new Date().getFullYear()}/${n}`;
+    }
+
+    // ========= Extras (AR/FR) inside content only =========
+    const EXTRA_SECTIONS = {
+      ar:{
+        header:"**بيانات الحصة:**",
+        labels:{
+          level:"المستوى", group:"المجموعة", day:"اليوم", coach:"المدرب",
+          start:"توقيت البداية", end:"توقيت النهاية", duration:"مدة الحصة", place:"المكان"
+        }
+      },
+      fr:{
+        header:"**Données de séance :**",
+        labels:{
+          level:"Niveau", group:"Groupe", day:"Jour", coach:"Coach",
+          start:"Heure début", end:"Heure fin", duration:"Durée", place:"Lieu"
+        }
+      }
+    };
+
+    function extrasFromInputs(){
+      return {
+        level: clean(document.getElementById("x_level").value),
+        group: clean(document.getElementById("x_group").value),
+        day: clean(document.getElementById("x_day").value),
+        coach: clean(document.getElementById("x_coach").value),
+        start: clean(document.getElementById("x_start").value),
+        end: clean(document.getElementById("x_end").value),
+        duration: clean(document.getElementById("x_duration").value),
+        place: clean(document.getElementById("x_place").value),
+      };
+    }
+
+    function buildExtrasBlock(extras){
+      const lang=currentLang();
+      const pack = EXTRA_SECTIONS[lang] || EXTRA_SECTIONS.ar;
+
+      const lines=[];
+      for(const key of Object.keys(pack.labels)){
+        const v=clean(extras[key]);
+        if(v) lines.push(`- ${pack.labels[key]}: ${v}`);
+      }
+      if(!lines.length) return "";
+      return `\n\n${pack.header}\n${lines.join("\n")}\n`;
+    }
+
+    function parseExtras(content){
+      const text=(content||"").toString();
+      const out={level:"",group:"",day:"",coach:"",start:"",end:"",duration:"",place:""};
+
+      const esc=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      const h1=esc(EXTRA_SECTIONS.ar.header);
+      const h2=esc(EXTRA_SECTIONS.fr.header);
+
+      const re=new RegExp(`(?:${h1}|${h2})([\\s\\S]*?)(?:\\n\\*\\*|$)`);
+      const m=text.match(re);
+      const block=m?m[1]:"";
+      if(!block) return out;
+
+      const labelToKey={};
+      for(const k of Object.keys(EXTRA_SECTIONS.ar.labels)) labelToKey[EXTRA_SECTIONS.ar.labels[k]]=k;
+      for(const k of Object.keys(EXTRA_SECTIONS.fr.labels)) labelToKey[EXTRA_SECTIONS.fr.labels[k]]=k;
+
+      const lines=block.split("\n").map(s=>s.trim()).filter(Boolean);
+      for(const line of lines){
+        const mm=line.match(/^-+\s*(.+?)\s*:\s*(.+)\s*$/);
+        if(!mm) continue;
+        const label=mm[1].trim();
+        const value=mm[2].trim();
+        const key=labelToKey[label];
+        if(key) out[key]=value;
+      }
+      return out;
+    }
+
+    function upsertExtrasIntoContent(content, extras){
+      const base=(content||"").toString();
+      const esc=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      const h1=esc(EXTRA_SECTIONS.ar.header);
+      const h2=esc(EXTRA_SECTIONS.fr.header);
+
+      const reRemove=new RegExp(`\\n*(?:${h1}|${h2})[\\s\\S]*?(?=(\\n\\*\\*)|$)`,"g");
+      const cleaned=base.replace(reRemove,"").trimEnd();
+      const block=buildExtrasBlock(extras);
+      return (cleaned + block).trim();
+    }
+
+    function insertExtrasIntoContent(){
+      const extras=extrasFromInputs();
+      const hasAny=Object.values(extras).some(v=>clean(v));
+      if(!hasAny){ alert(currentLang()==="fr" ? "Remplissez au moins un champ." : "املأ على الأقل خانة واحدة لإدراجها داخل النص."); return; }
+      const ta=document.getElementById("content");
+      ta.value=upsertExtrasIntoContent(ta.value, extras);
+    }
+
+    // ========= Generator AR/FR (DB unchanged) =========
+    function aiGenerate(topicKey){
+      const lang=currentLang();
+      const d=today();
+      const aName=academy();
+      const iss=issuer();
+      const def=defaults();
+      const pack=tonePack();
+      const ref=randomAnnRef();
+
+      const topicsAR={
+        matches:{cat:"مباريات",title:`إعلان مرجعي ${ref} — تغيير مواعيد المباريات`},
+        ramadan:{cat:"رمضان",title:`إعلان مرجعي ${ref} — برنامج شهر رمضان`},
+        summer:{cat:"صيفي",title:`إعلان مرجعي ${ref} — البرنامج الصيفي`},
+        annual:{cat:"برنامج سنوي",title:`إعلان مرجعي ${ref} — اعتماد البرنامج السنوي`},
+        duty:{cat:"مداومة",title:`إعلان مرجعي ${ref} — برنامج العمل بنظام المداومة`},
+        holidays:{cat:"عطل",title:`إعلان مرجعي ${ref} — برنامج العطل الرسمية والأعياد`},
+        postponeExam:{cat:"امتحانات",title:`إعلان مرجعي ${ref} — تأجيل تاريخ الاختبار الكتابي`},
+        changeCenters:{cat:"امتحانات",title:`إعلان مرجعي ${ref} — تغيير مراكز الاختبار`},
+        security:{cat:"تنظيمي / إداري",title:`إعلان مرجعي ${ref} — ترتيبات أمنية وتنظيمية`},
+        conflict:{cat:"تنظيمي / إداري",title:`إعلان مرجعي ${ref} — تعديل البرنامج بسبب تضارب المواعيد`},
+        parallel:{cat:"أنشطة",title:`إعلان مرجعي ${ref} — برنامج الأنشطة الموازية`},
+        special:{cat:"تنظيمي / إداري",title:`إعلان مرجعي ${ref} — برنامج خاص بالأكاديمية`},
+        clubs:{cat:"تنظيمي / إداري",title:`إعلان مرجعي ${ref} — تنظيم مشاركة الأندية`},
+        callList:{cat:"تنظيمي / إداري",title:`إعلان مرجعي ${ref} — صدور لوائح الاستدعاء`},
+        examsProgram:{cat:"امتحانات",title:`إعلان مرجعي ${ref} — برنامج الامتحانات والاختبارات`},
+        friday:{cat:"تنظيمي / إداري",title:`إعلان مرجعي ${ref} — توقيت أيام الجمعة`},
+      };
+      const topicsFR={
+        matches:{cat:"مباريات",title:`Annonce réf. ${ref} — Changement des horaires des matchs`},
+        ramadan:{cat:"رمضان",title:`Annonce réf. ${ref} — Programme du mois de Ramadan`},
+        summer:{cat:"صيفي",title:`Annonce réf. ${ref} — Programme d'été`},
+        annual:{cat:"برنامج سنوي",title:`Annonce réf. ${ref} — Validation du programme annuel`},
+        duty:{cat:"مداومة",title:`Annonce réf. ${ref} — Planning de permanence`},
+        holidays:{cat:"عطل",title:`Annonce réf. ${ref} — Jours fériés et vacances`},
+        postponeExam:{cat:"امتحانات",title:`Annonce réf. ${ref} — Report du test écrit`},
+        changeCenters:{cat:"امتحانات",title:`Annonce réf. ${ref} — Changement des centres d'examen`},
+        security:{cat:"تنظيمي / إداري",title:`Annonce réf. ${ref} — Mesures de sécurité & organisation`},
+        conflict:{cat:"تنظيمي / إداري",title:`Annonce réf. ${ref} — Ajustement du programme (conflit d'horaires)`},
+        parallel:{cat:"أنشطة",title:`Annonce réf. ${ref} — Activités parallèles`},
+        special:{cat:"تنظيمي / إداري",title:`Annonce réf. ${ref} — Programme spécial de l'académie`},
+        clubs:{cat:"تنظيمي / إداري",title:`Annonce réf. ${ref} — Organisation de la participation des clubs`},
+        callList:{cat:"تنظيمي / إداري",title:`Annonce réf. ${ref} — Publication des listes d'appel`},
+        examsProgram:{cat:"امتحانات",title:`Annonce réf. ${ref} — Programme des examens & tests`},
+        friday:{cat:"تنظيمي / إداري",title:`Annonce réf. ${ref} — Horaires du vendredi`},
+      };
+
+      const topics = (lang==="fr") ? topicsFR : topicsAR;
+      const t=topics[topicKey];
+      if(!t) return null;
+
+      let body="";
+      if(lang==="fr"){
+        const openFR=[
+          (a)=>`L’${a} informe toutes les personnes concernées`,
+          (a)=>`Dans le cadre de la bonne organisation, l’${a} annonce`,
+          (a)=>`Afin d’assurer le bon déroulement des activités, l’${a} communique`
+        ];
+        const thanksFR=[
+          "Merci pour votre compréhension et votre coopération.",
+          "Nous vous remercions de respecter les consignes ci-dessus.",
+          "Cordialement."
+        ];
+        const closeFR=[
+          (dd,ii)=>`Fait le : ${dd}\nÉmetteur : ${ii}`,
+          (dd,ii)=>`Le : ${dd}\n${ii}`
+        ];
+
+        body =
+`${pick(openFR)(aName)} ce qui suit :
+
+**Objet :** ${t.title}
+**Détails :** Ancien horaire ${def.timeOld}, nouvel horaire ${def.timeNew}, pause ${def.breakTime}.
+
+**Informations complémentaires :**
+- Lieu : ${def.place}
+- ${def.noteArrival}
+
+${pick(thanksFR)}
+
+${pick(closeFR)(d, iss)}`;
+      } else {
+        const open=pick(pack.openings)(aName);
+        const closing=pick(pack.closings)(d, iss);
+        const thanks=pick(pack.thanks);
+
+        body =
+`${open} أنه لأسباب تنظيمية، تقرر ما يلي:
+
+**الموضوع:** ${t.title}
+**التفاصيل:** التوقيت السابق ${def.timeOld}، والتوقيت الجديد ${def.timeNew}، والاستراحة ${def.breakTime}.
+
+**معلومات إضافية:**
+- مكان الإجراء: ${def.place}
+- ${def.noteArrival}
+
+${thanks}
+
+${closing}`;
+      }
+
+      return { title:t.title, category:t.cat, body };
+    }
+
+    function generateTemplate(){
+      const topicKey=document.getElementById("topic").value;
+      if(!topicKey){ alert(currentLang()==="fr" ? "Choisissez d'abord un sujet." : "اختر موضوع الإعلان أولاً"); return; }
+      const t=aiGenerate(topicKey);
+      if(!t){ alert(currentLang()==="fr" ? "Aucun modèle pour ce sujet." : "لا يوجد مولّد لهذا الموضوع"); return; }
+      document.getElementById("title").value=t.title;
+      document.getElementById("content").value=t.body;
+
+      const cat=document.getElementById("category");
+      for(const opt of cat.options){
+        if(opt.value===t.category){ cat.value=t.category; break; }
+      }
+    }
+    function regenerate(){
+      if(!document.getElementById("topic").value){ alert(currentLang()==="fr" ? "Choisissez d'abord un sujet." : "اختر موضوع الإعلان أولاً"); return; }
+      generateTemplate();
+    }
+    function clearForm(){
+      const ids=["title","content","topic","timeOld","timeNew","breakTime","place","x_level","x_group","x_day","x_coach","x_start","x_end","x_duration","x_place"];
+      ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
+    }
+
+    // ========= Render =========
+    let __CACHE=[];
+
+    function renderCard(ann){
+      const div=document.createElement("div");
+      div.className="card";
+      div.setAttribute("data-id", String(ann.id));
+      div.setAttribute("data-category", ann.category);
+
+      div.innerHTML=`
+        <span class="badge">${escapeHtml(ann.category)}</span>
+        <h3>${escapeHtml(ann.title)}</h3>
+        <p style="white-space:pre-line">${escapeHtml(ann.content)}</p>
+
+        <div class="card-actions">
+          <button class="btn btn-success" onclick="printCard(${ann.id})"><i class="fas fa-print"></i> طباعة</button>
+          <button class="btn btn-dark" onclick="copyCard(${ann.id})"><i class="fas fa-copy"></i> نسخ</button>
+          <button class="btn btn-primary" onclick="waCard(${ann.id})"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+          <button class="btn btn-danger" onclick="deleteById(${ann.id})"><i class="fas fa-trash"></i> حذف</button>
+        </div>
+
+        <div class="meta">
+          <span>📅 ${escapeHtml(ann.date || "")}</span>
+          <span>🆔 ${escapeHtml(String(ann.id))}</span>
+        </div>
+      `;
+      return div;
+    }
+
+    function renderRow(ann){
+      const tr=document.createElement("tr");
+      tr.setAttribute("data-id", String(ann.id));
+      tr.setAttribute("data-category", ann.category);
+
+      const ex=parseExtras(ann.content);
+
+      tr.innerHTML=`
+        <td>${escapeHtml(String(ann.id))}</td>
+
+        <td class="cell-edit" contenteditable="false" data-field="date">${escapeHtml(ann.date || "")}</td>
+        <td class="cell-edit" contenteditable="false" data-field="category">${escapeHtml(ann.category || "")}</td>
+        <td class="cell-edit" contenteditable="false" data-field="title">${escapeHtml(ann.title || "")}</td>
+
+        <td class="cell-edit" contenteditable="false" data-extra="level">${escapeHtml(ex.level)}</td>
+        <td class="cell-edit" contenteditable="false" data-extra="group">${escapeHtml(ex.group)}</td>
+        <td class="cell-edit" contenteditable="false" data-extra="day">${escapeHtml(ex.day)}</td>
+        <td class="cell-edit" contenteditable="false" data-extra="coach">${escapeHtml(ex.coach)}</td>
+        <td class="cell-edit" contenteditable="false" data-extra="start">${escapeHtml(ex.start)}</td>
+        <td class="cell-edit" contenteditable="false" data-extra="end">${escapeHtml(ex.end)}</td>
+        <td class="cell-edit" contenteditable="false" data-extra="duration">${escapeHtml(ex.duration)}</td>
+        <td class="cell-edit" contenteditable="false" data-extra="place">${escapeHtml(ex.place)}</td>
+
+        <td class="cell-edit" contenteditable="false" data-field="content" style="white-space:pre-line;min-width:360px;max-width:520px;">
+          ${escapeHtml(ann.content || "")}
+        </td>
+
+        <td>
+          <div class="row-actions">
+            <button class="btn btn-warn" data-role="edit" onclick="editRow(${ann.id})"><i class="fas fa-pen"></i> تعديل</button>
+            <button class="btn btn-primary" data-role="save" style="display:none" onclick="saveRow(${ann.id})"><i class="fas fa-floppy-disk"></i> حفظ</button>
+            <button class="btn btn-dark" data-role="cancel" style="display:none" onclick="cancelEditRow(${ann.id})"><i class="fas fa-xmark"></i> إلغاء</button>
+
+            <button class="btn btn-dark" onclick="copyRow(${ann.id})"><i class="fas fa-copy"></i></button>
+            <button class="btn btn-success" onclick="waRow(${ann.id})"><i class="fab fa-whatsapp"></i></button>
+            <button class="btn btn-danger" onclick="deleteById(${ann.id})"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      `;
+      return tr;
+    }
+
+    function renderAll(list){
+      __CACHE=[...list].sort((a,b)=>(b.id||0)-(a.id||0));
+      const tbody=document.getElementById("tableBody");
+      const cards=document.getElementById("cards");
+      tbody.innerHTML="";
+      cards.innerHTML="";
+      for(const ann of __CACHE){
+        tbody.appendChild(renderRow(ann));
+        cards.appendChild(renderCard(ann));
+      }
+      refreshCountBadge();
+      applyUI(currentLang());
+      searchAll();
+    }
+
+    function refreshCountBadge(){
+      const lang=currentLang();
+      const suffix=(translations[lang]||translations.ar).badgeSuffix;
+      document.getElementById("countBadge").innerText = `${__CACHE.length} ${suffix}`;
+    }
+
+    // ========= EDIT / CANCEL (UI only - no DB changes) =========
+    function setRowEditable(row, editable){
+      row.querySelectorAll(".cell-edit").forEach(td=>{
+        td.setAttribute("contenteditable", editable ? "true" : "false");
+      });
+    }
+    function toggleRowButtons(row, isEditing){
+      const bEdit = row.querySelector('button[data-role="edit"]');
+      const bSave = row.querySelector('button[data-role="save"]');
+      const bCancel = row.querySelector('button[data-role="cancel"]');
+
+      if(bEdit) bEdit.style.display = isEditing ? "none" : "inline-flex";
+      if(bSave) bSave.style.display = isEditing ? "inline-flex" : "none";
+      if(bCancel) bCancel.style.display = isEditing ? "inline-flex" : "none";
+    }
+
+    function editRow(id){
+      const row=document.querySelector(`#tableBody tr[data-id="${id}"]`);
+      if(!row) return;
+
+      const ann=__CACHE.find(x=>Number(x.id)===Number(id));
+      if(ann) row.dataset.original = JSON.stringify(ann);
+
+      setRowEditable(row, true);
+      toggleRowButtons(row, true);
+      applyUI(currentLang());
+    }
+
+    function cancelEditRow(id){
+      const row=document.querySelector(`#tableBody tr[data-id="${id}"]`);
+      if(!row) return;
+
+      let ann=null;
+      try{ ann = row.dataset.original ? JSON.parse(row.dataset.original) : null; }catch(e){ ann=null; }
+      if(!ann) ann = __CACHE.find(x=>Number(x.id)===Number(id));
+      if(!ann) return;
+
+      const newRow = renderRow(ann);
+      row.replaceWith(newRow);
+      applyUI(currentLang());
+    }
+
+    // ========= PROFESSIONAL PRINT (no DB changes) =========
+    function getIdentityForPrint(){
+      return {
+        name: localStorage.getItem("academyName") || "أكاديمية",
+        phone: localStorage.getItem("academyPhone") || "",
+        email: localStorage.getItem("academyEmail") || "",
+        addr:  localStorage.getItem("academyAddress") || "",
+        logo:  localStorage.getItem("academyLogo") || ""
+      };
+    }
+
+    function printCard(id){
+      const ann = __CACHE.find(x=>Number(x.id)===Number(id));
+      if(!ann) return;
+
+      const identity = getIdentityForPrint();
+      const lang = currentLang();
+
+      const logoHtml = identity.logo
+        ? `<img class="print-logo" src="${identity.logo}">`
+        : `<div class="print-logo" style="display:flex;align-items:center;justify-content:center;font-weight:900;">🏛️</div>`;
+
+      const contact = [
+        identity.phone ? `☎ ${identity.phone}` : "",
+        identity.email ? `✉ ${identity.email}` : "",
+        identity.addr  ? `📍 ${identity.addr}` : ""
+      ].filter(Boolean).join("   |   ");
+
+      const titleHeader = (lang==="fr") ? "Annonce officielle" : "إعلان رسمي";
+
+      const printArea = document.getElementById("printArea");
+      printArea.style.display="block";
+
+      printArea.innerHTML = `
+        <div class="print-doc">
+          <div class="print-head">
+            <div class="print-brand">
+              ${logoHtml}
+              <div>
+                <h1 class="print-title">${titleHeader}</h1>
+                <div class="print-sub">${identity.name}${contact?`<br>${contact}`:""}</div>
+              </div>
+            </div>
+            <div class="print-meta">
+              ${(lang==="fr"?"Date":"التاريخ")}: ${escapeHtml(ann.date || "")}
+              <br>ID: ${escapeHtml(String(ann.id))}
+            </div>
+          </div>
+
+          <h2 style="margin:0 0 12px 0;font-weight:900;">${escapeHtml(ann.title || "")}</h2>
+          <div class="print-body">${escapeHtml(ann.content || "")}</div>
+
+          <div class="print-footer">
+            <div>${(lang==="fr"?"Document interne":"وثيقة داخلية")}</div>
+            <div>${(lang==="fr"?"Signature":"الإمضاء")}</div>
+          </div>
+        </div>
+      `;
+
+      window.print();
+
+      setTimeout(()=>{
+        printArea.style.display="none";
+        printArea.innerHTML="";
+      },300);
+    }
+
+    // ========= CRUD (unchanged DB structure) =========
+    async function addAnnouncement(){
+      const title=clean(document.getElementById("title").value);
+      const category=document.getElementById("category").value;
+      let content=clean(document.getElementById("content").value);
+      if(!title || !content){
+        alert(currentLang()==="fr" ? "Veuillez remplir le titre et le contenu." : "يرجى ملء العنوان ونص الإعلان");
+        return;
+      }
+
+      const extras=extrasFromInputs();
+      if(Object.values(extras).some(v=>clean(v))){
+        content=upsertExtrasIntoContent(content, extras);
+        document.getElementById("content").value=content;
+      }
+
+      const ann={ title, category, content, date: today() };
+
+      try{
+        await dbAdd(ann);
+        const all=await dbGetAll();
+        renderAll(all);
+        clearForm();
+      }catch(e){
+        console.error(e);
+        alert(currentLang()==="fr" ? "Impossible d'enregistrer dans IndexedDB." : "تعذر حفظ الإعلان في IndexedDB.");
+      }
+    }
+
+    async function deleteById(id){
+      if(!confirm(currentLang()==="fr" ? "Supprimer cette annonce ?" : "هل تريد حذف هذا الإعلان؟")) return;
+      try{
+        await dbDelete(Number(id));
+        const all=await dbGetAll();
+        renderAll(all);
+      }catch(e){
+        console.error(e);
+        alert(currentLang()==="fr" ? "Suppression impossible." : "تعذر حذف الإعلان.");
+      }
+    }
+
+    async function clearAllAnnouncements(){
+      if(!confirm(currentLang()==="fr" ? "Supprimer toutes les annonces d'IndexedDB ?" : "سيتم حذف جميع الإعلانات من IndexedDB. هل تريد المتابعة؟")) return;
+      try{
+        await dbClear();
+        renderAll([]);
+      }catch(e){
+        console.error(e);
+        alert(currentLang()==="fr" ? "Suppression impossible." : "تعذر حذف جميع الإعلانات.");
+      }
+    }
+
+    function getRowData(id){
+      const row=document.querySelector(`#tableBody tr[data-id="${id}"]`);
+      if(!row) return null;
+
+      const getField=(f)=> clean(row.querySelector(`[data-field="${f}"]`)?.innerText || "");
+      const getExtra=(k)=> clean(row.querySelector(`[data-extra="${k}"]`)?.innerText || "");
+
+      return {
+        id:Number(id),
+        date:getField("date"),
+        category:getField("category"),
+        title:getField("title"),
+        content:getField("content"),
+        extras:{
+          level:getExtra("level"),
+          group:getExtra("group"),
+          day:getExtra("day"),
+          coach:getExtra("coach"),
+          start:getExtra("start"),
+          end:getExtra("end"),
+          duration:getExtra("duration"),
+          place:getExtra("place"),
+        }
+      };
+    }
+
+    async function saveRow(id){
+      const data=getRowData(id);
+      if(!data) return;
+      if(!data.title || !data.content){
+        alert(currentLang()==="fr" ? "Le titre et le contenu ne peuvent pas être vides." : "العنوان والنص لا يمكن أن يكونا فارغين.");
+        return;
+      }
+
+      try{
+        const newContent=upsertExtrasIntoContent(data.content, data.extras);
+
+        await dbUpdate({
+          id:data.id,
+          date:data.date || today(),
+          category:data.category || "تنظيمي / إداري",
+          title:data.title,
+          content:newContent
+        });
+
+        const all=await dbGetAll();
+        renderAll(all);
+
+        const row=document.querySelector(`#tableBody tr[data-id="${id}"]`);
+        if(row){
+          setRowEditable(row, false);
+          toggleRowButtons(row, false);
+          row.dataset.original = "";
+        }
+
+        alert(currentLang()==="fr" ? "✅ Modifications enregistrées." : "✅ تم حفظ التعديلات.");
+      }catch(e){
+        console.error(e);
+        alert(currentLang()==="fr" ? "Enregistrement impossible." : "تعذر حفظ التعديلات.");
+      }
+    }
+
+    function copyRow(id){
+      const data=getRowData(id);
+      if(!data) return;
+      const msg=`${data.title}\n\n${upsertExtrasIntoContent(data.content, data.extras)}`;
+      navigator.clipboard.writeText(msg).catch(()=>alert(currentLang()==="fr" ? "Copie impossible." : "تعذر النسخ."));
+    }
+    function waRow(id){
+      const data=getRowData(id);
+      if(!data) return;
+      const msg=`${data.title}\n\n${upsertExtrasIntoContent(data.content, data.extras)}`;
+      window.open("https://wa.me/?text="+encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+    }
+    function copyCard(id){
+      const ann=__CACHE.find(x=>Number(x.id)===Number(id));
+      if(!ann) return;
+      navigator.clipboard.writeText(`${ann.title}\n\n${ann.content}`).catch(()=>alert(currentLang()==="fr" ? "Copie impossible." : "تعذر النسخ."));
+    }
+    function waCard(id){
+      const ann=__CACHE.find(x=>Number(x.id)===Number(id));
+      if(!ann) return;
+      window.open("https://wa.me/?text="+encodeURIComponent(`${ann.title}\n\n${ann.content}`), "_blank", "noopener,noreferrer");
+    }
+
+    // ========= Filters/Search =========
+    function filterCategory(cat){
+      const q=clean(document.getElementById("search").value).toLowerCase();
+
+      document.querySelectorAll("#cards .card").forEach(card=>{
+        const inCat=(cat==="all" || card.getAttribute("data-category")===cat);
+        const inQ=!q || card.innerText.toLowerCase().includes(q);
+        card.style.display=(inCat && inQ) ? "block" : "none";
+      });
+
+      document.querySelectorAll("#tableBody tr").forEach(tr=>{
+        const inCat=(cat==="all" || tr.getAttribute("data-category")===cat);
+        const inQ=!q || tr.innerText.toLowerCase().includes(q);
+        tr.style.display=(inCat && inQ) ? "" : "none";
+      });
+    }
+    function searchAll(){
+      const cat=document.getElementById("filterCat").value;
+      filterCategory(cat);
+    }
+
+    // ========= Boot =========
+    async function boot(){
+      const savedTheme=localStorage.getItem("user-theme") || "dark";
+      document.body.setAttribute("data-theme", savedTheme);
+      document.getElementById("themeIcon").className = (savedTheme==="light") ? "fas fa-moon" : "fas fa-sun";
+
+      const lang=currentLang();
+      document.documentElement.dir = (translations[lang]||translations.ar).dir;
+      document.documentElement.lang = (translations[lang]||translations.ar).lang;
+
+      applyUI(lang);
+      loadAcademyIdentityFromLocalStorage();
+
+      await openDB();
+      const all=await dbGetAll();
+      renderAll(all);
+
+      changeLanguage(lang);
+    }
+    boot();
+  </script>
+
+  <script src="../assets/js/identity.js"></script>
+  <script>
+    window.addEventListener("load", function(){
+      if(typeof applyAcademyIdentity === "function"){
+        applyAcademyIdentity();
+      }
+    });
+  </script>
+
+  <div id="printArea" style="display:none;"></div>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الجدول | أكاديمية أمل كيش</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* نفس متغيرات الألوان من index.html */
+        :root {
+            --primary: #0f172a;
+            --secondary: #2563eb;
+            --accent: #fbbf24;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --sidebar-width: 280px;
+            --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --header-bg: rgba(30, 41, 59, 0.5);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-alpha: rgba(255, 255, 255, 0.1);
+            --btn-bg: linear-gradient(145deg, #1e293b, #0f172a);
+        }
+
+        [data-theme="light"] {
+            --bg-body: radial-gradient(circle at top left, #f1f5f9, #e2e8f0);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --header-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-alpha: rgba(15, 23, 42, 0.1);
+            --btn-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-body);
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* زر تبديل الوضع */
+        .mode-toggle {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 1100;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* القائمة الجانبية (نفس تصميم index) */
+        nav {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(255,255,255,0.05);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            display: flex; flex-direction: column;
+            padding: 0 20px 20px 20px;
+            z-index: 1000;
+        }
+
+        .academy-identity-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            border-bottom: 2px solid var(--secondary);
+            margin-bottom: 20px;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+
+        #mainLogo { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); background: white; }
+
+        nav ul { list-style: none; padding: 0; flex: 1; overflow-y: auto; }
+        nav ul li a {
+            color: #94a3b8; text-decoration: none; display: flex; align-items: center;
+            padding: 12px 15px; border-radius: 12px; margin-bottom: 5px;
+        }
+        nav ul li a:hover, nav ul li a.active { background: var(--secondary); color: white; }
+
+        main { flex: 1; margin-right: var(--sidebar-width); padding: 40px; }
+
+        /* البطاقات (Cards) */
+        .content-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border-alpha);
+            margin-bottom: 30px;
+        }
+
+        .header-title {
+            font-size: 1.4rem;
+            color: var(--accent);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-right: 4px solid var(--secondary);
+            padding-right: 15px;
+        }
+
+        /* التصميم الخاص بالفورم */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+        
+        input, select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-alpha);
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--text-main);
+            outline: none;
+        }
+        [data-theme="light"] input, [data-theme="light"] select { background: white; color: #000; }
+
+        .btn-save {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 25px;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        /* الجدول بالتصميم الجديد */
+        .table-wrapper { overflow-x: auto; margin-top: 10px; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { padding: 15px; text-align: right; color: var(--text-muted); font-weight: 600; }
+        td { padding: 15px; background: rgba(255,255,255,0.03); }
+        tr td:first-child { border-radius: 0 12px 12px 0; }
+        tr td:last-child { border-radius: 12px 0 0 12px; }
+
+        .badge-day { background: var(--secondary); color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.85rem; }
+        .badge-time { background: var(--accent); color: #000; padding: 4px 12px; border-radius: 6px; font-weight: 700; }
+
+        .action-btns { display: flex; gap: 10px; }
+        .btn-icon {
+            width: 35px; height: 35px; border-radius: 8px; border: none;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .btn-wa { background: #22c55e; color: white; }
+        .btn-edit { background: #fbbf24; color: #000; }
+        .btn-del { background: #ef4444; color: white; }
+
+        @media (max-width: 992px) {
+            nav { width: 80px; padding: 10px; }
+            .academy-identity-box, nav ul li a span { display: none; }
+            main { margin-right: 80px; padding: 20px; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <button class="mode-toggle" id="themeBtn" onclick="toggleMode()">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+
+    <nav>
+        <div class="academy-identity-box">
+            <img id="mainLogo" src="" alt="لوجو" style="display: none;">
+            <i id="defaultIcon" class="fas fa-futbol fa-3x" style="color: white; margin-bottom: 10px;"></i>
+            <h1 id="mainName" style="font-family: 'Changa'; font-size: 1.1rem;">تحميل...</h1>
+        </div>
+        <ul>
+            <li><a href="../index.html"><i class="fas fa-chart-pie"></i> <span>الرئيسية</span></a></li>
+            <li><a href="players.html"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+            <li><a href="coaches.html"><i class="fas fa-chalkboard-teacher"></i> <span>المدربين</span></a></li>
+            <li><a href="schedule.html" class="active"><i class="fas fa-calendar-alt"></i> <span>الجدول</span></a></li>
+            <li><a href="adm-finance.html"><i class="fas fa-wallet"></i> <span>المالية</span></a></li>
+            <li><a href="insurance.html"><i class="fas fa-user-shield"></i> <span>التأمين</span></a></li>
+            <li><a href="parametre.html"><i class="fas fa-cogs"></i> <span>الإعدادات</span></a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="content-card">
+            <h2 class="header-title" id="formTitle">
+                <i class="fas fa-calendar-plus"></i> إضافة توقيت جديد
+            </h2>
+            <div class="form-grid">
+                <input type="hidden" id="scheduleId">
+                
+                <div class="input-group">
+                    <label>الفئة</label>
+                    <select id="category" onchange="filterCoachesByCategory()">
+                        <option value="">اختر الفئة</option>
+                        <option>U5-6</option><option>U7-8</option><option>U9-10</option>
+                        <option>U11-12</option><option>U13-14</option><option>U15-16</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>المدرب المتاح</label>
+                    <select id="coach"><option value="">اختر الفئة أولاً</option></select>
+                </div>
+
+                <div class="input-group">
+                    <label>اليوم</label>
+                    <select id="day">
+                        <option value="">اختر اليوم</option>
+                        <option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option>
+                        <option>الخميس</option><option>الجمعة</option><option>السبت</option><option>الأحد</option>
+                    </select>
+                </div>
+
+                <div class="input-group"><label>ساعة البدء</label><input type="time" id="hourStart"></div>
+                <div class="input-group"><label>ساعة الانتهاء</label><input type="time" id="hourEnd"></div>
+
+                <div class="input-group">
+                    <label>الملعب</label>
+                    <select id="pitch">
+                        <option value="">اختر الملعب</option>
+                        <option>الملعب 1</option><option>الملعب 2</option><option>الملعب 3</option><option>القاعة المغطاة</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-save" onclick="saveSchedule()"><i class="fas fa-save"></i> حفظ في الجدول</button>
+        </div>
+
+        <div class="content-card">
+            <h2 class="header-title"><i class="fas fa-list-ol"></i> جدول الحصص المنظم</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الفئة</th><th>المدرب</th><th>اليوم</th><th>التوقيت</th><th>الملعب</th><th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleList"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // دمج وظائف التصميم (تبديل الوضع) مع وظائف الجدول
+        function toggleMode() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-moon';
+                localStorage.setItem('user-theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+                localStorage.setItem('user-theme', 'dark');
+            }
+        }
+
+        // تحميل هوية الأكاديمية (نفس دالة index)
+        function loadAcademyIdentity() {
+            document.getElementById('mainName').innerText = localStorage.getItem('academyName') || "أكاديمية أمل كيش";
+            const logoData = localStorage.getItem('academyLogo');
+            const logoImg = document.getElementById('mainLogo');
+            const defaultIcon = document.getElementById('defaultIcon');
+
+            if (logoData && logoData.startsWith('data:image')) {
+                logoImg.src = logoData;
+                logoImg.style.display = 'block';
+                if(defaultIcon) defaultIcon.style.display = 'none';
+            }
+        }
+
+        // منطق الجدول (نفس الكود الأصلي الخاص بك مع تحسين العرض)
+        let schedules = JSON.parse(localStorage.getItem("schedules")) || [];
+        let db;
+
+        const request = indexedDB.open("AcademyManagerDB", 1);
+        request.onsuccess = e => { db = e.target.result; displaySchedules(); };
+
+        function filterCoachesByCategory() {
+            const selectedCategory = document.getElementById('category').value;
+            const coachSelect = document.getElementById('coach');
+            if (!selectedCategory) return;
+
+            const tx = db.transaction("coaches", "readonly");
+            tx.objectStore("coaches").getAll().onsuccess = (e) => {
+                const filtered = e.target.result.filter(c => c.category === selectedCategory);
+                coachSelect.innerHTML = filtered.length ? "<option value=''>اختر المدرب</option>" : "<option value=''>لا يوجد مدرب</option>";
+                filtered.forEach(c => coachSelect.innerHTML += `<option value="${c.name}">${c.name}</option>`);
+            };
+        }
+
+        function saveSchedule() {
+            const data = {
+                id: document.getElementById('scheduleId').value ? parseInt(document.getElementById('scheduleId').value) : Date.now(),
+                category: document.getElementById('category').value,
+                coach: document.getElementById('coach').value,
+                day: document.getElementById('day').value,
+                hourStart: document.getElementById('hourStart').value,
+                hourEnd: document.getElementById('hourEnd').value,
+                pitch: document.getElementById('pitch').value
+            };
+
+            if(!data.category || !data.coach || !data.day) return alert("يرجى إكمال البيانات");
+
+            const index = schedules.findIndex(s => s.id === data.id);
+            if(index > -1) schedules[index] = data; else schedules.push(data);
+
+            localStorage.setItem("schedules", JSON.stringify(schedules));
+            location.reload(); 
+        }
+
+        function displaySchedules() {
+            const list = document.getElementById('scheduleList');
+            list.innerHTML = "";
+            schedules.forEach(s => {
+                list.innerHTML += `<tr>
+                    <td><b style="color:var(--secondary)">${s.category}</b></td>
+                    <td>${s.coach}</td>
+                    <td><span class="badge-day">${s.day}</span></td>
+                    <td><span class="badge-time">${s.hourStart} - ${s.hourEnd}</span></td>
+                    <td>${s.pitch}</td>
+                    <td class="action-btns">
+                        <button class="btn-icon btn-wa" onclick="shareViaWhatsApp(${s.id})"><i class="fab fa-whatsapp"></i></button>
+                        <button class="btn-icon btn-edit" onclick="editSchedule(${s.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-del" onclick="deleteSchedule(${s.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function shareViaWhatsApp(id) {
+            const s = schedules.find(item => item.id === id);
+            const msg = `*⏰ حصة تدريبية جديدة*%0A*الفئة:* ${s.category}%0A*المدرب:* ${s.coach}%0A*اليوم:* ${s.day}%0A*الوقت:* ${s.hourStart} - ${s.hourEnd}`;
+            window.open(`https://wa.me/?text=${msg}`, '_blank');
+        }
+
+        function editSchedule(id) {
+            const s = schedules.find(s => s.id === id);
+            document.getElementById('scheduleId').value = s.id;
+            document.getElementById('category').value = s.category;
+            filterCoachesByCategory();
+            setTimeout(() => { document.getElementById('coach').value = s.coach; }, 150);
+            document.getElementById('day').value = s.day;
+            document.getElementById('hourStart').value = s.hourStart;
+            document.getElementById('hourEnd').value = s.hourEnd;
+            document.getElementById('pitch').value = s.pitch;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function deleteSchedule(id) {
+            if(confirm("حذف الحصة؟")) {
+                schedules = schedules.filter(s => s.id !== id);
+                localStorage.setItem("schedules", JSON.stringify(schedules));
+                displaySchedules();
+            }
+        }
+
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('user-theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            loadAcademyIdentity();
+        };
+    </script>
+</body>
+</html>

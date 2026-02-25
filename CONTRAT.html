@@ -1,0 +1,1432 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>نظام تسجيل عقود متعددة - عقد ولي الأمر (محلي)</title>
+  <style>
+    :root{
+      --bg:#070b16;
+      --card: rgba(255,255,255,.92);
+      --ink:#0b1220;
+      --muted:#6b7280;
+      --line: rgba(15,23,42,.10);
+      --brand:#4f46e5;
+      --brand2:#22c55e;
+      --danger:#ef4444;
+      --shadow: 0 24px 70px rgba(2, 6, 23, .28);
+      --radius:20px;
+      --glass: rgba(255,255,255,.10);
+      --glassLine: rgba(255,255,255,.16);
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 700px at 10% -10%, rgba(79,70,229,.45), transparent 60%),
+        radial-gradient(900px 600px at 90% 0%, rgba(34,197,94,.28), transparent 60%),
+        radial-gradient(900px 600px at 60% 110%, rgba(59,130,246,.22), transparent 60%),
+        linear-gradient(180deg, #050816, #070b16 40%, #070b16);
+      padding: 22px;
+      line-height: 1.75;
+    }
+    .shell{ max-width: 1200px; margin: 0 auto; }
+    
+    .topbar{
+      padding: 14px 14px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px);
+    }
+    .brand{ gap: 12px; }
+    .academyLogo{
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 12px 25px rgba(0,0,0,.25);
+      background: rgba(255,255,255,.08);
+    }
+    .logo{
+      width: 44px; height: 44px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(79,70,229,1), rgba(34,197,94,1));
+      box-shadow: 0 18px 35px rgba(79,70,229,.30);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      border: 1px solid rgba(255,255,255,.18);
+      overflow: hidden;
+    }
+    .brand h1{ font-size: 16px; }
+    .brand p{ font-size: 12.5px; }
+
+    .topbar{
+      display:flex; align-items:center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px; color: #e5e7eb;
+    }
+    .brand{ display:flex; align-items:center; gap: 10px; user-select:none; }
+    .logo{
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(37,99,235,1), rgba(34,197,94,1));
+      box-shadow: 0 10px 20px rgba(37,99,235,.25);
+    }
+    .brand h1{ font-size: 15px; margin:0; font-weight: 800; letter-spacing: .2px; }
+    .brand p{ margin:0; font-size: 12px; color: rgba(229,231,235,.8); }
+
+    .lang{ display:flex; gap: 8px; flex-wrap: wrap; justify-content:flex-end; }
+    .lang button{
+      border: 1px solid rgba(229,231,235,.25);
+      background: rgba(255,255,255,.06);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-size: 13px;
+      transition: .15s ease;
+      backdrop-filter: blur(6px);
+    }
+    .lang button:hover{ background: rgba(255,255,255,.12); }
+    .lang button.active{
+      border-color: rgba(37,99,235,.85);
+      background: rgba(37,99,235,.22);
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 14px;
+    }
+
+    .card{
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .cardHead{
+      padding: 16px 18px;
+      background:
+        radial-gradient(900px 260px at 20% 0%, rgba(37,99,235,.16), transparent 60%),
+        radial-gradient(700px 220px at 90% 0%, rgba(34,197,94,.12), transparent 60%),
+        linear-gradient(180deg, #ffffff, #fbfbff);
+      border-bottom: 1px solid var(--line);
+      display:flex; align-items:flex-start; justify-content:space-between; gap: 12px;
+    }
+    .cardTitle{
+      margin:0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .cardSub{ margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+
+    .content{ padding: 16px 18px 18px; }
+    .divider{ height: 1px; background: var(--line); margin: 14px 0; }
+
+    h2{
+      margin: 14px 0 8px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color:#0f172a;
+    }
+
+    .formGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+    }
+    .span2{ grid-column: 1 / -1; }
+
+    .field{
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #fff;
+      box-shadow: 0 1px 0 rgba(2,6,23,.03);
+    }
+    .lbl{
+      display:flex; align-items:center; justify-content: space-between;
+      gap: 10px; color: #0f172a; font-size: 12px; font-weight: 800; margin-bottom: 6px;
+    }
+    .field input{
+      width:100%;
+      border: 1px solid #dbe2ea;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: .15s ease;
+      background: #fbfdff;
+    }
+    .field input:focus{
+      border-color: rgba(37,99,235,.65);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+      background: #fff;
+    }
+
+    .actions{
+      display:flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 12px;
+      justify-content: flex-start;
+    }
+    .btn{
+      box-shadow: 0 10px 24px rgba(2,6,23,.10);
+
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: .15s ease;
+      background: #fff;
+      color: #0f172a;
+      user-select:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn.primary{
+      background: linear-gradient(135deg, var(--brand), #1d4ed8);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(37,99,235,.22);
+    }
+    .btn.good{
+      background: linear-gradient(135deg, var(--brand2), #16a34a);
+      border-color: transparent;
+      color:#fff;
+      box-shadow: 0 10px 20px rgba(34,197,94,.20);
+    }
+    .btn.danger{
+      background: linear-gradient(135deg, var(--danger), #dc2626);
+      border-color: transparent;
+      color:#fff;
+      box-shadow: 0 10px 20px rgba(239,68,68,.20);
+    }
+
+    .tableTools{
+      display:flex; gap: 10px; flex-wrap: wrap; align-items:center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .search{
+      display:flex; align-items:center; gap:10px; flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 12px;
+      background: #fff;
+      min-width: 220px;
+    }
+    .search input{
+      border:0; outline:0; width:100%;
+      font-size: 13.5px;
+      background: transparent;
+    }
+    .pill{
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 7px 10px;
+      border-radius: 999px;
+      background:#fff;
+      white-space: nowrap;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background:#fff;
+    }
+    thead th{
+      font-size: 12px;
+      text-align: start;
+      color:#0f172a;
+      background:#f8fafc;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 10px;
+      white-space: nowrap;
+    }
+    tbody td{
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      vertical-align: top;
+    }
+    tbody tr:hover{ background:#fbfdff; }
+    .rowBtns{
+      display:flex; gap: 6px; flex-wrap: wrap;
+    }
+    .mini{
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border:1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+    }
+    .mini:hover{ transform: translateY(-1px); }
+    .mini.primary{ background: rgba(37,99,235,.10); border-color: rgba(37,99,235,.25); }
+    .mini.danger{ background: rgba(239,68,68,.10); border-color: rgba(239,68,68,.25); }
+    .mini.good{ background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.25); }
+
+    .muted{ color: var(--muted); }
+    .note{
+      margin-top: 10px;
+      color: rgba(229,231,235,.85);
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    /* Modal */
+    .modalBack{
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,.62);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal{
+      width: min(980px, 100%);
+      background:#fff;
+      border-radius: 18px;
+      overflow:hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .modalHead{
+      padding: 14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 10px;
+      background: #fbfbff;
+    }
+    .modalHead strong{ font-size: 13.5px; }
+    .modalBody{ padding: 16px; max-height: 72vh; overflow:auto; }
+    .modalActions{ display:flex; gap: 10px; flex-wrap: wrap; justify-content:flex-end; }
+    .closeX{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius: 999px;
+      padding: 7px 10px;
+      cursor:pointer;
+    }
+
+    /* Contract */
+    .contract{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 14px;
+      background:#fff;
+    }
+    .contract h1{
+      margin: 0 0 6px;
+      font-size: 18px;
+      text-align:center;
+    }
+    .contract .sub{
+      margin: 0 0 12px;
+      text-align:center;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .contractBrand{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(79,70,229,.08), rgba(34,197,94,.06));
+      border: 1px solid rgba(15,23,42,.08);
+      margin-bottom: 12px;
+    }
+    .contractBrand .left{
+      display:flex; align-items:center; gap: 10px;
+      min-width: 0;
+    }
+    .contractBrand .cLogo{
+      width: 40px; height: 40px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(79,70,229,1), rgba(34,197,94,1));
+      background-position:center; background-size:cover; background-repeat:no-repeat;
+      box-shadow: 0 12px 26px rgba(79,70,229,.25);
+      flex: 0 0 auto;
+      border: 1px solid rgba(15,23,42,.10);
+    }
+    .contractBrand .cName{
+      font-weight: 900;
+      font-size: 13.5px;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 520px;
+    }
+    .contractBrand .cMeta{
+      font-size: 12px;
+      color: #475569;
+      text-align: start;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    @media (max-width: 520px){
+      .contractBrand{ flex-direction: column; align-items:flex-start; }
+      .contractBrand .cMeta{ white-space: normal; }
+      .contractBrand .cName{ max-width: 100%; white-space: normal; }
+    }
+
+    .contract h3{
+      margin: 12px 0 6px;
+      font-size: 13.5px;
+    }
+    .contract p{ margin: 8px 0; }
+    .contract ul{ margin: 8px 0 0; padding-inline-start: 18px; }
+
+    @media (max-width: 980px){
+      .grid2{ grid-template-columns: 1fr; }
+    }
+
+    @media print{
+      body{ background:#fff; padding:0; }
+      .topbar, .note, .noPrint{ display:none !important; }
+      .card{ box-shadow:none; border:0; }
+      .modalBack{ display:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <img id="academyLogo" class="academyLogo" alt="Logo" style="display:none" />
+        <div class="logo" aria-hidden="true" id="fallbackLogo"></div>
+        <div>
+          <h1 data-i18n="appTitle">نظام عقود محلي</h1>
+          <p id="academyNameLine" style="margin:4px 0 0;font-size:12px;color:rgba(229,231,235,.9)"></p>
+          <p data-i18n="appTag">تسجيل عقود متعددة • عرض جدول • تعديل • طباعة</p>
+        </div>
+      </div>
+
+      <div class="lang noPrint">
+        <button id="btn-ar" class="active" onclick="setLang('ar')">العربية</button>
+        <button id="btn-fr" onclick="setLang('fr')">Français</button>
+        <button id="btn-en" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <!-- Form -->
+      <div class="card">
+        <div class="cardHead">
+          <div>
+            <p class="cardTitle" data-i18n="formTitle">إضافة / تعديل عقد</p>
+            <p class="cardSub" data-i18n="formSub">احفظ عقدًا جديدًا، أو حدّد عقدًا من الجدول للتعديل.</p>
+          </div>
+          <span class="pill noPrint" id="modePill">وضع: إضافة</span>
+        </div>
+
+        <div class="content">
+          <div class="formGrid">
+            <div class="field">
+              <div class="lbl" data-i18n="dateLabel">إنه في يوم</div>
+              <input id="day" placeholder="…… / …… / ……" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="placeLabel">المكان (اختياري)</div>
+              <input id="place" placeholder="المدينة / الدولة" />
+            </div>
+
+            <div class="field">
+              <div class="lbl" data-i18n="guardianName">اسم ولي الأمر</div>
+              <input id="guardian_name" placeholder="........................................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="guardianId">رقم هوية ولي الأمر</div>
+              <input id="guardian_id" placeholder="........................................" />
+            </div>
+            <div class="field span2">
+              <div class="lbl" data-i18n="guardianAddress">عنوان ولي الأمر</div>
+              <input id="guardian_address" placeholder="........................................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="guardianPhone">هاتف ولي الأمر (اختياري)</div>
+              <input id="guardian_phone" placeholder="........................................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="guardianRole">صفة ولي الأمر</div>
+              <input id="guardian_role" value="ولي أمر اللاعب" />
+            </div>
+
+            <div class="field">
+              <div class="lbl" data-i18n="playerName">اسم اللاعب القاصر</div>
+              <input id="player_name" placeholder="........................................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="playerDob">تاريخ الميلاد</div>
+              <input id="player_dob" placeholder="…… / …… / ……" />
+            </div>
+            <div class="field span2">
+              <div class="lbl" data-i18n="playerId">رقم الهوية / جواز السفر</div>
+              <input id="player_id" placeholder="........................................" />
+            </div>
+
+            <div class="field">
+              <div class="lbl" data-i18n="clubName">اسم النادي/الأكاديمية</div>
+              <input id="club_name" placeholder="........................................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="clubLicense">السجل/الترخيص رقم</div>
+              <input id="club_license" placeholder="........................................" />
+            </div>
+
+            <div class="field">
+              <div class="lbl" data-i18n="feesLabel">الرسوم (اختياري)</div>
+              <input id="fees" placeholder="........................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="termLabel">مدة العقد (اختياري)</div>
+              <input id="term" placeholder="............... (مثال: سنة واحدة)" />
+            </div>
+            <div class="field span2">
+              <div class="lbl" data-i18n="noticeLabel">مدة الإشعار (اختياري)</div>
+              <input id="notice" placeholder="…… (عدد الأيام)" />
+            </div>
+
+            <div class="field">
+              <div class="lbl" data-i18n="sigGuardianName">اسم ولي الأمر (توقيع)</div>
+              <input id="sig_guardian_name" placeholder="................................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="sigGuardianSign">توقيع ولي الأمر</div>
+              <input id="sig_guardian_sign" placeholder="........................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="sigPlayerName">اسم اللاعب (توقيع)</div>
+              <input id="sig_player_name" placeholder="................................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="sigPlayerSign">توقيع اللاعب</div>
+              <input id="sig_player_sign" placeholder="........................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="sigClubName">اسم النادي (توقيع)</div>
+              <input id="sig_club_name" placeholder="................................" />
+            </div>
+            <div class="field">
+              <div class="lbl" data-i18n="sigClubSign">توقيع النادي</div>
+              <input id="sig_club_sign" placeholder="........................" />
+            </div>
+            <div class="field span2">
+              <div class="lbl" data-i18n="sigClubStamp">الختم</div>
+              <input id="sig_club_stamp" placeholder="........................" />
+            </div>
+          </div>
+
+          <div class="actions noPrint">
+            <button class="btn good" onclick="copyNamesToSigs()" data-i18n="copyBtn">نسخ الأسماء للتوقيعات</button>
+            <button class="btn primary" onclick="saveRecord()" id="saveBtn" data-i18n="saveBtn">حفظ العقد</button>
+            <button class="btn" onclick="resetForm()" data-i18n="resetBtn">عقد جديد</button>
+            <button class="btn danger" onclick="deleteCurrent()" id="deleteBtn" style="display:none" data-i18n="deleteBtn">حذف العقد</button>
+          </div>
+
+          <div class="actions noPrint" style="margin-top:8px">
+            <button class="btn" onclick="exportJSON()" data-i18n="exportJson">تصدير JSON</button>
+            <button class="btn" onclick="exportCSV()" data-i18n="exportCsv">تصدير CSV</button>
+            <button class="btn danger" onclick="deleteAll()" data-i18n="deleteAll">حذف الكل</button>
+          </div>
+
+          <p class="muted" style="margin-top:10px;font-size:12.5px" data-i18n="storageNote">
+            يتم حفظ العقود محليًا في المتصفح باستخدام IndexedDB (خزان قوي). لن تنتقل البيانات لجهاز آخر إلا إذا صدّرتها.
+          </p>
+
+          <div class="divider"></div>
+
+          <div class="noPrint" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <h2 style="margin:0" data-i18n="liveTitle">نص العقد (معاينة داخل الصفحة)</h2>
+            <button class="btn" onclick="toggleLive()" id="toggleLiveBtn" data-i18n="hideBtn">إخفاء</button>
+          </div>
+
+          <div id="liveWrap">
+            <div id="liveContract"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="cardHead">
+          <div>
+            <p class="cardTitle" data-i18n="tableTitle">جدول العقود</p>
+            <p class="cardSub" data-i18n="tableSub">اختر عقدًا للعرض/التعديل/الطباعة.</p>
+          </div>
+          <span class="pill noPrint" id="countPill">0 عقد</span>
+        </div>
+
+        <div class="content">
+          <div class="tableTools noPrint">
+            <div class="search">
+              <span class="muted">🔎</span>
+              <input id="search" placeholder="ابحث بالاسم أو الهوية أو النادي..." oninput="refreshTable()" />
+            </div>
+            <button class="btn" onclick="openPreview()" id="previewBtn" disabled data-i18n="previewBtn">معاينة / طباعة</button>
+          </div>
+
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thId">#</th>
+                  <th data-i18n="thDate">التاريخ</th>
+                  <th data-i18n="thGuardian">ولي الأمر</th>
+                  <th data-i18n="thPlayer">اللاعب</th>
+                  <th data-i18n="thClub">النادي</th>
+                  <th class="noPrint" data-i18n="thActions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tbody">
+                <tr><td colspan="6" class="muted" style="padding:12px">لا توجد بيانات بعد.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="muted" style="margin-top:10px;font-size:12.5px" data-i18n="tips">
+            نصيحة: اضغط "معاينة / طباعة" لطباعة العقد المحدد أو حفظه PDF.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">© محلي على جهازك — لا يحتاج إنترنت أو سيرفر.</p>
+  </div>
+
+  <!-- Modal Preview -->
+  <div class="modalBack" id="modalBack" role="dialog" aria-modal="true" aria-label="preview">
+    <div class="modal">
+      <div class="modalHead">
+        <strong data-i18n="previewTitle">معاينة العقد</strong>
+        <div class="modalActions noPrint">
+          <button class="btn primary" onclick="printPreview()" data-i18n="printBtn">طباعة / حفظ PDF</button>
+          <button class="closeX" onclick="closePreview()">✕</button>
+        </div>
+      </div>
+      <div class="modalBody">
+        <div id="previewArea"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =======================
+   IndexedDB (خزان قوي)
+======================= */
+const DB_NAME = "contracts_db";
+const DB_VERSION = 1;
+const STORE = "contracts";
+
+let db = null;
+let currentId = null;
+let currentLang = "ar";
+
+function loadIdentity(){
+  // Uses the same keys from your "parametre.html" settings page:
+  // academyName, academyLogo, academyPhone, academyEmail, academyAddress
+  try{
+    const name = localStorage.getItem('academyName') || "";
+    const logo = localStorage.getItem('academyLogo') || "";
+    const img = document.getElementById('academyLogo');
+    const fallback = document.getElementById('fallbackLogo');
+    const nameLine = document.getElementById('academyNameLine');
+
+    if(nameLine){
+      nameLine.textContent = name ? ("🏷️ " + name) : "";
+      nameLine.style.display = name ? "block" : "none";
+    }
+    if(img && logo && (logo.startsWith("data:") || logo.startsWith("http"))){
+      img.src = logo;
+      img.style.display = "block";
+      if(fallback) fallback.style.display = "none";
+    }else{
+      if(img) img.style.display = "none";
+      if(fallback) fallback.style.display = "block";
+    }
+  }catch(e){
+    // ignore
+  }
+}
+
+
+function openDB(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(STORE)){
+        const os = db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+        os.createIndex("guardian_name", "guardian_name", { unique:false });
+        os.createIndex("player_name", "player_name", { unique:false });
+        os.createIndex("club_name", "club_name", { unique:false });
+        os.createIndex("updatedAt", "updatedAt", { unique:false });
+      }
+    };
+    req.onsuccess = () => { db = req.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+}
+function os(mode="readonly"){
+  return db.transaction(STORE, mode).objectStore(STORE);
+}
+function getFormData(){
+  const data = {};
+  document.querySelectorAll(".content input").forEach(inp => {
+    if(inp.id) data[inp.id] = inp.value ?? "";
+  });
+  data.lang = currentLang;
+  data.updatedAt = Date.now();
+  return data;
+}
+function setFormData(data){
+  document.querySelectorAll(".content input").forEach(inp => {
+    if(inp.id && data && (inp.id in data)) inp.value = data[inp.id] ?? "";
+  });
+}
+function validateMinimal(){
+  const g = document.getElementById("guardian_name").value.trim();
+  const p = document.getElementById("player_name").value.trim();
+  if(!g || !p){
+    alert(currentLang==="ar" ? "⚠ أدخل اسم ولي الأمر واسم اللاعب على الأقل." :
+          currentLang==="fr" ? "⚠ Saisissez au moins le nom du tuteur et du joueur." :
+          "⚠ Please enter at least guardian name and player name.");
+    return false;
+  }
+  return true;
+}
+
+async function saveRecord(){
+  if(!db) return;
+  if(!validateMinimal()) return;
+
+  const data = getFormData();
+
+  if(currentId === null){
+    await new Promise((resolve, reject) => {
+      const req = os("readwrite").add({ ...data, createdAt: Date.now() });
+      req.onsuccess = () => { currentId = req.result; resolve(true); };
+      req.onerror = () => reject(req.error);
+    });
+  }else{
+    await new Promise((resolve, reject) => {
+      const req = os("readwrite").put({ id: currentId, ...data, createdAt: data.createdAt ?? Date.now() });
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  await refreshTable();
+  setMode("edit");
+  toast(currentLang==="ar" ? "✅ تم حفظ العقد" : currentLang==="fr" ? "✅ Contrat enregistré" : "✅ Contract saved");
+}
+
+async function getAll(){
+  return await new Promise((resolve, reject) => {
+    const req = os().getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function getOne(id){
+  return await new Promise((resolve, reject) => {
+    const req = os().get(Number(id));
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function removeOne(id){
+  return await new Promise((resolve, reject) => {
+    const req = os("readwrite").delete(Number(id));
+    req.onsuccess = () => resolve(true);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function clearAllRecords(){
+  return await new Promise((resolve, reject) => {
+    const req = os("readwrite").clear();
+    req.onsuccess = () => resolve(true);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+/* =======================
+   UI helpers
+======================= */
+function toast(msg){
+  const t = document.createElement("div");
+  t.textContent = msg;
+  t.style.position="fixed";
+  t.style.bottom="18px";
+  t.style.left="18px";
+  t.style.background="#111827";
+  t.style.color="#fff";
+  t.style.padding="10px 12px";
+  t.style.borderRadius="12px";
+  t.style.boxShadow="0 18px 50px rgba(0,0,0,.3)";
+  t.style.zIndex="80";
+  t.style.fontSize="13px";
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .25s"; }, 1200);
+  setTimeout(()=>{ t.remove(); }, 1600);
+}
+
+function setMode(mode){
+  const pill = document.getElementById("modePill");
+  const del = document.getElementById("deleteBtn");
+  const previewBtn = document.getElementById("previewBtn");
+
+  if(mode === "add"){
+    pill.textContent = currentLang==="ar" ? "وضع: إضافة" : currentLang==="fr" ? "Mode : Ajout" : "Mode: Add";
+    del.style.display = "none";
+    previewBtn.disabled = true;
+  }else{
+    pill.textContent = currentLang==="ar" ? "وضع: تعديل" : currentLang==="fr" ? "Mode : Édition" : "Mode: Edit";
+    del.style.display = "inline-flex";
+    previewBtn.disabled = false;
+  }
+}
+
+function resetForm(){
+  currentId = null;
+  document.querySelectorAll(".content input").forEach(i => i.value = "");
+  document.getElementById("guardian_role").value =
+    currentLang==="fr" ? "Tuteur légal du joueur" :
+    currentLang==="en" ? "Legal Guardian" : "ولي أمر اللاعب";
+  setMode("add");
+  renderLive();
+}
+
+function copyNamesToSigs(){
+  document.getElementById("sig_guardian_name").value = document.getElementById("guardian_name").value || "";
+  document.getElementById("sig_player_name").value   = document.getElementById("player_name").value || "";
+  document.getElementById("sig_club_name").value     = document.getElementById("club_name").value || "";
+  toast(currentLang==="ar" ? "✅ تم نسخ الأسماء" : currentLang==="fr" ? "✅ Noms copiés" : "✅ Names copied");
+  renderLive();
+}
+
+async function loadToForm(id){
+  const rec = await getOne(id);
+  if(!rec) return;
+  currentId = rec.id;
+  setFormData(rec);
+  setMode("edit");
+  renderLive();
+  document.getElementById("previewBtn").disabled = false;
+}
+
+async function deleteCurrent(){
+  if(currentId === null) return;
+  const ok = confirm(currentLang==="ar" ? "هل تريد حذف هذا العقد؟" :
+                    currentLang==="fr" ? "Supprimer ce contrat ?" :
+                    "Delete this contract?");
+  if(!ok) return;
+  await removeOne(currentId);
+  resetForm();
+  await refreshTable();
+  toast(currentLang==="ar" ? "🗑 تم حذف العقد" : currentLang==="fr" ? "🗑 Contrat supprimé" : "🗑 Contract deleted");
+}
+
+async function deleteAll(){
+  const ok = confirm(currentLang==="ar" ? "⚠ سيتم حذف كل العقود. هل أنت متأكد؟" :
+                    currentLang==="fr" ? "⚠ Supprimer tous les contrats ?" :
+                    "⚠ Delete ALL contracts?");
+  if(!ok) return;
+  await clearAllRecords();
+  resetForm();
+  await refreshTable();
+  toast(currentLang==="ar" ? "🗑 تم حذف الكل" : currentLang==="fr" ? "🗑 Tout supprimé" : "🗑 All deleted");
+}
+
+/* =======================
+   Table
+======================= */
+async function refreshTable(){
+  const rows = await getAll();
+  rows.sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+
+  const q = (document.getElementById("search").value || "").trim().toLowerCase();
+  const filtered = q ? rows.filter(r => (
+    (r.guardian_name||"").toLowerCase().includes(q) ||
+    (r.guardian_id||"").toLowerCase().includes(q) ||
+    (r.player_name||"").toLowerCase().includes(q) ||
+    (r.player_id||"").toLowerCase().includes(q) ||
+    (r.club_name||"").toLowerCase().includes(q)
+  )) : rows;
+
+  document.getElementById("countPill").textContent =
+    currentLang==="ar" ? `${filtered.length} عقد` :
+    currentLang==="fr" ? `${filtered.length} contrat(s)` :
+    `${filtered.length} contract(s)`;
+
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+
+  if(filtered.length === 0){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td colspan="6" class="muted" style="padding:12px">${currentLang==="ar" ? "لا توجد بيانات بعد." : currentLang==="fr" ? "Aucune donnée." : "No data yet."}</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
+  filtered.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.id}</td>
+      <td>${escapeHtml(r.day || "")}</td>
+      <td>${escapeHtml(r.guardian_name || "")}<div class="muted" style="font-size:12px">${escapeHtml(r.guardian_id||"")}</div></td>
+      <td>${escapeHtml(r.player_name || "")}</td>
+      <td>${escapeHtml(r.club_name || "")}</td>
+      <td class="noPrint">
+        <div class="rowBtns">
+          <button class="mini primary" onclick="loadToForm(${r.id})">${currentLang==="ar" ? "تعديل" : currentLang==="fr" ? "Éditer" : "Edit"}</button>
+          <button class="mini good" onclick="quickPreview(${r.id})">${currentLang==="ar" ? "عرض" : currentLang==="fr" ? "Voir" : "View"}</button>
+          <button class="mini danger" onclick="quickDelete(${r.id})">${currentLang==="ar" ? "حذف" : currentLang==="fr" ? "Suppr." : "Del"}</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function escapeHtml(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* =======================
+   Live contract preview
+======================= */
+let liveHidden = false;
+let renderTimer = null;
+
+function toggleLive(){
+  liveHidden = !liveHidden;
+  const wrap = document.getElementById("liveWrap");
+  const btn = document.getElementById("toggleLiveBtn");
+  const dict = UI_I18N[currentLang] || UI_I18N.ar;
+
+  if(liveHidden){
+    wrap.style.display = "none";
+    btn.textContent = dict.showBtn || (currentLang==="fr" ? "Afficher" : currentLang==="en" ? "Show" : "إظهار");
+  }else{
+    wrap.style.display = "block";
+    btn.textContent = dict.hideBtn || (currentLang==="fr" ? "Masquer" : currentLang==="en" ? "Hide" : "إخفاء");
+    renderLive();
+  }
+}
+
+function buildContractHTMLFromRecord(rec){
+  const txt = contractTexts(currentLang);
+  return `
+    <div class="contract">
+      
+      ${(() => {
+        const a = getAcademyIdentity();
+        const metaParts = [a.phone, a.email, a.address].filter(Boolean);
+        const meta = metaParts.join(" • ");
+        const logoStyle = a.logo ? `background-image:url('${a.logo.replaceAll("'", "%27")}')` : "";
+        const name = a.name ? escapeHtml(a.name) : "";
+        return (name || meta || a.logo) ? `
+          <div class="contractBrand">
+            <div class="left">
+              <div class="cLogo" style="${logoStyle}"></div>
+              <div class="cName">${name || ""}</div>
+            </div>
+            <div class="cMeta">${escapeHtml(meta)}</div>
+          </div>
+        ` : "";
+      })()}
+      <h1>${txt.title}</h1>
+      <p class="sub">${txt.sub}</p>
+
+      <p><strong>${txt.day}</strong> ${escapeHtml(rec.day||"")} ${rec.place ? ` — <strong>${txt.place}</strong> ${escapeHtml(rec.place||"")}` : ""}</p>
+
+      <h3>${txt.parties}</h3>
+
+      <h3>${txt.guardian}</h3>
+      <p>${txt.name}: ${escapeHtml(rec.guardian_name||"")}</p>
+      <p>${txt.id}: ${escapeHtml(rec.guardian_id||"")}</p>
+      <p>${txt.address}: ${escapeHtml(rec.guardian_address||"")}</p>
+      ${rec.guardian_phone ? `<p>${txt.phone}: ${escapeHtml(rec.guardian_phone||"")}</p>` : ""}
+      <p>${txt.role}: ${escapeHtml(rec.guardian_role||"")}</p>
+
+      <h3>${txt.player}</h3>
+      <p>${txt.name}: ${escapeHtml(rec.player_name||"")}</p>
+      <p>${txt.dob}: ${escapeHtml(rec.player_dob||"")}</p>
+      <p>${txt.passport}: ${escapeHtml(rec.player_id||"")}</p>
+
+      <h3>${txt.club}</h3>
+      <p>${txt.clubName}: ${escapeHtml(rec.club_name||"")}</p>
+      <p>${txt.clubLicense}: ${escapeHtml(rec.club_license||"")}</p>
+
+      <div class="divider"></div>
+
+      <h3>${txt.preambleTitle}</h3>
+      <p>${txt.preambleText}</p>
+
+      <h3>${txt.c1Title}</h3>
+      <p>${txt.c1Text}</p>
+
+      <h3>${txt.c2Title}</h3>
+      <ul>
+        <li>${txt.c2a}</li>
+        <li>${txt.c2b}</li>
+        <li>${txt.c2c}</li>
+      </ul>
+
+      <h3>${txt.c3Title}</h3>
+      <p>${txt.c3Text}</p>
+
+      <h3>${txt.c4Title}</h3>
+      <p>${txt.feesLabel}: ${escapeHtml(rec.fees||"")}</p>
+      <p>${txt.feesText}</p>
+
+      <h3>${txt.c5Title}</h3>
+      <p>${txt.termLabel}: ${escapeHtml(rec.term||"")}</p>
+      <p>${txt.c5Text}</p>
+
+      <h3>${txt.c6Title}</h3>
+      <p>${txt.noticeLabel}: ${escapeHtml(rec.notice||"")}</p>
+      <p>${txt.c6Text}</p>
+
+      <h3>${txt.c7Title}</h3>
+      <p>${txt.c7a}</p>
+      <p>${txt.c7b}</p>
+
+      <div class="divider"></div>
+
+      <h3>${txt.signTitle}</h3>
+      <p><strong>${txt.sigGuardian}</strong> — ${txt.name}: ${escapeHtml(rec.sig_guardian_name||"")} — ${txt.sigSign}: ${escapeHtml(rec.sig_guardian_sign||"")}</p>
+      <p><strong>${txt.sigPlayer}</strong> — ${txt.name}: ${escapeHtml(rec.sig_player_name||"")} — ${txt.sigSign}: ${escapeHtml(rec.sig_player_sign||"")}</p>
+      <p><strong>${txt.sigClub}</strong> — ${txt.name}: ${escapeHtml(rec.sig_club_name||"")} — ${txt.sigSign}: ${escapeHtml(rec.sig_club_sign||"")} — ${txt.sigStamp}: ${escapeHtml(rec.sig_club_stamp||"")}</p>
+    </div>
+  `;
+}
+
+function renderLive(){
+  if(liveHidden) return;
+  const snap = getFormData();
+  const area = document.getElementById("liveContract");
+  if(!area) return;
+  area.innerHTML = buildContractHTMLFromRecord(snap);
+}
+
+function scheduleRender(){
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderLive, 120);
+}
+
+async function quickDelete(id){
+  const ok = confirm(currentLang==="ar" ? "حذف هذا العقد؟" :
+                    currentLang==="fr" ? "Supprimer ce contrat ?" :
+                    "Delete this contract?");
+  if(!ok) return;
+  await removeOne(id);
+  if(currentId === id) resetForm();
+  await refreshTable();
+  toast(currentLang==="ar" ? "🗑 تم الحذف" : currentLang==="fr" ? "🗑 Supprimé" : "🗑 Deleted");
+}
+
+/* =======================
+   Preview / Print
+======================= */
+function openPreview(){
+  if(currentId === null) return;
+  quickPreview(currentId);
+}
+
+async function quickPreview(id){
+  const rec = await getOne(id);
+  if(!rec) return;
+
+  const html = buildContractHTMLFromRecord(rec);
+  document.getElementById("previewArea").innerHTML = html;
+  document.getElementById("modalBack").style.display = "flex";
+}
+function closePreview(){
+  document.getElementById("modalBack").style.display = "none";
+}
+function printPreview(){
+  window.print();
+}
+
+/* =======================
+   Export
+======================= */
+async function exportJSON(){
+  const rows = await getAll();
+  const blob = new Blob([JSON.stringify(rows, null, 2)], {type:"application/json;charset=utf-8"});
+  downloadBlob(blob, "contracts.json");
+}
+async function exportCSV(){
+  const rows = await getAll();
+  const cols = ["id","day","place","guardian_name","guardian_id","player_name","player_dob","player_id","club_name","club_license","fees","term","notice","updatedAt"];
+  const header = cols.join(",");
+  const lines = rows.map(r => cols.map(c => csvCell(r[c])).join(","));
+  const csv = [header, ...lines].join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  downloadBlob(blob, "contracts.csv");
+}
+function csvCell(v){
+  const s = String(v ?? "");
+  if(s.includes(",") || s.includes('"') || s.includes("\n")){
+    return '"' + s.replaceAll('"','""') + '"';
+  }
+  return s;
+}
+function downloadBlob(blob, filename){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+/* =======================
+   i18n UI
+======================= */
+function contractTexts(lang){
+  if(lang==="fr"){
+    return {
+      title:"Accord du tuteur légal pour l’inscription d’un joueur mineur",
+      sub:"Document type à remplir et à imprimer",
+      day:"Fait le", place:"Lieu",
+      parties:"Il a été convenu entre :",
+      guardian:"Premièrement : Tuteur légal du joueur",
+      player:"Deuxièmement : Joueur mineur",
+      club:"Troisièmement (le cas échéant – Club/Académie)",
+      name:"Nom", id:"N° d’identité", address:"Adresse", phone:"Téléphone", role:"Qualité",
+      dob:"Date de naissance", passport:"N° d’identité / Passeport",
+      clubName:"Nom du club/Académie", clubLicense:"N° de licence/registre",
+      preambleTitle:"Préambule",
+      preambleText:"Considérant que le joueur susmentionné est mineur, et qu’il souhaite rejoindre le club/l’académie et pratiquer l’activité sportive, le tuteur légal accepte de conclure le présent accord selon les conditions suivantes :",
+      c1Title:"Article 1 : Accord",
+      c1Text:"Le tuteur légal déclare son accord total pour l’inscription du joueur mineur au club/à l’académie et sa participation aux entraînements, matchs et activités sportives connexes.",
+      c2Title:"Article 2 : Obligations",
+      c2a:"Le joueur s’engage à respecter la discipline, le règlement du club et les instructions de l’encadrement technique.",
+      c2b:"Le tuteur légal s’engage à suivre le joueur et à veiller à son assiduité et à sa participation.",
+      c2c:"Le club s’engage à fournir un environnement d’entraînement sûr et adapté.",
+      c3Title:"Article 3 : Responsabilité médicale",
+      c3Text:"Le tuteur légal certifie que le joueur est apte à pratiquer le sport et s’engage à informer le club de toute condition médicale pouvant affecter la participation du joueur. Il autorise également les premiers soins ou les soins nécessaires en cas d’urgence.",
+      c4Title:"Article 4 : Frais (le cas échéant)",
+      feesLabel:"Frais annuels/mensuels", feesText:"Le tuteur légal s’engage à les régler aux échéances fixées.",
+      c5Title:"Article 5 : Durée du contrat",
+      termLabel:"Durée", c5Text:"Le présent accord prend effet à la date de signature pour une durée de : ............... et est renouvelé d’un commun accord.",
+      c6Title:"Article 6 : Résiliation",
+      noticeLabel:"Délai de préavis", c6Text:"Chaque partie peut résilier par notification écrite au moins (……) jours à l’avance, sous réserve du règlement de toute somme due.",
+      c7Title:"Article 7 : Dispositions générales",
+      c7a:"Le présent accord est régi par les règlements de l’autorité sportive compétente dans le pays.",
+      c7b:"Établi en deux exemplaires, un pour chaque partie.",
+      signTitle:"Signatures",
+      sigGuardian:"Signature du tuteur légal",
+      sigPlayer:"Signature du joueur",
+      sigClub:"Signature du club (le cas échéant)",
+      sigSign:"Signature",
+      sigStamp:"Cachet"
+    };
+  }
+  if(lang==="en"){
+    return {
+      title:"Guardian Consent for Registering a Minor Player",
+      sub:"A template document to fill and print",
+      day:"Date", place:"Place",
+      parties:"This agreement is made between:",
+      guardian:"First: Legal Guardian",
+      player:"Second: Minor Player",
+      club:"Third (if applicable – Club/Academy)",
+      name:"Name", id:"ID number", address:"Address", phone:"Phone", role:"Capacity",
+      dob:"Date of birth", passport:"ID / Passport number",
+      clubName:"Club/Academy name", clubLicense:"License/Registration No.",
+      preambleTitle:"Preamble",
+      preambleText:"Whereas the above-mentioned player is legally a minor and wishes to join the club/academy and practice sports activities, the legal guardian agrees to enter into this agreement under the following terms:",
+      c1Title:"Clause 1: Consent",
+      c1Text:"The legal guardian confirms full consent for registering the minor player with the club/academy and participating in trainings, matches, and related sports activities.",
+      c2Title:"Clause 2: Obligations",
+      c2a:"The player shall comply with discipline, the club regulations, and the technical staff instructions.",
+      c2b:"The guardian shall supervise the player and ensure attendance and participation.",
+      c2c:"The club shall provide a safe and suitable training environment.",
+      c3Title:"Clause 3: Medical responsibility",
+      c3Text:"The guardian confirms the player is medically fit and undertakes to inform the club of any medical condition that may affect participation. The guardian also authorizes first aid or necessary treatment in emergencies.",
+      c4Title:"Clause 4: Fees (if any)",
+      feesLabel:"Annual/Monthly fees", feesText:"The guardian undertakes to pay the fees on the specified due dates.",
+      c5Title:"Clause 5: Term",
+      termLabel:"Term", c5Text:"This agreement starts on the signing date for a period of: ............... and may be renewed by mutual agreement.",
+      c6Title:"Clause 6: Termination",
+      noticeLabel:"Notice period", c6Text:"Either party may terminate by written notice at least (……) days in advance, subject to settling any outstanding dues.",
+      c7Title:"Clause 7: General provisions",
+      c7a:"This agreement is governed by the regulations of the competent sports authority in the country.",
+      c7b:"This agreement is executed in two originals, one for each party.",
+      signTitle:"Signatures",
+      sigGuardian:"Guardian signature",
+      sigPlayer:"Player signature",
+      sigClub:"Club signature (if applicable)",
+      sigSign:"Signature",
+      sigStamp:"Stamp"
+    };
+  }
+  return {
+    title:"عقد موافقة ولي الأمر على تسجيل لاعب قاصر",
+    sub:"وثيقة نموذجية قابلة للتعبئة والطباعة",
+    day:"إنه في يوم", place:"المكان",
+    parties:"تم الاتفاق بين كل من:",
+    guardian:"أولاً: ولي أمر اللاعب",
+    player:"ثانياً: اللاعب القاصر",
+    club:"ثالثاً (إن وجد – النادي/الأكاديمية)",
+    name:"الاسم", id:"رقم الهوية", address:"العنوان", phone:"رقم الهاتف", role:"الصفة",
+    dob:"تاريخ الميلاد", passport:"رقم الهوية / جواز السفر",
+    clubName:"اسم النادي/الأكاديمية", clubLicense:"السجل/الترخيص رقم",
+    preambleTitle:"التمهيد",
+    preambleText:"حيث إن اللاعب المذكور أعلاه قاصر قانونًا، وحيث يرغب في الانضمام إلى النادي/الأكاديمية وممارسة النشاط الرياضي، فقد وافق ولي أمره على إبرام هذا العقد وفقًا للشروط التالية:",
+    c1Title:"البند الأول: الموافقة",
+    c1Text:"يقر ولي الأمر بموافقته الكاملة على تسجيل اللاعب القاصر لدى النادي/الأكاديمية والمشاركة في التدريبات والمباريات والأنشطة الرياضية ذات الصلة.",
+    c2Title:"البند الثاني: الالتزامات",
+    c2a:"يلتزم اللاعب بالانضباط واحترام لوائح النادي وتعليمات الجهاز الفني.",
+    c2b:"يلتزم ولي الأمر بمتابعة اللاعب وضمان التزامه بالحضور والمشاركة.",
+    c2c:"يلتزم النادي بتوفير بيئة تدريب آمنة ومناسبة للاعب.",
+    c3Title:"البند الثالث: المسؤولية الطبية",
+    c3Text:"يقر ولي الأمر بأن اللاعب لائق صحيًا لممارسة النشاط الرياضي، ويتعهد بإبلاغ النادي بأي حالة صحية قد تؤثر على مشاركة اللاعب. كما يوافق على تلقي اللاعب الإسعافات الأولية أو العلاج اللازم في الحالات الطارئة.",
+    c4Title:"البند الرابع: الرسوم (إن وجدت)",
+    feesLabel:"الرسوم السنوية/الشهرية", feesText:"ويتعهد ولي الأمر بسدادها في المواعيد المحددة.",
+    c5Title:"البند الخامس: مدة العقد",
+    termLabel:"المدة", c5Text:"تبدأ مدة هذا العقد من تاريخ التوقيع عليه ولمدة: ............... ويجدد باتفاق الطرفين.",
+    c6Title:"البند السادس: إنهاء العقد",
+    noticeLabel:"مدة الإشعار", c6Text:"يجوز لأي طرف إنهاء العقد بإشعار خطي قبل مدة لا تقل عن (……) يومًا، مع الالتزام بتسوية أي مستحقات مالية.",
+    c7Title:"البند السابع: أحكام عامة",
+    c7a:"يخضع هذا العقد لأنظمة ولوائح الجهة الرياضية المختصة في الدولة.",
+    c7b:"حرر هذا العقد من نسختين بيد كل طرف نسخة للعمل بموجبها.",
+    signTitle:"التوقيعات",
+    sigGuardian:"توقيع ولي الأمر",
+    sigPlayer:"توقيع اللاعب",
+    sigClub:"توقيع النادي (إن وجد)",
+    sigSign:"التوقيع",
+    sigStamp:"الختم"
+  };
+}
+
+
+/* =======================
+   Academy identity (from parametre.html via localStorage)
+======================= */
+function getAcademyIdentity(){
+  try{
+    return {
+      name: (localStorage.getItem("academyName") || "").trim(),
+      logo: (localStorage.getItem("academyLogo") || "").trim(),
+      phone: (localStorage.getItem("academyPhone") || "").trim(),
+      email: (localStorage.getItem("academyEmail") || "").trim(),
+      address: (localStorage.getItem("academyAddress") || "").trim()
+    };
+  }catch(e){
+    return {name:"", logo:"", phone:"", email:"", address:""};
+  }
+}
+
+function applyAcademyIdentity(){
+  const id = getAcademyIdentity();
+
+  // Topbar title (keep i18n if no name)
+  const titleEl = document.querySelector('[data-i18n="appTitle"]');
+  if(titleEl && id.name) titleEl.textContent = id.name;
+
+  // Topbar logo
+  const logoEl = document.querySelector(".topbar .logo");
+  if(logoEl){
+    if(id.logo){
+      logoEl.style.backgroundImage = `url('${id.logo.replaceAll("'", "%27")}')`;
+    }else{
+      logoEl.style.backgroundImage = "";
+    }
+  }
+}
+
+const UI_I18N = {
+  ar:{
+    appTitle:"نظام عقود محلي",
+    appTag:"تسجيل عقود متعددة • عرض جدول • تعديل • طباعة",
+    formTitle:"إضافة / تعديل عقد",
+    formSub:"احفظ عقدًا جديدًا، أو حدّد عقدًا من الجدول للتعديل.",
+    tableTitle:"جدول العقود",
+    tableSub:"اختر عقدًا للعرض/التعديل/الطباعة.",
+    previewTitle:"معاينة العقد",
+    printBtn:"طباعة / حفظ PDF",
+    copyBtn:"نسخ الأسماء للتوقيعات",
+    saveBtn:"حفظ العقد",
+    resetBtn:"عقد جديد",
+    deleteBtn:"حذف العقد",
+    exportJson:"تصدير JSON",
+    exportCsv:"تصدير CSV",
+    deleteAll:"حذف الكل",
+    previewBtn:"معاينة / طباعة",
+    storageNote:"يتم حفظ العقود محليًا في المتصفح باستخدام IndexedDB (خزان قوي). لن تنتقل البيانات لجهاز آخر إلا إذا صدّرتها.",
+    tips:"نصيحة: اضغط \"معاينة / طباعة\" لطباعة العقد المحدد أو حفظه PDF.",
+    thId:"#", thDate:"التاريخ", thGuardian:"ولي الأمر", thPlayer:"اللاعب", thClub:"النادي", thActions:"إجراءات",
+    dateLabel:"إنه في يوم", placeLabel:"المكان (اختياري)",
+    guardianName:"اسم ولي الأمر", guardianId:"رقم هوية ولي الأمر", guardianAddress:"عنوان ولي الأمر",
+    guardianPhone:"هاتف ولي الأمر (اختياري)", guardianRole:"صفة ولي الأمر",
+    playerName:"اسم اللاعب القاصر", playerDob:"تاريخ الميلاد", playerId:"رقم الهوية / جواز السفر",
+    clubName:"اسم النادي/الأكاديمية", clubLicense:"السجل/الترخيص رقم",
+    feesLabel:"الرسوم (اختياري)", termLabel:"مدة العقد (اختياري)", noticeLabel:"مدة الإشعار (اختياري)",
+    sigGuardianName:"اسم ولي الأمر (توقيع)", sigGuardianSign:"توقيع ولي الأمر",
+    sigPlayerName:"اسم اللاعب (توقيع)", sigPlayerSign:"توقيع اللاعب",
+    sigClubName:"اسم النادي (توقيع)", sigClubSign:"توقيع النادي", sigClubStamp:"الختم",
+    liveTitle:"نص العقد (معاينة داخل الصفحة)",
+    hideBtn:"إخفاء",
+    showBtn:"إظهار"
+  },
+  fr:{
+    appTitle:"Système local de contrats",
+    appTag:"Contrats multiples • Tableau • Édition • Impression",
+    formTitle:"Ajouter / Modifier un contrat",
+    formSub:"Enregistrez un nouveau contrat ou sélectionnez-en un dans le tableau.",
+    tableTitle:"Tableau des contrats",
+    tableSub:"Sélectionnez un contrat pour voir/éditer/imprimer.",
+    previewTitle:"Aperçu du contrat",
+    printBtn:"Imprimer / Enregistrer PDF",
+    copyBtn:"Copier les noms vers les signatures",
+    saveBtn:"Enregistrer",
+    resetBtn:"Nouveau",
+    deleteBtn:"Supprimer",
+    exportJson:"Exporter JSON",
+    exportCsv:"Exporter CSV",
+    deleteAll:"Tout supprimer",
+    previewBtn:"Aperçu / Imprimer",
+    storageNote:"Les contrats sont stockés localement via IndexedDB (stockage robuste). Exportez-les pour les déplacer.",
+    tips:"Astuce : cliquez sur « Aperçu / Imprimer » pour imprimer ou enregistrer en PDF.",
+    thId:"#", thDate:"Date", thGuardian:"Tuteur", thPlayer:"Joueur", thClub:"Club", thActions:"Actions",
+    dateLabel:"Date", placeLabel:"Lieu (facultatif)",
+    guardianName:"Nom du tuteur", guardianId:"ID du tuteur", guardianAddress:"Adresse du tuteur",
+    guardianPhone:"Téléphone (facultatif)", guardianRole:"Qualité",
+    playerName:"Nom du joueur", playerDob:"Date de naissance", playerId:"ID / Passeport",
+    clubName:"Nom du club", clubLicense:"N° licence/registre",
+    feesLabel:"Frais (facultatif)", termLabel:"Durée (facultatif)", noticeLabel:"Préavis (facultatif)",
+    sigGuardianName:"Nom (signature tuteur)", sigGuardianSign:"Signature tuteur",
+    sigPlayerName:"Nom (signature joueur)", sigPlayerSign:"Signature joueur",
+    sigClubName:"Nom (signature club)", sigClubSign:"Signature club", sigClubStamp:"Cachet",
+    liveTitle:"Texte du contrat (aperçu sur la page)",
+    hideBtn:"Masquer",
+    showBtn:"Afficher"
+  },
+  en:{
+    appTitle:"Local Contract System",
+    appTag:"Multiple contracts • Table • Edit • Print",
+    formTitle:"Add / Edit Contract",
+    formSub:"Save a new contract or pick one from the table to edit.",
+    tableTitle:"Contracts Table",
+    tableSub:"Select a contract to view/edit/print.",
+    previewTitle:"Contract Preview",
+    printBtn:"Print / Save PDF",
+    copyBtn:"Copy names to signatures",
+    saveBtn:"Save",
+    resetBtn:"New",
+    deleteBtn:"Delete",
+    exportJson:"Export JSON",
+    exportCsv:"Export CSV",
+    deleteAll:"Delete all",
+    previewBtn:"Preview / Print",
+    storageNote:"Contracts are stored locally using IndexedDB (robust storage). Export them to move to another device.",
+    tips:"Tip: click “Preview / Print” to print the selected contract or save it as PDF.",
+    thId:"#", thDate:"Date", thGuardian:"Guardian", thPlayer:"Player", thClub:"Club", thActions:"Actions",
+    dateLabel:"Date", placeLabel:"Place (optional)",
+    guardianName:"Guardian name", guardianId:"Guardian ID", guardianAddress:"Guardian address",
+    guardianPhone:"Phone (optional)", guardianRole:"Capacity",
+    playerName:"Minor player name", playerDob:"Date of birth", playerId:"ID / Passport",
+    clubName:"Club/Academy name", clubLicense:"License/Registration No.",
+    feesLabel:"Fees (optional)", termLabel:"Term (optional)", noticeLabel:"Notice (optional)",
+    sigGuardianName:"Name (guardian signature)", sigGuardianSign:"Guardian signature",
+    sigPlayerName:"Name (player signature)", sigPlayerSign:"Player signature",
+    sigClubName:"Name (club signature)", sigClubSign:"Club signature", sigClubStamp:"Stamp",
+    liveTitle:"Contract text (in-page preview)",
+    hideBtn:"Hide",
+    showBtn:"Show"
+  }
+};
+
+function setLang(lang){
+  currentLang = lang;
+
+  document.getElementById("btn-ar").classList.toggle("active", lang==="ar");
+  document.getElementById("btn-fr").classList.toggle("active", lang==="fr");
+  document.getElementById("btn-en").classList.toggle("active", lang==="en");
+
+  const isRtl = (lang==="ar");
+  document.documentElement.lang = lang;
+  document.documentElement.dir = isRtl ? "rtl" : "ltr";
+
+  const dict = UI_I18N[lang] || UI_I18N.ar;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if(dict[key]) el.textContent = dict[key];
+  });
+
+  const role = document.getElementById("guardian_role");
+  if(lang==="fr" && (role.value.trim()==="" || role.value==="ولي أمر اللاعب" || role.value==="Legal Guardian")){
+    role.value = "Tuteur légal du joueur";
+  }
+  if(lang==="en" && (role.value.trim()==="" || role.value==="ولي أمر اللاعب" || role.value==="Tuteur légal du joueur")){
+    role.value = "Legal Guardian";
+  }
+  if(lang==="ar" && (role.value.trim()==="" || role.value==="Legal Guardian" || role.value==="Tuteur légal du joueur")){
+    role.value = "ولي أمر اللاعب";
+  }
+
+  const place = document.getElementById("place");
+  if(place && !place.value){
+    place.placeholder = (lang==="fr") ? "Ville / Pays" : (lang==="en") ? "City / Country" : "المدينة / الدولة";
+  }
+
+  const tbtn = document.getElementById('toggleLiveBtn');
+  if(tbtn){
+    tbtn.textContent = liveHidden ? (dict.showBtn || tbtn.textContent) : (dict.hideBtn || tbtn.textContent);
+  }
+
+  refreshTable();
+  setMode(currentId===null ? "add" : "edit");
+  applyAcademyIdentity();
+
+  renderLive();
+}
+
+/* =======================
+   Init
+======================= */
+(async function init(){
+  try{
+    await openDB();
+    loadIdentity();
+    setLang("ar");
+    resetForm();
+    await refreshTable();
+
+    document.querySelectorAll('.content input').forEach(inp => inp.addEventListener('input', scheduleRender));
+    renderLive();
+  }catch(e){
+    console.error(e);
+    alert("خطأ في فتح قاعدة البيانات المحلية (IndexedDB).");
+  }
+})();
+</script>
+</body>
+</html>

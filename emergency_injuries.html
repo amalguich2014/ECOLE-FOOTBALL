@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>خطة الطوارئ | بروتوكول الإصابات</title>
+
+  <!-- Fonts (UI) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Report font (Arabic-friendly for PDF image rendering) -->
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- html2canvas + jsPDF (True PDF file without print dialog) -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <!-- ✅ Chart.js for Statistics Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --secondary: #2563eb;
+      --accent: #fbbf24;
+      --sidebar-width: 280px;
+      --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --header-bg: rgba(30, 41, 59, 0.5);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-alpha: rgba(255, 255, 255, 0.1);
+      --btn-bg: linear-gradient(145deg, #1e293b, #0f172a);
+    }
+    [data-theme="light"] {
+      --bg-body: radial-gradient(circle at top left, #f1f5f9, #e2e8f0);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --header-bg: rgba(255, 255, 255, 0.85);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-alpha: rgba(15, 23, 42, 0.1);
+      --btn-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; transition: all 0.25s ease; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg-body);
+      background-attachment: fixed;
+      margin: 0;
+      display: flex;
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .mode-toggle {
+      position: fixed;
+      top: 25px;
+      left: 25px;
+      z-index: 1100;
+      width: 45px; height: 45px;
+      border-radius: 50%;
+      background: var(--secondary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    nav {
+      width: var(--sidebar-width);
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-left: 1px solid rgba(255,255,255,0.05);
+      height: 100vh;
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      padding: 0 20px 20px 20px;
+      z-index: 1000;
+    }
+
+    .academy-identity-box {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 20px;
+      text-align: center;
+      border-radius: 0 0 20px 20px;
+      border-bottom: 2px solid var(--secondary);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #mainLogo {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+      background: white;
+      display: none;
+    }
+
+    #mainName {
+      font-family: 'Changa', sans-serif;
+      font-size: 1.1rem;
+      margin: 0;
+      color: #f8fafc;
+    }
+
+    .identity-details {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    nav ul { list-style: none; padding: 0; flex: 1; overflow-y: auto; }
+    nav ul li a {
+      color: #94a3b8;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      border-radius: 12px;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    nav ul li a:hover, nav ul li a.active {
+      background: var(--secondary);
+      color: white;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+    }
+    nav ul li a i { margin-left: 10px; }
+
+    main { flex: 1; margin-right: var(--sidebar-width); padding: 40px; }
+
+    .header-box{
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      padding: 25px;
+      border-radius: 20px;
+      border: 1px solid var(--border-alpha);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .header-box h2{
+      font-family: 'Changa', sans-serif;
+      font-size: 1.8rem;
+      margin: 0;
+    }
+    .header-box p { color: var(--text-muted); margin: 8px 0 0 0; }
+
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-alpha);
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      display:flex; align-items:center; gap:8px;
+    }
+    .btn:hover { border-color: var(--secondary); transform: translateY(-2px); }
+    .btn.primary{ background: var(--secondary); color: white; border-color: transparent; }
+    .btn.danger{ background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.35); }
+    .btn.danger:hover{ background: rgba(239,68,68,0.25); }
+    .btn.ghost{ background: rgba(255,255,255,0.04); }
+
+    .tabs{
+      display:flex; gap:10px; margin: 18px 0 18px;
+      flex-wrap: wrap;
+    }
+    .tab{
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-alpha);
+      background: var(--card-bg);
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--text-main);
+      display:flex; align-items:center; gap:8px;
+    }
+    .tab.active{
+      border-color: var(--secondary);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      transform: translateY(-1px);
+    }
+
+    .grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card{
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-alpha);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .card h3{
+      margin: 0 0 10px;
+      font-family: 'Changa', sans-serif;
+      font-size: 1.25rem;
+      display:flex; align-items:center; gap:10px;
+    }
+    .muted{ color: var(--text-muted); }
+
+    .protocol ul{ margin: 8px 0 0; padding: 0 18px 0 0; }
+    .protocol li{ margin: 6px 0; line-height: 1.8; }
+
+    .form{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field{ display:flex; flex-direction:column; gap:6px; }
+    .field label{ font-weight: 800; font-size: 0.95rem; }
+    .field input, .field select, .field textarea{
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border-alpha);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 12px;
+      outline: none;
+      font-family: 'Cairo', sans-serif;
+    }
+    [data-theme="light"] .field input,
+    [data-theme="light"] .field select,
+    [data-theme="light"] .field textarea{
+      background: rgba(15,23,42,0.03);
+    }
+    .field textarea{ min-height: 90px; resize: vertical; }
+    .full{ grid-column: 1 / -1; }
+
+    .filters{
+      display:grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: end;
+    }
+    .filters .span-2{ grid-column: span 2; }
+    .filters .span-3{ grid-column: 1 / -1; }
+    .filters .actions-row{
+      grid-column: 1 / -1;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-start;
+      align-items:center;
+      margin-top: 2px;
+    }
+    .count-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-alpha);
+      background: rgba(255,255,255,0.04);
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .count-pill .muted{ margin:0; }
+
+    .table-wrap{ overflow:auto; }
+    table{ width:100%; border-collapse: collapse; min-width: 980px; }
+    th, td{
+      text-align:right;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-alpha);
+      vertical-align: top;
+      font-size: 0.95rem;
+    }
+    th{ color: var(--text-muted); font-weight: 900; }
+
+    .badge{
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 999px;
+      display:inline-block;
+      border: 1px solid var(--border-alpha);
+      white-space: nowrap;
+    }
+    .badge.ok{ border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
+    .badge.warn{ border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+    .badge.danger{ border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+
+    .row-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+    .mini{
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-alpha);
+      background: rgba(255,255,255,0.04);
+      cursor:pointer;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .mini:hover{ border-color: var(--secondary); transform: translateY(-1px); }
+    .mini.danger{ border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.12); }
+
+    .hint{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px dashed var(--border-alpha);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* PDF hidden report */
+    #pdfRenderArea{
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 794px; /* ~A4 at 96dpi */
+      background: #fff;
+      color: #000;
+      padding: 18px;
+      direction: rtl;
+      font-family: 'Amiri', serif;
+    }
+    #pdfRenderArea h1{
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    #pdfRenderArea .meta{ margin: 0 0 12px; font-size: 12px; color: #333; }
+    #pdfRenderArea .box{
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+    #pdfRenderArea .row{ display:flex; gap:10px; flex-wrap:wrap; }
+    #pdfRenderArea .row > div{ flex: 1 1 240px; border-bottom: 1px dashed #ddd; padding: 6px 0; }
+    #pdfRenderArea .label{ font-weight: 900; }
+    #pdfRenderArea .sev{
+      display:inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      font-weight: 900;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+    #pdfRenderArea .sev.ok{ background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.45); }
+    #pdfRenderArea .sev.warn{ background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.45); }
+    #pdfRenderArea .sev.danger{ background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.45); }
+
+    @media (max-width: 992px) {
+      nav { width: 80px; padding: 10px; }
+      .identity-details, #mainName, nav ul li a span, .academy-identity-box { display: none; }
+      #mainLogo { width: 50px; height: 50px; display: block !important; }
+      main { margin-right: 80px; padding: 20px; }
+      .form{ grid-template-columns: 1fr; }
+      .filters{ grid-template-columns: 1fr; }
+      table{ min-width: 820px; }
+    }
+
+    /* Make LTR layout look correct when French is active */
+    html[dir="ltr"] nav ul li a i { margin-left: 0; margin-right: 10px; }
+    html[dir="ltr"] main { margin-right: 0; margin-left: var(--sidebar-width); }
+    html[dir="ltr"] nav { border-left: none; border-right: 1px solid rgba(255,255,255,0.05); }
+    html[dir="ltr"] th, html[dir="ltr"] td { text-align: left; }
+  </style>
+</head>
+
+<body data-theme="dark">
+
+  <button class="mode-toggle" id="themeBtn" onclick="toggleMode()">
+    <i class="fas fa-sun" id="themeIcon"></i>
+  </button>
+
+  <nav>
+    <div class="academy-identity-box">
+      <img id="mainLogo" src="" alt="لوجو">
+      <i id="defaultIcon" class="fas fa-futbol fa-3x" style="color: white; margin-bottom: 10px;"></i>
+      <h1 id="mainName">تحميل...</h1>
+      <div class="identity-details">
+        <span id="mainPhone"></span>
+        <span id="mainEmail"></span>
+        <span id="mainAddress"></span>
+      </div>
+    </div>
+
+    <ul>
+      <li><a href="../index.html"><i class="fas fa-chart-pie"></i> <span>الرئيسية</span></a></li>
+      <li><a href="../pages/finance.html"><i class="fas fa-wallet"></i> <span>الإدارة المالية</span></a></li>
+      <li><a href="../pages/coaches.html"><i class="fas fa-chalkboard-teacher"></i> <span>المدربين</span></a></li>
+      <li><a href="../pages/players.html"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+      <li><a href="../pages/parametre.html"><i class="fas fa-cogs"></i> <span>الإعدادات</span></a></li>
+      <li><a href="#" class="active"><i class="fas fa-triangle-exclamation"></i> <span>خطة الطوارئ</span></a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="header-box">
+      <div>
+        <h2><span data-i18n="title">خطة الطوارئ 🚑</span></h2>
+        <p class="muted"><span class="muted" data-i18n="subtitle">سجل الإصابات (IndexedDB) + بحث/فلترة + تعديل + تصدير PDF مباشر.</span></p>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="./نموذج_تقرير_إصابة_رسمي.pdf" target="_blank">
+          <i class="fas fa-file-pdf"></i> <span data-i18n="btn_template">نموذج PDF للطباعة</span>
+        </a>
+
+        <!-- Languages: AR / FR only -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn ghost" type="button" onclick="setLang('ar')" id="langAr"><i class="fas fa-language"></i> العربية</button>
+          <button class="btn ghost" type="button" onclick="setLang('fr')" id="langFr"><i class="fas fa-language"></i> Français</button>
+        </div>
+
+        <button class="btn danger" onclick="clearAll()">
+          <i class="fas fa-trash"></i> <span data-i18n="btn_clear_all">حذف كل السجلات</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabProtocol" onclick="showTab('protocol')">
+        <i class="fas fa-book-medical"></i> <span data-i18n="tab_protocol">البروتوكول</span>
+      </button>
+      <button class="tab" id="tabRegister" onclick="showTab('register')">
+        <i class="fas fa-clipboard-list"></i> <span data-i18n="tab_register">سجل الإصابات</span>
+      </button>
+      <!-- ✅ Statistics Tab -->
+      <button class="tab" id="tabStats" onclick="showTab('stats')">
+        <i class="fas fa-chart-column"></i> <span data-i18n="tab_stats">الإحصائيات</span>
+      </button>
+    </div>
+
+    <!-- Protocol -->
+    <section id="protocol" class="grid">
+      <div class="card protocol">
+        <h3><i class="fas fa-layer-group"></i> <span data-i18n="proto_classify">تصنيف الإصابات</span></h3>
+        <ul>
+          <li><span class="badge ok">خفيفة</span> <span data-i18n="proto_light">كدمات بسيطة / جروح سطحية / شد خفيف → إسعافات أولية + راحة.</span></li>
+          <li><span class="badge warn">متوسطة</span> <span data-i18n="proto_mid">التواء / تمزق متوسط / نزيف متوسط → إيقاف النشاط + تواصل ولي الأمر + مركز طبي عند الحاجة.</span></li>
+          <li><span class="badge danger">خطيرة</span> <span data-i18n="proto_high">فقدان وعي / كسور / إصابة رأس / نزيف حاد / ضيق تنفس → اتصال إسعاف فورًا وعدم تحريك المصاب.</span></li>
+        </ul>
+      </div>
+
+      <div class="card protocol">
+        <h3><i class="fas fa-kit-medical"></i> <span data-i18n="proto_rice">قاعدة RICE</span></h3>
+        <ul>
+          <li><b>Rest</b> <span data-i18n="rice_rest">الراحة وإيقاف اللاعب.</span></li>
+          <li><b>Ice</b> <span data-i18n="rice_ice">وضع الثلج 15–20 دقيقة.</span></li>
+          <li><b>Compression</b> <span data-i18n="rice_comp">رباط ضاغط خفيف.</span></li>
+          <li><b>Elevation</b> <span data-i18n="rice_elev">رفع العضو المصاب.</span></li>
+        </ul>
+      </div>
+
+      <div class="card protocol">
+        <h3><i class="fas fa-user-shield"></i> <span data-i18n="proto_roles">مسؤوليات الطاقم</span></h3>
+        <ul>
+          <li><b data-i18n="role_coach">المدرب:</b> <span data-i18n="role_coach_desc">إيقاف اللعب، تقييم أولي، عدم إعادة اللاعب دون موافقة.</span></li>
+          <li><b data-i18n="role_aid">مسؤول الإسعاف:</b> <span data-i18n="role_aid_desc">إسعافات أولية، توثيق الحادثة.</span></li>
+          <li><b data-i18n="role_admin">الإدارة:</b> <span data-i18n="role_admin_desc">حفظ السجل، المتابعة.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Register -->
+    <section id="register" style="display:none;">
+      <div class="grid">
+        <div class="card">
+          <h3><i class="fas fa-pen-to-square"></i> <span data-i18n="form_title">إضافة/تعديل إصابة</span></h3>
+
+          <div class="hint" style="margin-bottom:12px;">
+            ✅ <b data-i18n="hint_pdf_title">تصدير PDF مباشر:</b>
+            <span data-i18n="hint_pdf_desc">زر PDF داخل الجدول ينشئ ملف PDF تلقائيًا بدون نافذة الطباعة (html2canvas + jsPDF).</span><br/>
+            ⚠️ <span data-i18n="hint_font">يعتمد على تحميل خط عربي (Amiri) من الإنترنت أول مرة، ثم يعمل بشكل طبيعي.</span>
+          </div>
+
+          <form id="injuryForm" class="form" onsubmit="saveInjury(event)">
+            <input id="editId" type="hidden" value="" />
+
+            <div class="field">
+              <label data-i18n="lbl_player">اسم اللاعب *</label>
+              <input id="playerName" required placeholder="مثال: محمد..." data-i18n-ph="ph_player">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_age">العمر</label>
+              <input id="playerAge" type="number" min="3" max="60" placeholder="مثال: 12" data-i18n-ph="ph_age">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_group">الفئة/المجموعة</label>
+              <input id="group" placeholder="U12 / U15 ..." data-i18n-ph="ph_group">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_datetime">تاريخ ووقت الإصابة *</label>
+              <input id="injuryDate" type="datetime-local" required />
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_place">مكان الحادث</label>
+              <input id="place" placeholder="الملعب الرئيسي..." data-i18n-ph="ph_place">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_severity">درجة الخطورة *</label>
+              <select id="severity" required>
+                <option value="خفيفة">خفيفة</option>
+                <option value="متوسطة">متوسطة</option>
+                <option value="خطيرة">خطيرة</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_type">نوع الإصابة</label>
+              <select id="type">
+                <option>كدمة</option><option>جرح</option><option>شد عضلي</option><option>تمزق عضلي</option>
+                <option>التواء</option><option>إصابة رأس</option><option>كسر</option><option>نزيف</option><option>أخرى</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_body">العضو المصاب</label>
+              <input id="bodyPart" placeholder="كاحل/ركبة/كتف..." data-i18n-ph="ph_body">
+            </div>
+
+            <div class="field full">
+              <label data-i18n="lbl_desc">وصف مختصر للحادث</label>
+              <textarea id="desc" placeholder="كيف حدثت الإصابة؟" data-i18n-ph="ph_desc"></textarea>
+            </div>
+
+            <div class="field full">
+              <label data-i18n="lbl_action">الإجراء المتخذ فورًا</label>
+              <textarea id="actionTaken" placeholder="RICE / تثبيت / اتصال إسعاف ..." data-i18n-ph="ph_action"></textarea>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_guardian_called">تم الاتصال بولي الأمر؟</label>
+              <select id="guardianCalled"><option value="نعم">نعم</option><option value="لا">لا</option></select>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_guardian_phone">هاتف ولي الأمر</label>
+              <input id="guardianPhone" placeholder="+212..." data-i18n-ph="ph_guardian_phone">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_transported">تم نقل اللاعب؟</label>
+              <select id="transported"><option value="لا">لا</option><option value="نعم">نعم</option></select>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_destination">وجهة النقل (إن وُجد)</label>
+              <input id="destination" placeholder="مركز صحي/مستشفى..." data-i18n-ph="ph_destination">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_staff">اسم المسؤول/المدرب *</label>
+              <input id="staff" required placeholder="اسم المدرب..." data-i18n-ph="ph_staff">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_status">الحالة</label>
+              <select id="status"><option>قيد المتابعة</option><option>تعافى</option><option>موقوف طبيًا</option></select>
+            </div>
+
+            <div class="field full" style="display:flex; gap:10px; flex-direction:row; flex-wrap:wrap; align-items:center; margin-top:6px;">
+              <button class="btn primary" type="submit" id="saveBtn"><i class="fas fa-save"></i> حفظ</button>
+              <button class="btn ghost" type="button" onclick="resetForm(true)"><i class="fas fa-rotate"></i> <span data-i18n="btn_reset_form">تفريغ</span></button>
+              <button class="btn" type="button" onclick="exportCSV()"><i class="fas fa-file-csv"></i> <span data-i18n="btn_csv">تصدير CSV</span></button>
+            </div>
+
+            <p class="muted full" style="margin:0;" data-i18n="note_local">* البيانات محفوظة داخل المتصفح عبر IndexedDB.</p>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-filter"></i> <span data-i18n="filter_title">بحث وفلترة</span></h3>
+
+          <div class="filters">
+            <div class="field span-3">
+              <label data-i18n="lbl_search">بحث (اسم اللاعب/المدرب/النوع)</label>
+              <input id="q" placeholder="مثال: أحمد / التواء..." oninput="renderTable()" data-i18n-ph="ph_q">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_filter_sev">الخطورة</label>
+              <select id="fSeverity" onchange="renderTable()">
+                <option value="">الكل</option>
+                <option value="خفيفة">خفيفة</option>
+                <option value="متوسطة">متوسطة</option>
+                <option value="خطيرة">خطيرة</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_group">الفئة/المجموعة</label>
+              <input id="fGroup" placeholder="U12..." oninput="renderTable()" data-i18n-ph="ph_fgroup">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_status">الحالة</label>
+              <select id="fStatus" onchange="renderTable()">
+                <option value="">الكل</option>
+                <option>قيد المتابعة</option>
+                <option>تعافى</option>
+                <option>موقوف طبيًا</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_from">من</label>
+              <input id="dateFrom" type="date" onchange="renderTable()">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_to">إلى</label>
+              <input id="dateTo" type="date" onchange="renderTable()">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_sort">ترتيب حسب</label>
+              <select id="sortBy" onchange="renderTable()">
+                <option value="date_desc" data-i18n="sort_new">الأحدث</option>
+                <option value="date_asc" data-i18n="sort_old">الأقدم</option>
+                <option value="severity_desc" data-i18n="sort_sev">الخطورة (أعلى)</option>
+                <option value="player_asc" data-i18n="sort_player">اسم اللاعب (A→Z)</option>
+                <option value="staff_asc" data-i18n="sort_staff">اسم المدرب (A→Z)</option>
+              </select>
+            </div>
+
+            <div class="actions-row">
+              <button class="btn" type="button" onclick="resetFilters()"><i class="fas fa-broom"></i> <span data-i18n="btn_reset">مسح</span></button>
+              <span class="count-pill"><i class="fas fa-list-check"></i> <span class="muted" data-i18n="results">النتائج:</span> <span id="resultsCount">0</span></span>
+            </div>
+          </div>
+
+          <h3 style="margin-top:14px;">
+            <i class="fas fa-table"></i> <span data-i18n="table_title">قائمة الإصابات</span>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_date">التاريخ</th>
+                  <th data-i18n="th_player">اللاعب</th>
+                  <th data-i18n="th_severity">الخطورة</th>
+                  <th data-i18n="th_type">النوع</th>
+                  <th data-i18n="th_body">العضو</th>
+                  <th data-i18n="th_action">الإجراء</th>
+                  <th data-i18n="th_staff">المسؤول</th>
+                  <th data-i18n="th_status">الحالة</th>
+                  <th data-i18n="th_actions">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="injuriesTbody"></tbody>
+            </table>
+          </div>
+          <p class="muted" style="margin-top:10px;"><span data-i18n="table_hint">زر <b>PDF</b> ينشئ ملف PDF تلقائيًا، وزر <b>تعديل</b> يملأ النموذج لتحديث السجل.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ✅ Statistics -->
+    <section id="stats" style="display:none;">
+      <div class="grid">
+        <div class="card">
+          <h3><i class="fas fa-chart-simple"></i> <span data-i18n="stats_title">الإحصائيات</span></h3>
+
+          <div class="filters">
+            <div class="field span-3">
+              <label data-i18n="stats_search_opt">بحث (اختياري)</label>
+              <input id="sQ" placeholder="اسم اللاعب/المدرب/النوع..." oninput="renderStats()" />
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_group">الفئة/المجموعة</label>
+              <input id="sGroup" placeholder="U12..." oninput="renderStats()" />
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_filter_sev">الخطورة</label>
+              <select id="sSeverity" onchange="renderStats()">
+                <option value="">الكل</option>
+                <option value="خفيفة">خفيفة</option>
+                <option value="متوسطة">متوسطة</option>
+                <option value="خطيرة">خطيرة</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_from">من</label>
+              <input id="sFrom" type="date" onchange="renderStats()">
+            </div>
+
+            <div class="field">
+              <label data-i18n="lbl_to">إلى</label>
+              <input id="sTo" type="date" onchange="renderStats()">
+            </div>
+
+            <div class="actions-row">
+              <button class="btn" type="button" onclick="resetStatsFilters()">
+                <i class="fas fa-broom"></i> <span data-i18n="btn_reset">مسح</span>
+              </button>
+              <span class="count-pill">
+                <i class="fas fa-list-check"></i>
+                <span class="muted" data-i18n="results">النتائج:</span>
+                <span id="statsCount">0</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid" style="margin-top:12px;">
+            <div class="card">
+              <h3><i class="fas fa-hashtag"></i> <span data-i18n="kpi_total">إجمالي الإصابات</span></h3>
+              <div style="font-size:2rem; font-weight:900;" id="kpiTotal">0</div>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-triangle-exclamation"></i> <span data-i18n="kpi_most_sev">الأكثر خطورة (عدد)</span></h3>
+              <div style="font-size:2rem; font-weight:900;" id="kpiSevMax">0</div>
+              <div class="muted" id="kpiSevLabel">-</div>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-notes-medical"></i> <span data-i18n="kpi_top_type">أكثر نوع تكرارًا</span></h3>
+              <div style="font-size:1.4rem; font-weight:900;" id="kpiTopType">-</div>
+              <div class="muted" id="kpiTopTypeCount">0</div>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-calendar"></i> <span data-i18n="kpi_top_month">أكثر شهر</span></h3>
+              <div style="font-size:1.4rem; font-weight:900;" id="kpiTopMonth">-</div>
+              <div class="muted" id="kpiTopMonthCount">0</div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="grid" style="margin-top:12px;">
+            <div class="card">
+              <h3><i class="fas fa-chart-pie"></i> <span data-i18n="chart_severity">الرسم حسب الخطورة</span></h3>
+              <div style="height:320px;">
+                <canvas id="chartSeverity"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-chart-bar"></i> <span data-i18n="chart_type">الرسم حسب النوع</span></h3>
+              <div style="height:320px;">
+                <canvas id="chartType"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-chart-line"></i> <span data-i18n="chart_month">الرسم حسب الشهر</span></h3>
+              <div style="height:320px;">
+                <canvas id="chartMonth"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid" style="margin-top:12px;">
+            <div class="card">
+              <h3><i class="fas fa-layer-group"></i> <span data-i18n="stats_by_type">حسب النوع</span></h3>
+              <div class="table-wrap">
+                <table style="min-width:520px;">
+                  <thead>
+                    <tr>
+                      <th data-i18n="th_type">النوع</th>
+                      <th data-i18n="th_count">العدد</th>
+                      <th data-i18n="th_ratio">النسبة</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statsByType"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-users"></i> <span data-i18n="stats_by_group">حسب الفئة/المجموعة</span></h3>
+              <div class="table-wrap">
+                <table style="min-width:520px;">
+                  <thead>
+                    <tr>
+                      <th data-i18n="th_group">المجموعة</th>
+                      <th data-i18n="th_count">العدد</th>
+                      <th data-i18n="th_ratio">النسبة</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statsByGroup"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3><i class="fas fa-calendar-days"></i> <span data-i18n="stats_by_month">حسب الشهر</span></h3>
+              <div class="table-wrap">
+                <table style="min-width:520px;">
+                  <thead>
+                    <tr>
+                      <th data-i18n="th_month">الشهر</th>
+                      <th data-i18n="th_count">العدد</th>
+                      <th data-i18n="th_ratio">النسبة</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statsByMonth"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Hidden PDF render area -->
+    <div id="pdfRenderArea" aria-hidden="true"></div>
+
+  </main>
+
+  <script>
+    // ===== Compatibility helpers (older browsers) =====
+    function _repAll(str, find, repl){ return String(str).split(find).join(repl); }
+    function _pad2(n){ n = String(n); return n.length === 1 ? ("0"+n) : n; }
+    function escapeHtml(str){
+      str = (str === undefined || str === null) ? "" : String(str);
+      str = _repAll(str, "&", "&amp;");
+      str = _repAll(str, "<", "&lt;");
+      str = _repAll(str, ">", "&gt;");
+      str = _repAll(str, '"', "&quot;");
+      str = _repAll(str, "'", "&#039;");
+      return str;
+    }
+    // ================================================
+
+    // ========= Theme =========
+    function toggleMode() {
+      const body = document.body;
+      const icon = document.getElementById('themeIcon');
+      const currentTheme = body.getAttribute('data-theme');
+      if (currentTheme === 'dark') { body.setAttribute('data-theme', 'light'); icon.className = 'fas fa-moon'; localStorage.setItem('user-theme', 'light'); }
+      else { body.setAttribute('data-theme', 'dark'); icon.className = 'fas fa-sun'; localStorage.setItem('user-theme', 'dark'); }
+    }
+
+    // ========= Academy identity =========
+    const ASSETS_DB_CONFIG = { name: "AcademyAssetsDB", store: "settings" };
+    function initAssetsDB() { return new Promise((res) => { const req = indexedDB.open(ASSETS_DB_CONFIG.name, 1); req.onsuccess = (e) => res(e.target.result); }); }
+
+    async function loadAcademyIdentity() {
+      try {
+        const name = localStorage.getItem('academyName') || "أكاديمية أمل كيش";
+        const phone = localStorage.getItem('academyPhone');
+        const email = localStorage.getItem('academyEmail');
+        const address = localStorage.getItem('academyAddress');
+
+        document.getElementById('mainName').innerText = name;
+        if(phone) document.getElementById('mainPhone').innerHTML = `<i class="fab fa-whatsapp"></i> ${phone}`;
+        if(email) document.getElementById('mainEmail').innerHTML = `<i class="fas fa-envelope"></i> ${email}`;
+        if(address) document.getElementById('mainAddress').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${address}`;
+
+        const db = await initAssetsDB();
+        const tx = db.transaction(ASSETS_DB_CONFIG.store, "readonly");
+        const logoReq = tx.objectStore(ASSETS_DB_CONFIG.store).get("academyLogo");
+        logoReq.onsuccess = () => {
+          if (logoReq.result) {
+            const logoImg = document.getElementById('mainLogo');
+            logoImg.src = logoReq.result;
+            logoImg.style.display = 'block';
+            document.getElementById('defaultIcon').style.display = 'none';
+          } else {
+            document.getElementById('mainLogo').style.display = 'none';
+            document.getElementById('defaultIcon').style.display = 'block';
+          }
+        };
+      } catch (e) {}
+    }
+
+    // ========= Tabs =========
+    function showTab(which){
+      const p = document.getElementById('protocol');
+      const r = document.getElementById('register');
+      const s = document.getElementById('stats');
+
+      const tP = document.getElementById('tabProtocol');
+      const tR = document.getElementById('tabRegister');
+      const tS = document.getElementById('tabStats');
+
+      p.style.display = 'none';
+      r.style.display = 'none';
+      s.style.display = 'none';
+
+      tP.classList.remove('active');
+      tR.classList.remove('active');
+      tS.classList.remove('active');
+
+      if(which === 'protocol'){ p.style.display = 'grid'; tP.classList.add('active'); }
+      if(which === 'register'){ r.style.display = 'block'; tR.classList.add('active'); renderTable(); }
+      if(which === 'stats'){ s.style.display = 'block'; tS.classList.add('active'); renderStats(); }
+    }
+
+    // ========= IndexedDB =========
+    const DB_NAME = "AcademyHealthDB";
+    const DB_VER  = 1;
+    const STORE   = "injuries";
+
+    function openDB(){
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if(!db.objectStoreNames.contains(STORE)){
+            const os = db.createObjectStore(STORE, { keyPath: "id" });
+            os.createIndex("injuryDate", "injuryDate", { unique: false });
+            os.createIndex("severity", "severity", { unique: false });
+            os.createIndex("group", "group", { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror   = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(item){
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).put(item);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function dbGetAll(){
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readonly");
+        const req = tx.objectStore(STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbDelete(id){
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function dbClear(){
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // ========= Helpers =========
+    function val(id){ return (document.getElementById(id).value || "").trim(); }
+    function setVal(id, v){ document.getElementById(id).value = (v ?? ""); }
+    function norm(s){ return (s||"").toString().toLowerCase(); }
+
+    function setNow(){
+      const input = document.getElementById('injuryDate');
+      if(!input.value){
+        const now = new Date();
+        input.value = `${now.getFullYear()}-${_pad2(now.getMonth()+1)}-${_pad2(now.getDate())}T${_pad2(now.getHours())}:${_pad2(now.getMinutes())}`;
+      }
+    }
+
+    function formatDT(dt){
+      try{
+        const d = new Date(dt);
+        if(isNaN(d)) return dt || "-";
+        return getLang()==="ar" ? d.toLocaleString('ar-MA') : d.toLocaleString('fr-FR');
+      } catch(e){ return dt || "-"; }
+    }
+
+    function inDateRange(itemDT, from, to){
+      if(!from && !to) return true;
+      const d = new Date(itemDT);
+      if(isNaN(d)) return true;
+      if(from){ const f = new Date(from + "T00:00:00"); if(d < f) return false; }
+      if(to){ const t = new Date(to + "T23:59:59"); if(d > t) return false; }
+      return true;
+    }
+
+    function sevClass(sev){
+      if(sev === "خفيفة") return "ok";
+      if(sev === "متوسطة") return "warn";
+      return "danger";
+    }
+
+    function badge(sev){
+      const cls = sevClass(sev);
+      return `<span class="badge ${cls}">${escapeHtml(sev || "-")}</span>`;
+    }
+
+    function resetForm(resetEdit=false){
+      document.getElementById('injuryForm').reset();
+      setNow();
+      if(resetEdit){
+        setVal("editId", "");
+        document.getElementById("saveBtn").innerHTML =
+          `<i class="fas fa-save"></i> ${getLang()==="ar"?"حفظ":"Enregistrer"}`;
+      }
+    }
+
+    // ========= Save / Edit =========
+    async function saveInjury(e){
+      e.preventDefault();
+
+      const editId = val("editId");
+      const id = editId ? Number(editId) : Date.now();
+
+      const injury = {
+        id,
+        playerName: val("playerName"),
+        playerAge: val("playerAge"),
+        group: val("group"),
+        injuryDate: val("injuryDate"),
+        place: val("place"),
+        severity: val("severity"),
+        type: val("type"),
+        bodyPart: val("bodyPart"),
+        desc: val("desc"),
+        actionTaken: val("actionTaken"),
+        guardianCalled: val("guardianCalled"),
+        guardianPhone: val("guardianPhone"),
+        transported: val("transported"),
+        destination: val("destination"),
+        staff: val("staff"),
+        status: val("status")
+      };
+
+      await dbPut(injury);
+      resetForm(true);
+      await renderTable();
+
+      // ✅ refresh stats if open
+      const statsSec = document.getElementById('stats');
+      if(statsSec && statsSec.style.display !== 'none'){
+        await renderStats();
+      }
+
+      applyI18n();
+      alert(editId ? t("msg_updated") : t("msg_saved"));
+    }
+
+    async function startEdit(id){
+      const item = await getById(id);
+      if(!item) return;
+
+      setVal("editId", item.id);
+      setVal("playerName", item.playerName);
+      setVal("playerAge", item.playerAge);
+      setVal("group", item.group);
+      setVal("injuryDate", item.injuryDate);
+      setVal("place", item.place);
+      setVal("severity", item.severity);
+      setVal("type", item.type);
+      setVal("bodyPart", item.bodyPart);
+      setVal("desc", item.desc);
+      setVal("actionTaken", item.actionTaken);
+      setVal("guardianCalled", item.guardianCalled);
+      setVal("guardianPhone", item.guardianPhone);
+      setVal("transported", item.transported);
+      setVal("destination", item.destination);
+      setVal("staff", item.staff);
+      setVal("status", item.status);
+
+      document.getElementById("saveBtn").innerHTML =
+        `<i class="fas fa-pen-to-square"></i> ${getLang()==="ar"?"تحديث":"Mettre à jour"}`;
+
+      showTab('register');
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function getById(id){
+      const list = await dbGetAll();
+      return list.find(x => x.id === id);
+    }
+
+    async function removeOne(id){
+      if(!confirm(t("msg_confirm_delete_one"))) return;
+      await dbDelete(id);
+      await renderTable();
+
+      // ✅ refresh stats if open
+      const statsSec = document.getElementById('stats');
+      if(statsSec && statsSec.style.display !== 'none'){
+        await renderStats();
+      }
+    }
+
+    async function clearAll(){
+      if(!confirm(t("msg_confirm_delete_all"))) return;
+      await dbClear();
+      await renderTable();
+
+      // ✅ refresh stats if open
+      const statsSec = document.getElementById('stats');
+      if(statsSec && statsSec.style.display !== 'none'){
+        await renderStats();
+      }
+
+      alert(t("msg_deleted_all"));
+    }
+
+    // ========= Register Filters & Table =========
+    function resetFilters(){
+      setVal('q','');
+      document.getElementById('fSeverity').value = "";
+      document.getElementById('fStatus').value = "";
+      document.getElementById('sortBy').value = "date_desc";
+      setVal('fGroup','');
+      document.getElementById('dateFrom').value = "";
+      document.getElementById('dateTo').value = "";
+      renderTable();
+    }
+
+    async function renderTable(){
+      const tbody = document.getElementById('injuriesTbody');
+      let list = await dbGetAll();
+
+      const sortBy = val("sortBy") || "date_desc";
+
+      const sevRank = (s) => (s === 'خطيرة' ? 3 : (s === 'متوسطة' ? 2 : 1));
+      const byStr = (x) => (x||'').toString().toLowerCase();
+
+      list.sort((a,b) => {
+        const da = new Date(a.injuryDate).getTime() || a.id;
+        const dbb = new Date(b.injuryDate).getTime() || b.id;
+        if(sortBy === 'date_asc') return da - dbb;
+        if(sortBy === 'severity_desc') return sevRank(b.severity) - sevRank(a.severity) || (dbb - da);
+        if(sortBy === 'player_asc') return byStr(a.playerName).localeCompare(byStr(b.playerName));
+        if(sortBy === 'staff_asc') return byStr(a.staff).localeCompare(byStr(b.staff));
+        return dbb - da;
+      });
+
+      const q = norm(val("q"));
+      const fSev = val("fSeverity");
+      const fGroup = norm(val("fGroup"));
+      const fStatus = val("fStatus");
+      const from = document.getElementById("dateFrom").value;
+      const to   = document.getElementById("dateTo").value;
+
+      list = list.filter(it => {
+        if(fSev && it.severity !== fSev) return false;
+        if(fGroup && !norm(it.group).includes(fGroup)) return false;
+        if(fStatus && (it.status || "") !== fStatus) return false;
+        if(!inDateRange(it.injuryDate, from, to)) return false;
+        if(q){
+          const hay = [it.playerName, it.staff, it.type, it.bodyPart, it.group, it.place, it.status].map(norm).join(" | ");
+          if(!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const rc = document.getElementById('resultsCount'); if(rc) rc.textContent = String(list.length);
+
+      if(list.length === 0){
+        tbody.innerHTML = `<tr><td colspan="9" class="muted">${t("no_results")}</td></tr>`;
+        const rc0 = document.getElementById('resultsCount'); if(rc0) rc0.textContent = '0';
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td>${formatDT(item.injuryDate)}</td>
+          <td><b>${escapeHtml(item.playerName)}</b><div class="muted">${escapeHtml(item.group || "")}</div></td>
+          <td>${badge(item.severity)}</td>
+          <td>${escapeHtml(item.type || "-")}</td>
+          <td>${escapeHtml(item.bodyPart || "-")}</td>
+          <td>${escapeHtml((item.actionTaken || "-").slice(0,80))}${(item.actionTaken||"").length>80?"…":""}</td>
+          <td>${escapeHtml(item.staff || "-")}</td>
+          <td>${escapeHtml(item.status || "-")}</td>
+          <td>
+            <div class="row-actions">
+              <button class="mini" onclick="startEdit(${item.id})"><i class="fas fa-pen"></i> ${t("btn_edit")}</button>
+              <button class="mini" onclick="exportPDF(${item.id})"><i class="fas fa-file-pdf"></i> ${t("btn_pdf")}</button>
+              <button class="mini danger" onclick="removeOne(${item.id})"><i class="fas fa-trash"></i> ${t("btn_delete")}</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function exportCSV(){
+      const list = await dbGetAll();
+      const rc = document.getElementById('resultsCount'); if(rc) rc.textContent = String(list.length);
+
+      if(list.length === 0){ alert(t("msg_no_export")); return; }
+      const headers = ["id","playerName","playerAge","group","injuryDate","place","severity","type","bodyPart","desc","actionTaken","guardianCalled","guardianPhone","transported","destination","staff","status"];
+      const esc = (s) => `"${String((s===undefined||s===null)?"":s).replace(/"/g,'""')}"`;
+      const rows = [headers.join(",")].concat(list.map(it => headers.map(k => esc(it[k])).join(","))).join("\n");
+      const blob = new Blob([rows], {type:"text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `injuries_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ========= PDF export (true file, no print dialog) =========
+    async function exportPDF(id){
+      const item = await getById(id);
+      if(!item) return;
+
+      const academyName = localStorage.getItem('academyName') || "أكاديمية/نادي";
+      const now = (getLang()==="ar") ? new Date().toLocaleString('ar-MA') : new Date().toLocaleString('fr-FR');
+      const sevCls = sevClass(item.severity);
+
+      const area = document.getElementById("pdfRenderArea");
+      area.innerHTML = `
+        <h1>${getLang()==="ar" ? "تقرير إصابة لاعب" : "Rapport de blessure"}</h1>
+        <div class="meta">${escapeHtml(academyName)} • ${getLang()==="ar" ? "تم الإنشاء:" : "Créé le:"} ${escapeHtml(now)} • ${getLang()==="ar" ? "رقم:" : "N°:"} ${item.id}</div>
+
+        <div class="box">
+          <div class="row">
+            <div><span class="label">${getLang()==="ar" ? "اسم اللاعب:" : "Joueur:"}</span> ${escapeHtml(item.playerName)}</div>
+            <div><span class="label">${getLang()==="ar" ? "العمر:" : "Âge:"}</span> ${escapeHtml(item.playerAge||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "الفئة/المجموعة:" : "Groupe:"}</span> ${escapeHtml(item.group||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "تاريخ ووقت الإصابة:" : "Date & heure:"}</span> ${escapeHtml(formatDT(item.injuryDate))}</div>
+            <div><span class="label">${getLang()==="ar" ? "مكان الحادث:" : "Lieu:"}</span> ${escapeHtml(item.place||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "الخطورة:" : "Sévérité:"}</span> <span class="sev ${sevCls}">${escapeHtml(item.severity||"-")}</span></div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="row">
+            <div><span class="label">${getLang()==="ar" ? "نوع الإصابة:" : "Type:"}</span> ${escapeHtml(item.type||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "العضو المصاب:" : "Partie:"}</span> ${escapeHtml(item.bodyPart||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "الحالة:" : "Statut:"}</span> ${escapeHtml(item.status||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "المسؤول/المدرب:" : "Coach:"}</span> ${escapeHtml(item.staff||"-")}</div>
+          </div>
+          <div style="margin-top:10px;">
+            <div><span class="label">${getLang()==="ar" ? "وصف الحادث:" : "Description:"}</span><div>${escapeHtml(item.desc||"-")}</div></div>
+          </div>
+          <div style="margin-top:10px;">
+            <div><span class="label">${getLang()==="ar" ? "الإجراء المتخذ:" : "Action:"}</span><div>${escapeHtml(item.actionTaken||"-")}</div></div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="row">
+            <div><span class="label">${getLang()==="ar" ? "تم الاتصال بولي الأمر؟" : "Parent contacté ?"}</span> ${escapeHtml(item.guardianCalled||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "هاتف ولي الأمر:" : "Téléphone:"}</span> ${escapeHtml(item.guardianPhone||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "تم نقل اللاعب؟" : "Transporté ?"}</span> ${escapeHtml(item.transported||"-")}</div>
+            <div><span class="label">${getLang()==="ar" ? "وجهة النقل:" : "Destination:"}</span> ${escapeHtml(item.destination||"-")}</div>
+          </div>
+        </div>
+
+        <div class="meta">${getLang()==="ar" ? "ملاحظة: هذا التقرير تم توليده تلقائيًا من نظام الأكاديمية." : "Note : ce rapport a été généré automatiquement par le système."}</div>
+      `;
+
+      await new Promise(r => setTimeout(r, 50));
+
+      const canvas = await html2canvas(area, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true
+      });
+
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      const { jsPDF } = window.jspdf;
+
+      const pdf = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+
+      const imgW = pageW;
+      const imgH = (canvas.height * imgW) / canvas.width;
+
+      if(imgH <= pageH){
+        pdf.addImage(imgData, "JPEG", 0, 0, imgW, imgH);
+      } else {
+        const pxPerMm = canvas.width / pageW;
+        const pagePxH = Math.floor(pageH * pxPerMm);
+
+        let pageIndex = 0;
+        for(let y = 0; y < canvas.height; y += pagePxH){
+          if(pageIndex > 0) pdf.addPage();
+          const sliceH = Math.min(pagePxH, canvas.height - y);
+
+          const slice = document.createElement("canvas");
+          slice.width = canvas.width;
+          slice.height = sliceH;
+          const ctx = slice.getContext("2d");
+          ctx.drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+          const sliceData = slice.toDataURL("image/jpeg", 0.95);
+          const sliceMmH = (sliceH * imgW) / canvas.width;
+          pdf.addImage(sliceData, "JPEG", 0, 0, imgW, sliceMmH);
+          pageIndex++;
+        }
+      }
+
+      const safeName = (item.playerName || "player").replace(/[^؀-ۿa-zA-Z0-9 _-]/g, "").trim().replace(/ /g, "_");
+      pdf.save(`injury_${safeName}_${item.id}.pdf`);
+    }
+
+    // ========= Stats (Filters + KPIs + Tables + Charts) =========
+    function pct(n, total){
+      if(!total) return "0%";
+      return ((n * 100) / total).toFixed(1) + "%";
+    }
+
+    function monthKey(dt){
+      try{
+        const d = new Date(dt);
+        if(isNaN(d)) return (getLang()==="ar") ? "غير معروف" : "Inconnu";
+        const y = d.getFullYear();
+        const m = _pad2(d.getMonth() + 1);
+        return `${y}-${m}`;
+      } catch(e){
+        return (getLang()==="ar") ? "غير معروف" : "Inconnu";
+      }
+    }
+
+    function toCountRows(mapObj, total){
+      const entries = Object.entries(mapObj).sort((a,b) => b[1] - a[1]);
+      if(entries.length === 0){
+        return `<tr><td colspan="3" class="muted">${t("no_results")}</td></tr>`;
+      }
+      return entries.map(([k,v]) => `
+        <tr>
+          <td><b>${escapeHtml(k || "-")}</b></td>
+          <td>${v}</td>
+          <td>${pct(v, total)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function topEntry(mapObj){
+      const entries = Object.entries(mapObj);
+      if(entries.length === 0) return ["-", 0];
+      entries.sort((a,b) => b[1] - a[1]);
+      return entries[0];
+    }
+
+    function resetStatsFilters(){
+      const sQ = document.getElementById("sQ"); if(sQ) sQ.value = "";
+      const sGroup = document.getElementById("sGroup"); if(sGroup) sGroup.value = "";
+      const sSeverity = document.getElementById("sSeverity"); if(sSeverity) sSeverity.value = "";
+      const sFrom = document.getElementById("sFrom"); if(sFrom) sFrom.value = "";
+      const sTo = document.getElementById("sTo"); if(sTo) sTo.value = "";
+      renderStats();
+    }
+
+    // ====== Charts helpers ======
+    let _chartSeverity = null;
+    let _chartType = null;
+    let _chartMonth = null;
+
+    function generateColors(count){
+      const colors = [];
+      const saturation = 72;
+      const lightness = 54;
+      for(let i = 0; i < count; i++){
+        const hue = Math.round((360 / Math.max(count,1)) * i);
+        colors.push(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
+      }
+      return colors;
+    }
+
+    function chartAnimOptions(){
+      return {
+        animation: {
+          duration: 900,
+          easing: "easeOutQuart",
+          delay: (ctx) => {
+            if (ctx.type === "data" && ctx.mode === "default") {
+              return ctx.dataIndex * 90; // stagger
+            }
+            return 0;
+          }
+        },
+        animations: {
+          y: { from: 0 },
+          opacity: { from: 0.25, to: 1 }
+        },
+        transitions: {
+          active: { animation: { duration: 450 } },
+          resize: { animation: { duration: 400 } }
+        }
+      };
+    }
+
+    function _pickTop(mapObj, limit){
+      const arr = Object.entries(mapObj).sort((a,b)=>b[1]-a[1]);
+      return arr.slice(0, limit);
+    }
+
+    function _buildCharts(sevCounts, typeCounts, monthCounts){
+      const cSev = document.getElementById("chartSeverity");
+      const cType = document.getElementById("chartType");
+      const cMonth = document.getElementById("chartMonth");
+      if(!cSev || !cType || !cMonth || typeof Chart === "undefined") return;
+
+      // 1) Severity (Doughnut)
+      const sevLabelsAR = ["خفيفة","متوسطة","خطيرة"];
+      const sevLabelsFR = ["Légère","Moyenne","Grave"];
+      const sevData = ["خفيفة","متوسطة","خطيرة"].map(k => sevCounts[k] || 0);
+
+      if(_chartSeverity){
+        _chartSeverity.data.labels = (getLang()==="ar") ? sevLabelsAR : sevLabelsFR;
+        _chartSeverity.data.datasets[0].data = sevData;
+        _chartSeverity.update();
+      } else {
+        _chartSeverity = new Chart(cSev, {
+          type: "doughnut",
+          data: {
+            labels: (getLang()==="ar") ? sevLabelsAR : sevLabelsFR,
+            datasets: [{ data: sevData }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" } },
+            ...chartAnimOptions()
+          }
+        });
+      }
+
+      // 2) Type (Bar) - Top 8 (Dynamic colors + Stagger)
+      const topTypes = _pickTop(typeCounts, 8);
+      const typeLabels = topTypes.map(x => x[0]);
+      const typeData = topTypes.map(x => x[1]);
+      const dynamicColors = generateColors(typeLabels.length);
+
+      if(_chartType){
+        _chartType.data.labels = typeLabels;
+        _chartType.data.datasets[0].data = typeData;
+        _chartType.data.datasets[0].backgroundColor = dynamicColors;
+        _chartType.data.datasets[0].borderColor = dynamicColors;
+        _chartType.data.datasets[0].label = (getLang()==="ar" ? "عدد الإصابات" : "Nombre");
+        _chartType.update("default");
+      } else {
+        _chartType = new Chart(cType, {
+          type: "bar",
+          data: {
+            labels: typeLabels,
+            datasets: [{
+              label: (getLang()==="ar" ? "عدد الإصابات" : "Nombre"),
+              data: typeData,
+              backgroundColor: dynamicColors,
+              borderColor: dynamicColors,
+              borderWidth: 1,
+              borderRadius: 12
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            ...chartAnimOptions(),
+            plugins: {
+              legend: { display: false },
+              tooltip: { enabled: true, intersect: false, mode: "index" }
+            },
+            hover: { mode: "nearest", intersect: true },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+          }
+        });
+      }
+
+      // 3) Month (Line)
+      const months = Object.entries(monthCounts).sort((a,b)=>a[0].localeCompare(b[0]));
+      const mLabels = months.map(x => x[0]);
+      const mData = months.map(x => x[1]);
+
+      if(_chartMonth){
+        _chartMonth.data.labels = mLabels;
+        _chartMonth.data.datasets[0].data = mData;
+        _chartMonth.data.datasets[0].label = (getLang()==="ar" ? "عدد الإصابات" : "Nombre");
+        _chartMonth.update();
+      } else {
+        _chartMonth = new Chart(cMonth, {
+          type: "line",
+          data: {
+            labels: mLabels,
+            datasets: [{
+              label: (getLang()==="ar" ? "عدد الإصابات" : "Nombre"),
+              data: mData,
+              tension: 0.25
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            ...chartAnimOptions()
+          }
+        });
+      }
+    }
+
+    async function renderStats(){
+      let list = await dbGetAll();
+
+      const q = norm((document.getElementById("sQ")?.value || "").trim());
+      const g = norm((document.getElementById("sGroup")?.value || "").trim());
+      const sev = (document.getElementById("sSeverity")?.value || "").trim();
+      const from = (document.getElementById("sFrom")?.value || "").trim();
+      const to   = (document.getElementById("sTo")?.value || "").trim();
+
+      list = list.filter(it => {
+        if(sev && it.severity !== sev) return false;
+        if(g && !norm(it.group).includes(g)) return false;
+        if(!inDateRange(it.injuryDate, from, to)) return false;
+
+        if(q){
+          const hay = [it.playerName, it.staff, it.type, it.bodyPart, it.group, it.place, it.status].map(norm).join(" | ");
+          if(!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const total = list.length;
+      const sc = document.getElementById("statsCount"); if(sc) sc.textContent = String(total);
+      const kTotal = document.getElementById("kpiTotal"); if(kTotal) kTotal.textContent = String(total);
+
+      const sevCounts = { "خفيفة":0, "متوسطة":0, "خطيرة":0 };
+      const typeCounts = {};
+      const groupCounts = {};
+      const monthCounts = {};
+
+      list.forEach(it => {
+        const s = (it.severity || "").trim();
+        if(sevCounts[s] === undefined) sevCounts[s] = 0;
+        sevCounts[s]++;
+
+        const tp = (it.type || (getLang()==="ar" ? "غير محدد" : "Non défini")).trim();
+        typeCounts[tp] = (typeCounts[tp] || 0) + 1;
+
+        const gr = (it.group || (getLang()==="ar" ? "غير محدد" : "Non défini")).trim();
+        groupCounts[gr] = (groupCounts[gr] || 0) + 1;
+
+        const mk = monthKey(it.injuryDate);
+        monthCounts[mk] = (monthCounts[mk] || 0) + 1;
+      });
+
+      const criticalCount = sevCounts["خطيرة"] || 0;
+      const kSevMax = document.getElementById("kpiSevMax");
+      const kSevLabel = document.getElementById("kpiSevLabel");
+      if(kSevMax) kSevMax.textContent = String(criticalCount);
+      if(kSevLabel) kSevLabel.textContent = `${getLang()==="ar" ? "خطيرة" : "Grave"}: ${pct(criticalCount, total)}`;
+
+      const [topType, topTypeCount] = topEntry(typeCounts);
+      const kTopType = document.getElementById("kpiTopType");
+      const kTopTypeCount = document.getElementById("kpiTopTypeCount");
+      if(kTopType) kTopType.textContent = String(topType);
+      if(kTopTypeCount) kTopTypeCount.textContent = String(topTypeCount);
+
+      const [topMonth, topMonthCount] = topEntry(monthCounts);
+      const kTopMonth = document.getElementById("kpiTopMonth");
+      const kTopMonthCount = document.getElementById("kpiTopMonthCount");
+      if(kTopMonth) kTopMonth.textContent = String(topMonth);
+      if(kTopMonthCount) kTopMonthCount.textContent = String(topMonthCount);
+
+      const tbType  = document.getElementById("statsByType");
+      const tbGroup = document.getElementById("statsByGroup");
+      const tbMonth = document.getElementById("statsByMonth");
+
+      if(tbType)  tbType.innerHTML  = toCountRows(typeCounts, total);
+      if(tbGroup) tbGroup.innerHTML = toCountRows(groupCounts, total);
+
+      const monthEntries = Object.entries(monthCounts).sort((a,b) => a[0].localeCompare(b[0]));
+      if(tbMonth){
+        tbMonth.innerHTML = (monthEntries.length ? monthEntries.map(([k,v]) => `
+          <tr>
+            <td><b>${escapeHtml(k)}</b></td>
+            <td>${v}</td>
+            <td>${pct(v, total)}</td>
+          </tr>
+        `).join("") : `<tr><td colspan="3" class="muted">${t("no_results")}</td></tr>`);
+      }
+
+      // ✅ Draw / Update charts
+      _buildCharts(sevCounts, typeCounts, monthCounts);
+    }
+
+    // ========= i18n (AR/FR only) =========
+    const I18N = {
+      ar: {
+        title: "خطة الطوارئ 🚑",
+        subtitle: "سجل الإصابات (IndexedDB) + بحث/فلترة + تعديل + تصدير PDF مباشر.",
+        btn_template: "نموذج PDF للطباعة",
+        btn_clear_all: "حذف كل السجلات",
+        tab_protocol: "البروتوكول",
+        tab_register: "سجل الإصابات",
+
+        tab_stats: "الإحصائيات",
+        stats_title: "الإحصائيات",
+        stats_search_opt: "بحث (اختياري)",
+        kpi_total: "إجمالي الإصابات",
+        kpi_most_sev: "الأكثر خطورة (عدد)",
+        kpi_top_type: "أكثر نوع تكرارًا",
+        kpi_top_month: "أكثر شهر",
+        stats_by_type: "حسب النوع",
+        stats_by_group: "حسب الفئة/المجموعة",
+        stats_by_month: "حسب الشهر",
+        th_count: "العدد",
+        th_ratio: "النسبة",
+        th_group: "المجموعة",
+        th_month: "الشهر",
+        chart_severity: "الرسم حسب الخطورة",
+        chart_type: "الرسم حسب النوع",
+        chart_month: "الرسم حسب الشهر",
+
+        proto_classify: "تصنيف الإصابات",
+        proto_light: "كدمات بسيطة / جروح سطحية / شد خفيف → إسعافات أولية + راحة.",
+        proto_mid: "التواء / تمزق متوسط / نزيف متوسط → إيقاف النشاط + تواصل ولي الأمر + مركز طبي عند الحاجة.",
+        proto_high: "فقدان وعي / كسور / إصابة رأس / نزيف حاد / ضيق تنفس → اتصال إسعاف فورًا وعدم تحريك المصاب.",
+
+        proto_rice: "قاعدة RICE",
+        rice_rest: "الراحة وإيقاف اللاعب.",
+        rice_ice: "وضع الثلج 15–20 دقيقة.",
+        rice_comp: "رباط ضاغط خفيف.",
+        rice_elev: "رفع العضو المصاب.",
+
+        proto_roles: "مسؤوليات الطاقم",
+        role_coach: "المدرب:",
+        role_coach_desc: "إيقاف اللعب، تقييم أولي، عدم إعادة اللاعب دون موافقة.",
+        role_aid: "مسؤول الإسعاف:",
+        role_aid_desc: "إسعافات أولية، توثيق الحادثة.",
+        role_admin: "الإدارة:",
+        role_admin_desc: "حفظ السجل، المتابعة.",
+
+        form_title: "إضافة/تعديل إصابة",
+        filter_title: "بحث وفلترة",
+        table_title: "قائمة الإصابات",
+        table_hint: 'زر <b>PDF</b> ينشئ ملف PDF تلقائيًا، وزر <b>تعديل</b> يملأ النموذج لتحديث السجل.',
+        hint_pdf_title: "تصدير PDF مباشر:",
+        hint_pdf_desc: "زر PDF داخل الجدول ينشئ ملف PDF تلقائيًا بدون نافذة الطباعة (html2canvas + jsPDF).",
+        hint_font: "يعتمد على تحميل خط عربي (Amiri) من الإنترنت أول مرة، ثم يعمل بشكل طبيعي.",
+
+        lbl_player: "اسم اللاعب *",
+        lbl_age: "العمر",
+        lbl_group: "الفئة/المجموعة",
+        lbl_datetime: "تاريخ ووقت الإصابة *",
+        lbl_place: "مكان الحادث",
+        lbl_severity: "درجة الخطورة *",
+        lbl_type: "نوع الإصابة",
+        lbl_body: "العضو المصاب",
+        lbl_desc: "وصف مختصر للحادث",
+        lbl_action: "الإجراء المتخذ فورًا",
+        lbl_guardian_called: "تم الاتصال بولي الأمر؟",
+        lbl_guardian_phone: "هاتف ولي الأمر",
+        lbl_transported: "تم نقل اللاعب؟",
+        lbl_destination: "وجهة النقل (إن وُجد)",
+        lbl_staff: "اسم المسؤول/المدرب *",
+        lbl_status: "الحالة",
+        lbl_search: "بحث (اسم اللاعب/المدرب/النوع)",
+        lbl_filter_sev: "الخطورة",
+        lbl_from: "من",
+        lbl_to: "إلى",
+        lbl_sort: "ترتيب حسب",
+        btn_reset: "مسح",
+        btn_reset_form: "تفريغ",
+        btn_csv: "تصدير CSV",
+        results: "النتائج:",
+        note_local: "* البيانات محفوظة داخل المتصفح عبر IndexedDB.",
+
+        ph_player: "مثال: محمد...",
+        ph_age: "مثال: 12",
+        ph_group: "U12 / U15 ...",
+        ph_place: "الملعب الرئيسي...",
+        ph_body: "كاحل/ركبة/كتف...",
+        ph_desc: "كيف حدثت الإصابة؟",
+        ph_action: "RICE / تثبيت / اتصال إسعاف ...",
+        ph_guardian_phone: "+212...",
+        ph_destination: "مركز صحي/مستشفى...",
+        ph_staff: "اسم المدرب...",
+        ph_q: "مثال: أحمد / التواء...",
+        ph_fgroup: "U12...",
+
+        th_date: "التاريخ",
+        th_player: "اللاعب",
+        th_severity: "الخطورة",
+        th_type: "النوع",
+        th_body: "العضو",
+        th_action: "الإجراء",
+        th_staff: "المسؤول",
+        th_status: "الحالة",
+        th_actions: "إجراءات",
+
+        sort_new: "الأحدث",
+        sort_old: "الأقدم",
+        sort_sev: "الخطورة (أعلى)",
+        sort_player: "اسم اللاعب (A→Z)",
+        sort_staff: "اسم المدرب (A→Z)",
+
+        btn_edit: "تعديل",
+        btn_pdf: "PDF",
+        btn_delete: "حذف",
+
+        no_results: "لا توجد نتائج مطابقة للبحث/الفلترة.",
+        msg_saved: "✅ تم حفظ الإصابة.",
+        msg_updated: "✅ تم تعديل الإصابة.",
+        msg_no_export: "لا توجد بيانات للتصدير.",
+        msg_deleted_all: "تم حذف كل السجلات.",
+        msg_confirm_delete_one: "هل تريد حذف هذه الإصابة؟",
+        msg_confirm_delete_all: "⚠️ حذف كل السجلات؟ لا يمكن التراجع."
+      },
+
+      fr: {
+        title: "Plan d’urgence 🚑",
+        subtitle: "Registre des blessures (IndexedDB) + recherche/filtres + édition + export PDF direct.",
+        btn_template: "Modèle PDF à imprimer",
+        btn_clear_all: "Supprimer tous les enregistrements",
+        tab_protocol: "Protocole",
+        tab_register: "Registre",
+
+        tab_stats: "Statistiques",
+        stats_title: "Statistiques",
+        stats_search_opt: "Recherche (optionnelle)",
+        kpi_total: "Total des blessures",
+        kpi_most_sev: "Les plus graves (nb)",
+        kpi_top_type: "Type le plus fréquent",
+        kpi_top_month: "Mois le plus fréquent",
+        stats_by_type: "Par type",
+        stats_by_group: "Par groupe",
+        stats_by_month: "Par mois",
+        th_count: "Nombre",
+        th_ratio: "Taux",
+        th_group: "Groupe",
+        th_month: "Mois",
+        chart_severity: "Graphique par sévérité",
+        chart_type: "Graphique par type",
+        chart_month: "Graphique par mois",
+
+        proto_classify: "Classification des blessures",
+        proto_light: "Contusions légères / plaies superficielles / petite élongation → premiers soins + repos.",
+        proto_mid: "Entorse / déchirure moyenne / saignement modéré → arrêter l’activité + contacter le parent + centre médical si besoin.",
+        proto_high: "Perte de connaissance / fracture / traumatisme crânien / saignement abondant / difficulté respiratoire → appeler les secours immédiatement et ne pas déplacer le joueur.",
+
+        proto_rice: "Règle RICE",
+        rice_rest: "Repos et arrêter le joueur.",
+        rice_ice: "Glace 15–20 minutes.",
+        rice_comp: "Compression légère.",
+        rice_elev: "Surélever le membre.",
+
+        proto_roles: "Rôles de l’équipe",
+        role_coach: "Coach :",
+        role_coach_desc: "Arrêter le jeu, évaluer, ne pas faire reprendre sans validation.",
+        role_aid: "Secouriste :",
+        role_aid_desc: "Premiers soins, documenter l’incident.",
+        role_admin: "Administration :",
+        role_admin_desc: "Archiver le registre, assurer le suivi.",
+
+        form_title: "Ajouter / Modifier une blessure",
+        filter_title: "Recherche & Filtres",
+        table_title: "Liste des blessures",
+        table_hint: "Le bouton <b>PDF</b> génère un PDF automatiquement, et <b>Éditer</b> remplit le formulaire pour mettre à jour l’enregistrement.",
+        hint_pdf_title: "Export PDF direct :",
+        hint_pdf_desc: "Le bouton PDF dans le tableau génère un PDF automatiquement sans fenêtre d’impression (html2canvas + jsPDF).",
+        hint_font: "Dépend du chargement initial de la police Amiri depuis Internet.",
+
+        lbl_player: "Nom du joueur *",
+        lbl_age: "Âge",
+        lbl_group: "Catégorie / Groupe",
+        lbl_datetime: "Date & heure *",
+        lbl_place: "Lieu",
+        lbl_severity: "Sévérité *",
+        lbl_type: "Type",
+        lbl_body: "Partie du corps",
+        lbl_desc: "Description",
+        lbl_action: "Action immédiate",
+        lbl_guardian_called: "Parent contacté ?",
+        lbl_guardian_phone: "Téléphone du parent",
+        lbl_transported: "Transporté ?",
+        lbl_destination: "Destination (si applicable)",
+        lbl_staff: "Responsable / Coach *",
+        lbl_status: "Statut",
+        lbl_search: "Recherche (joueur/coach/type)",
+        lbl_filter_sev: "Sévérité",
+        lbl_from: "De",
+        lbl_to: "À",
+        lbl_sort: "Trier par",
+        btn_reset: "Effacer",
+        btn_reset_form: "Vider",
+        btn_csv: "Exporter CSV",
+        results: "Résultats :",
+        note_local: "* Données enregistrées localement via IndexedDB.",
+
+        ph_player: "Ex: Mohamed...",
+        ph_age: "Ex: 12",
+        ph_group: "U12 / U15 ...",
+        ph_place: "Stade principal...",
+        ph_body: "Cheville/genou/épaule...",
+        ph_desc: "Comment la blessure est-elle survenue ?",
+        ph_action: "RICE / immobilisation / ambulance...",
+        ph_guardian_phone: "+212...",
+        ph_destination: "Centre de santé / hôpital...",
+        ph_staff: "Nom du coach...",
+        ph_q: "Ex: Ahmed / entorse...",
+        ph_fgroup: "U12...",
+
+        th_date: "Date",
+        th_player: "Joueur",
+        th_severity: "Sévérité",
+        th_type: "Type",
+        th_body: "Partie",
+        th_action: "Action",
+        th_staff: "Responsable",
+        th_status: "Statut",
+        th_actions: "Actions",
+
+        sort_new: "Plus récent",
+        sort_old: "Plus ancien",
+        sort_sev: "Sévérité (max)",
+        sort_player: "Nom joueur (A→Z)",
+        sort_staff: "Nom coach (A→Z)",
+
+        btn_edit: "Éditer",
+        btn_pdf: "PDF",
+        btn_delete: "Supprimer",
+
+        no_results: "Aucun résultat ne correspond à la recherche/aux filtres.",
+        msg_saved: "✅ Blessure enregistrée.",
+        msg_updated: "✅ Blessure mise à jour.",
+        msg_no_export: "Aucune donnée à exporter.",
+        msg_deleted_all: "Tous les enregistrements ont été supprimés.",
+        msg_confirm_delete_one: "Supprimer cette blessure ?",
+        msg_confirm_delete_all: "⚠️ Supprimer tous les enregistrements ? Action irréversible."
+      }
+    };
+
+    function getLang(){
+      const lang = localStorage.getItem("ui-lang") || "ar";
+      return (lang === "fr") ? "fr" : "ar";
+    }
+    function t(key){
+      const lang = getLang();
+      return (I18N[lang] && I18N[lang][key]) || (I18N.ar[key] || key);
+    }
+
+    function applyI18n(){
+      const lang = getLang();
+
+      if(lang === "ar"){
+        document.documentElement.setAttribute("dir","rtl");
+        document.documentElement.setAttribute("lang","ar");
+      } else {
+        document.documentElement.setAttribute("dir","ltr");
+        document.documentElement.setAttribute("lang","fr");
+      }
+
+      ["langAr","langFr"].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.classList.remove("primary");
+      });
+      const active = (lang === "fr") ? "langFr" : "langAr";
+      const aEl = document.getElementById(active);
+      if(aEl) aEl.classList.add("primary");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        const v = t(key);
+        if(typeof v === "string" && v.includes("<")) el.innerHTML = v;
+        else el.textContent = v;
+      });
+
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+        const key = el.getAttribute("data-i18n-ph");
+        el.setAttribute("placeholder", t(key));
+      });
+
+      document.getElementById("saveBtn").innerHTML =
+        `<i class="fas fa-save"></i> ${lang==="ar" ? "حفظ" : "Enregistrer"}`;
+
+      renderTable();
+
+      // ✅ if stats is open, refresh charts/texts
+      const statsSec = document.getElementById("stats");
+      if(statsSec && statsSec.style.display !== "none"){
+        renderStats();
+      }
+    }
+
+    function setLang(lang){
+      localStorage.setItem("ui-lang", (lang === "fr") ? "fr" : "ar");
+      applyI18n();
+    }
+
+    // ========= Init =========
+    window.onload = async () => {
+      const savedTheme = localStorage.getItem('user-theme') || 'dark';
+      document.body.setAttribute('data-theme', savedTheme);
+      document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+      loadAcademyIdentity();
+      setNow();
+      applyI18n();
+      showTab('protocol');
+      await renderTable();
+    };
+  </script>
+</body>
+</html>

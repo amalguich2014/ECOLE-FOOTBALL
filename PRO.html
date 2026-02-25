@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام المحترف لإدارة الأبطال 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.95);
+            --primary: #0f172a;
+            --accent: #fbbf24;
+            --gold: #c5a021;
+            --gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            --tech: #3b82f6; --phys: #ef4444; --tactic: #f59e0b; --mental: #10b981; --edu: #8b5cf6;
+        }
+
+        body { 
+            background: #e2e8f0;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'Cairo', sans-serif;
+            margin: 0; padding: 30px; color: #1e293b;
+        }
+
+        .container {
+            max-width: 1400px; margin: auto;
+            background: var(--glass);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .main-header {
+            background: var(--gradient);
+            padding: 40px; color: white;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 5px solid var(--accent);
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 20px; }
+        #logo-preview { 
+            width: 100px; height: 100px; border-radius: 50%; 
+            border: 3px solid var(--accent); object-fit: cover;
+            background: white; display: none;
+        }
+
+        .input-card {
+            background: #f8fafc; margin: -30px 40px 30px;
+            padding: 25px; border-radius: 16px;
+            display: flex; flex-wrap: wrap; gap: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .search-bar {
+            background: white; margin: 0 40px 20px;
+            padding: 15px 25px; border-radius: 12px;
+            display: flex; gap: 15px; align-items: center;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        input, select, textarea {
+            border: 2px solid #e2e8f0; border-radius: 10px;
+            padding: 12px; transition: all 0.3s; outline: none; font-family: 'Cairo';
+        }
+
+        input:focus { border-color: var(--tech); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+        .score-input { width: 70px; text-align: center; font-weight: bold; }
+
+        .btn {
+            padding: 12px 25px; border: none; border-radius: 10px;
+            cursor: pointer; font-weight: 700; transition: all 0.3s;
+            display: flex; align-items: center; gap: 8px; font-family: 'Cairo';
+        }
+
+        .btn-add { background: var(--tech); color: white; }
+        .btn-add:hover { background: #2563eb; transform: translateY(-2px); }
+        
+        .table-wrapper { padding: 0 40px 40px; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { padding: 15px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        
+        tr.player-row { 
+            background: white; transition: transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        tr.player-row:hover { transform: scale(1.01); background: #f1f5f9; }
+        
+        td { padding: 20px; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; text-align: center;}
+        td:first-child { border-right: 1px solid #f1f5f9; border-radius: 0 12px 12px 0; }
+        td:last-child { border-left: 1px solid #f1f5f9; border-radius: 12px 0 0 12px; }
+
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin: 2px; display: inline-block; }
+        .player-img-table { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #ddd; }
+
+        /* --- تصميم الشهادة وكشف النقط --- */
+        #certificate-section, #report-card-section {
+            display: none; width: 1123px; height: 794px; margin: 20px auto;
+            background: #fff; position: relative;
+            padding: 20px; box-sizing: border-box;
+            background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png');
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+        }
+
+        .cert-outer-frame { border: 12px double var(--primary); height: 100%; width: 100%; padding: 10px; box-sizing: border-box; position: relative; }
+        .cert-inner-frame { border: 2px solid var(--gold); height: 100%; width: 100%; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; background: rgba(255, 255, 255, 0.6); position: relative; }
+        .corner { position: absolute; width: 80px; height: 80px; border: 4px solid var(--gold); }
+        .top-right { top: -5px; right: -5px; border-left: 0; border-bottom: 0; }
+        .top-left { top: -5px; left: -5px; border-right: 0; border-bottom: 0; }
+        .bottom-right { bottom: -5px; right: -5px; border-left: 0; border-top: 0; }
+        .bottom-left { bottom: -5px; left: -5px; border-right: 0; border-top: 0; }
+
+        .cert-header-top { font-family: 'Amiri', serif; font-size: 55px; color: var(--primary); margin: 0; font-weight: 700; }
+        .cert-divider { width: 60%; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 15px 0; }
+        .cert-photo-area { position: relative; margin: 15px 0; }
+        #certPlayerImg, #reportPlayerImg { width: 150px; height: 150px; border-radius: 50%; border: 5px solid #fff; outline: 3px solid var(--gold); object-fit: cover; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .cert-name { font-family: 'Amiri', serif; font-size: 50px; color: var(--gold); margin: 10px 0; font-weight: bold; border-bottom: 2px solid #eee; min-width: 400px; text-align: center; }
+        .cert-body-text { font-size: 20px; color: #333; line-height: 1.8; text-align: center; max-width: 850px; margin: 20px 0; }
+
+        .report-card-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .report-card-table th, .report-card-table td { border: 2px solid var(--primary); padding: 12px; text-align: center; }
+        .report-card-table th { background: #f1f5f9; color: var(--primary); }
+
+        .signature-block { text-align: center; width: 200px; }
+        .signature-line { border-top: 2px solid #333; margin-bottom: 5px; width: 100%; }
+
+        @media print {
+            body { padding: 0; background: white; }
+            .no-print, .input-card, .table-wrapper, .main-header, .search-bar { display: none !important; }
+            #certificate-section, #report-card-section { display: block !important; margin: 0 !important; width: 100% !important; height: 100vh !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="main-header">
+        <div class="logo-area">
+            <img id="logo-preview" src="#" alt="Logo">
+            <div>
+                <h1 style="margin:0; font-size: 32px; letter-spacing: 1px;">مركز الأبطال الرياضي <span style="color:var(--accent)">PRO</span></h1>
+                <p id="currentDate" style="margin:5px 0 0; opacity: 0.8;"></p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color:white" onclick="document.getElementById('logoUpload').click()">
+                <i class="fas fa-upload"></i> تغيير الشعار
+            </button>
+            <input type="file" id="logoUpload" accept="image/*" onchange="previewLogo(event)" style="display:none">
+        </div>
+    </header>
+
+    <div class="no-print">
+        <div class="input-card">
+            <input type="hidden" id="editIndex">
+            
+            <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+                <div id="player-img-placeholder" style="width:70px; height:70px; border-radius:10px; background:#e2e8f0; display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid #cbd5e1">
+                    <i class="fas fa-user" id="userIconPlaceholder" style="color:#94a3b8"></i>
+                    <img id="temp-player-preview" style="width:100%; height:100%; object-fit:cover; display:none">
+                </div>
+                <small style="font-size:10px; color:#64748b">صورة اللاعب</small>
+            </div>
+
+            <div style="display:flex; gap:10px; flex:1">
+                <select id="playerSelect" style="flex:2" onchange="loadSelectedPlayerData()">
+                    <option value="">-- اختر لاعب من القائمة --</option>
+                </select>
+                <input type="text" id="playerCategory" placeholder="الفئة" readonly style="flex:1; background:#f1f5f9">
+            </div>
+            
+            <div style="display:flex; gap:8px">
+                <input type="number" id="techScore" class="score-input" placeholder="فني" oninput="autoGenerateNotes()" min="0" max="10" step="0.5" style="border-color: var(--tech)">
+                <input type="number" id="physScore" class="score-input" placeholder="بدني" oninput="autoGenerateNotes()" min="0" max="10" step="0.5" style="border-color: var(--phys)">
+                <input type="number" id="tacticScore" class="score-input" placeholder="تكتيك" oninput="autoGenerateNotes()" min="0" max="10" step="0.5" style="border-color: var(--tactic)">
+                <input type="number" id="mentalScore" class="score-input" placeholder="ذهني" oninput="autoGenerateNotes()" min="0" max="10" step="0.5" style="border-color: var(--mental)">
+                <input type="number" id="eduScore" class="score-input" placeholder="سلوكي" oninput="autoGenerateNotes()" min="0" max="10" step="0.5" style="border-color: var(--edu)">
+            </div>
+
+            <textarea id="coachNotes" placeholder="الملاحظات ستظهر هنا تلقائياً..." style="flex:1; min-width:300px"></textarea>
+            
+            <button id="mainBtn" class="btn btn-add" onclick="saveEvaluation()">
+                <i class="fas fa-plus-circle"></i> حفظ التقييم
+            </button>
+            <button id="cancelBtn" class="btn" style="background:#64748b; color:white; display:none" onclick="resetForm()">إلغاء</button>
+        </div>
+
+        <div class="search-bar">
+            <i class="fas fa-search" style="color:#64748b"></i>
+            <input type="text" id="searchName" placeholder="بحث سريع باسم اللاعب..." style="flex:2" oninput="renderTable()">
+            <select id="filterCategory" style="flex:1" onchange="renderTable()">
+                <option value="">كل الفئات</option>
+                <option value="U3-4">U3-4</option>
+                <option value="U5-6">U5-6</option>
+                <option value="U7-8">U7-8</option>
+                <option value="U9-10">U9-10</option>
+                <option value="U11-12">U11-12</option>
+                <option value="U13-14">U13-14</option>
+                <option value="U15-16">U15-16</option>
+                <option value="الكبار">الكبار</option>
+            </select>
+            <button class="btn" style="background:#f1f5f9; color:#1e293b" onclick="clearFilters()">تفريغ</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="reportsTable">
+            <thead>
+                <tr>
+                    <th style="text-align:right">اللاعب</th>
+                    <th>التقييمات الفنية</th>
+                    <th>المعدل العام</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="certificate-section">
+        <div class="cert-outer-frame">
+            <div class="cert-inner-frame">
+                <div class="corner top-right"></div><div class="corner top-left"></div>
+                <div class="corner bottom-right"></div><div class="corner bottom-left"></div>
+                <h1 class="cert-header-top">شهادة استحقاق وتقدير</h1>
+                <div class="cert-divider"></div>
+                <div class="cert-photo-area"><img id="certPlayerImg" src="" alt="Player"></div>
+                <p class="cert-label">يمنح مركز الأبطال الرياضي هذه الشهادة للاعب:</p>
+                <div id="certPlayerName" class="cert-name"></div>
+                <div id="certFullText" class="cert-body-text"></div>
+                <div style="margin-top:auto; width:100%; display:flex; justify-content:space-between; padding:0 40px;">
+                    <div class="signature-block"><div class="signature-line"></div><b>المدير الفني</b></div>
+                    <div class="signature-block"><div class="signature-line"></div><b>ختم الأكاديمية</b></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="report-card-section">
+        <div class="cert-outer-frame">
+            <div class="cert-inner-frame" style="padding: 20px;">
+                <h1 class="cert-header-top" style="font-size: 38px;">كشف النقط الدوري</h1>
+                <div class="cert-divider"></div>
+                <div style="display:flex; width:100%; justify-content:space-around; align-items:center; margin: 10px 0;">
+                    <img id="reportPlayerImg" src="" alt="Player" style="width: 110px; height:110px;">
+                    <div style="text-align: right;">
+                        <h2 id="reportName" style="margin:0; color:var(--primary)"></h2>
+                        <p id="reportCat" style="margin:5px 0; font-weight:bold; color:var(--gold)"></p>
+                        <p id="reportDate" style="margin:0; font-size:14px;"></p>
+                    </div>
+                </div>
+                <table class="report-card-table">
+                    <thead>
+                        <tr><th>المجال التقييمي</th><th>العلامة (10/10)</th><th>التقدير</th></tr>
+                    </thead>
+                    <tbody id="reportTableBody"></tbody>
+                    <tfoot>
+                        <tr style="background:#f8fafc; font-weight:bold; font-size:18px;">
+                            <td>المعدل العام</td><td id="reportAvgFinal"></td><td id="reportStatusFinal"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div style="width:100%; margin-top:15px; border:1px solid #ddd; padding:10px; border-radius:8px; text-align:right;">
+                    <b>ملاحظات الجهاز التوجيهي:</b>
+                    <p id="reportNotesText" style="margin:5px 0; font-style:italic; font-size:15px;"></p>
+                </div>
+                <div style="margin-top:auto; width:100%; display:flex; justify-content:space-between; padding:0 40px;">
+                    <div class="signature-block">توقيع ولي الأمر</div>
+                    <div class="signature-block">توقيع المدير الإداري</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let registeredPlayers = []; 
+    let evaluations = []; 
+    const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    const dbName = "AmalGuichSystem";
+    const evalDbName = "ProCoachEvaluationsDB";
+    let db, evalDb;
+
+    window.onload = function() {
+        const d = new Date();
+        document.getElementById('currentDate').innerHTML = `<i class="far fa-calendar-alt"></i> تقرير ${months[d.getMonth()]} - 2026`;
+        initDatabases();
+    };
+
+    function initDatabases() {
+        const request = indexedDB.open(dbName, 1);
+        request.onsuccess = (e) => { db = e.target.result; loadRegisteredPlayers(); };
+
+        const evalRequest = indexedDB.open(evalDbName, 1);
+        evalRequest.onupgradeneeded = (e) => {
+            let edb = e.target.result;
+            if (!edb.objectStoreNames.contains("evaluations")) {
+                edb.createObjectStore("evaluations", { keyPath: "id", autoIncrement: true });
+            }
+        };
+        evalRequest.onsuccess = (e) => { evalDb = e.target.result; loadEvaluations(); };
+    }
+
+    function loadRegisteredPlayers() {
+        const transaction = db.transaction(["players"], "readonly");
+        transaction.objectStore("players").getAll().onsuccess = (e) => {
+            registeredPlayers = e.target.result;
+            const select = document.getElementById('playerSelect');
+            select.innerHTML = '<option value="">-- اختر لاعب من القائمة --</option>';
+            registeredPlayers.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.name} (${p.category})</option>`;
+            });
+        };
+    }
+
+    function loadSelectedPlayerData() {
+        const id = document.getElementById('playerSelect').value;
+        const player = registeredPlayers.find(p => p.id == id);
+        const preview = document.getElementById('temp-player-preview');
+        const icon = document.getElementById('userIconPlaceholder');
+        if (player) {
+            document.getElementById('playerCategory').value = player.category;
+            if (player.photo) { preview.src = player.photo; preview.style.display = 'block'; icon.style.display = 'none'; }
+            else { preview.style.display = 'none'; icon.style.display = 'block'; }
+        } else { resetForm(); }
+    }
+
+    function autoGenerateNotes() {
+        const scores = [
+            parseFloat(document.getElementById('techScore').value) || 0,
+            parseFloat(document.getElementById('physScore').value) || 0,
+            parseFloat(document.getElementById('tacticScore').value) || 0,
+            parseFloat(document.getElementById('mentalScore').value) || 0,
+            parseFloat(document.getElementById('eduScore').value) || 0
+        ];
+        const avg = scores.reduce((a, b) => a + b) / 5;
+        let note = avg >= 8.5 ? "مستوى متميز جداً وانضباط مثالي." : (avg >= 6 ? "أداء جيد مع قدرة واضحة على التطور." : "يحتاج اللاعب إلى تركيز أكبر في التمارين الأساسية.");
+        document.getElementById('coachNotes').value = note;
+    }
+
+    function previewLogo(event) {
+        const reader = new FileReader();
+        reader.onload = () => { const out = document.getElementById('logo-preview'); out.src = reader.result; out.style.display = 'block'; };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function saveEvaluation() {
+        const playerId = document.getElementById('playerSelect').value;
+        if(!playerId) return alert("يرجى اختيار لاعب");
+        
+        const player = registeredPlayers.find(p => p.id == playerId);
+        const scores = {
+            tech: parseFloat(document.getElementById('techScore').value) || 0,
+            phys: parseFloat(document.getElementById('physScore').value) || 0,
+            tactic: parseFloat(document.getElementById('tacticScore').value) || 0,
+            mental: parseFloat(document.getElementById('mentalScore').value) || 0,
+            edu: parseFloat(document.getElementById('eduScore').value) || 0
+        };
+        const avg = (Object.values(scores).reduce((a, b) => a + b) / 5).toFixed(1);
+        
+        const evalData = { 
+            playerId: player.id, name: player.name, category: player.category, photo: player.photo,
+            scores, avg, notes: document.getElementById('coachNotes').value, date: new Date().toISOString()
+        };
+
+        const transaction = evalDb.transaction(["evaluations"], "readwrite");
+        const store = transaction.objectStore("evaluations");
+        const editIndex = document.getElementById('editIndex').value;
+        
+        if (editIndex !== "") { 
+            evalData.id = evaluations[editIndex].id; 
+            store.put(evalData); 
+        } else { 
+            store.add(evalData); 
+        }
+        
+        transaction.oncomplete = () => { resetForm(); loadEvaluations(); };
+    }
+
+    function loadEvaluations() {
+        evalDb.transaction(["evaluations"], "readonly").objectStore("evaluations").getAll().onsuccess = (e) => {
+            evaluations = e.target.result; 
+            renderTable();
+        };
+    }
+
+    function renderTable() {
+        const tbody = document.querySelector('#reportsTable tbody');
+        const searchTerm = document.getElementById('searchName').value.toLowerCase();
+        const filterCat = document.getElementById('filterCategory').value;
+        
+        tbody.innerHTML = "";
+        evaluations.forEach((p, index) => {
+            const matchesSearch = p.name.toLowerCase().includes(searchTerm);
+            const matchesCategory = filterCat === "" || p.category === filterCat;
+
+            if (matchesSearch && matchesCategory) {
+                const row = tbody.insertRow();
+                row.className = "player-row";
+                row.innerHTML = `
+                    <td style="text-align:right">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <img src="${p.photo || 'https://ui-avatars.com/api/?name='+p.name}" class="player-img-table">
+                            <div><b>${p.name}</b><br><small style="color:#64748b">${p.category}</small></div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" style="background:#dbeafe; color:var(--tech)">فني: ${p.scores.tech}</span>
+                        <span class="badge" style="background:#fee2e2; color:var(--phys)">بدني: ${p.scores.phys}</span>
+                        <span class="badge" style="background:#fef3c7; color:var(--tactic)">تكتيك: ${p.scores.tactic}</span>
+                        <span class="badge" style="background:#d1fae5; color:var(--mental)">ذهني: ${p.scores.mental}</span>
+                        <span class="badge" style="background:#ede9fe; color:var(--edu)">سلوك: ${p.scores.edu}</span>
+                    </td>
+                    <td><strong style="font-size:18px; color:var(--primary)">${p.avg}</strong></td>
+                    <td>
+                        <span class="badge" style="background:${p.avg >= 8.5 ? '#fef3c7' : '#f1f5f9'}; color:${p.avg >= 8.5 ? '#92400e' : '#475569'}">
+                            ${p.avg >= 8.5 ? '🏆 نخبوي' : (p.avg >= 7 ? '⭐ متطور' : '📈 قيد التدريب')}
+                        </span>
+                    </td>
+                    <td class="no-print">
+                        <div style="display:flex; gap:5px; justify-content:center">
+                            <button class="btn" style="background:#f1f5f9; color:#3b82f6; padding:8px" onclick="editEval(${index})" title="تعديل"><i class="fas fa-edit"></i></button>
+                            <button class="btn" style="background:var(--accent); color:var(--primary); padding:8px 12px" onclick="generateCert(${index})">شهادة</button>
+                            <button class="btn" style="background:var(--primary); color:white; padding:8px 12px" onclick="generateReportCard(${index})">كشف نقط</button>
+                            <button class="btn" style="background:#fee2e2; color:#ef4444; padding:8px" onclick="deleteEval(${p.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                `;
+            }
+        });
+    }
+
+    function deleteEval(id) {
+        if(confirm("هل أنت متأكد من حذف هذا التقييم؟")) {
+            const transaction = evalDb.transaction(["evaluations"], "readwrite");
+            transaction.objectStore("evaluations").delete(id).oncomplete = () => loadEvaluations();
+        }
+    }
+
+    function clearFilters() {
+        document.getElementById('searchName').value = "";
+        document.getElementById('filterCategory').value = "";
+        renderTable();
+    }
+
+    function editEval(index) {
+        const p = evaluations[index];
+        document.getElementById('playerSelect').value = p.playerId;
+        loadSelectedPlayerData();
+        document.getElementById('techScore').value = p.scores.tech;
+        document.getElementById('physScore').value = p.scores.phys;
+        document.getElementById('tacticScore').value = p.scores.tactic;
+        document.getElementById('mentalScore').value = p.scores.mental;
+        document.getElementById('eduScore').value = p.scores.edu;
+        document.getElementById('coachNotes').value = p.notes;
+        document.getElementById('editIndex').value = index;
+        document.getElementById('mainBtn').innerHTML = '<i class="fas fa-sync"></i> تحديث التقييم';
+        document.getElementById('cancelBtn').style.display = "block";
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function resetForm() {
+        document.getElementById('editIndex').value = "";
+        document.getElementById('playerSelect').value = "";
+        ['techScore','physScore','tacticScore','mentalScore','eduScore','coachNotes','playerCategory'].forEach(id => document.getElementById(id).value = "");
+        document.getElementById('mainBtn').innerHTML = '<i class="fas fa-plus-circle"></i> حفظ التقييم';
+        document.getElementById('cancelBtn').style.display = "none";
+        document.getElementById('temp-player-preview').style.display = 'none';
+        document.getElementById('userIconPlaceholder').style.display = 'block';
+    }
+
+    function generateCert(index) {
+        const p = evaluations[index];
+        document.getElementById('certPlayerName').innerText = p.name;
+        document.getElementById('certPlayerImg').src = p.photo || 'https://ui-avatars.com/api/?name='+p.name;
+        document.getElementById('certFullText').innerHTML = `تقديراً لأدائه المتميز في التدريبات بمعدل عام (<b>${p.avg}/10</b>) لشهر ${months[new Date().getMonth()]} 2026.`;
+        document.getElementById('certificate-section').style.display = 'block';
+        setTimeout(() => { window.print(); document.getElementById('certificate-section').style.display = 'none'; }, 300);
+    }
+
+    function generateReportCard(index) {
+        const p = evaluations[index];
+        document.getElementById('reportName').innerText = p.name;
+        document.getElementById('reportCat').innerText = `الفئة الرياضية: ${p.category}`;
+        document.getElementById('reportPlayerImg').src = p.photo || 'https://ui-avatars.com/api/?name='+p.name;
+        document.getElementById('reportDate').innerText = `تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}`;
+        
+        const data = [
+            {n: "المؤهلات التقنية والفنية", v: p.scores.tech},
+            {n: "القدرة والجاهزية البدنية", v: p.scores.phys},
+            {n: "الاستيعاب التكتيكي والميداني", v: p.scores.tactic},
+            {n: "التركيز والذكاء الذهني", v: p.scores.mental},
+            {n: "الانضباط والسلوك التربوي", v: p.scores.edu}
+        ];
+
+        let html = "";
+        data.forEach(item => {
+            let status = item.v >= 8.5 ? "ممتاز" : (item.v >= 7 ? "جيد جداً" : (item.v >= 5 ? "مقبول" : "يحتاج تحسين"));
+            html += `<tr><td>${item.n}</td><td>${item.v}</td><td>${status}</td></tr>`;
+        });
+
+        document.getElementById('reportTableBody').innerHTML = html;
+        document.getElementById('reportAvgFinal').innerText = p.avg;
+        document.getElementById('reportStatusFinal').innerText = p.avg >= 7 ? "ناجح بتفوق" : "ناجح";
+        document.getElementById('reportNotesText').innerText = p.notes;
+
+        document.getElementById('report-card-section').style.display = 'block';
+        setTimeout(() => { window.print(); document.getElementById('report-card-section').style.display = 'none'; }, 300);
+    }
+</script>
+</body>
+</html>

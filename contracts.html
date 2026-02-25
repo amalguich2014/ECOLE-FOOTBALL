@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإدارة المالية | أكاديمية أمل كيش</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root{
+      --primary:#0f172a;
+      --secondary:#2563eb;
+      --accent:#fbbf24;
+      --sidebar-width:290px;
+
+      --bg-body: radial-gradient(circle at top right, #1e293b, #0b1226 55%, #0f172a);
+      --card-bg: rgba(30, 41, 59, 0.72);
+      --glass: rgba(255,255,255,0.06);
+      --header-bg: rgba(30, 41, 59, 0.55);
+      --text-main:#f1f5f9;
+      --text-muted:#94a3b8;
+      --border-alpha: rgba(255, 255, 255, 0.12);
+      --shadow: 0 18px 50px rgba(0,0,0,.25);
+      --btn-bg: linear-gradient(145deg, rgba(30,41,59,.85), rgba(15,23,42,.85));
+    }
+
+    [data-theme="light"]{
+      --bg-body: radial-gradient(circle at top right, #f1f5f9, #e2e8f0);
+      --card-bg: rgba(255,255,255,0.92);
+      --glass: rgba(15,23,42,0.05);
+      --header-bg: rgba(255,255,255,0.85);
+      --text-main:#0f172a;
+      --text-muted:#475569;
+      --border-alpha: rgba(15,23,42,0.12);
+      --btn-bg: #ffffff;
+      --shadow: 0 18px 50px rgba(2,6,23,.12);
+    }
+
+    *{ box-sizing:border-box; transition: .25s ease; }
+    body{
+      font-family:'Cairo',sans-serif;
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      color:var(--text-main);
+      background:var(--bg-body);
+      background-attachment:fixed;
+    }
+
+    .mode-toggle{
+      position:fixed;
+      top:22px; left:22px;
+      z-index:1100;
+      width:46px; height:46px;
+      border-radius:50%;
+      background:var(--secondary);
+      color:#fff;
+      border:none;
+      cursor:pointer;
+      box-shadow:0 10px 22px rgba(0,0,0,.25);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .mode-toggle:active{ transform: scale(.96); }
+
+    nav{
+      width:var(--sidebar-width);
+      position:fixed;
+      right:0; top:0; bottom:0;
+      background: rgba(2,6,23,.75);
+      backdrop-filter: blur(12px);
+      border-left:1px solid rgba(255,255,255,.06);
+      padding:0 18px 18px;
+      display:flex;
+      flex-direction:column;
+      z-index:1000;
+    }
+
+    .academy-identity-box{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-bottom:2px solid var(--secondary);
+      border-radius:0 0 22px 22px;
+      padding:18px 14px;
+      margin-bottom:16px;
+      text-align:center;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      align-items:center;
+    }
+
+    #mainLogo{
+      width:78px; height:78px;
+      border-radius:50%;
+      object-fit:cover;
+      border:3px solid var(--accent);
+      background:#fff;
+      display:none;
+    }
+
+    #defaultIcon{
+      color:#fff;
+      opacity:.95;
+      margin-top:4px;
+    }
+
+    #mainName{
+      font-family:'Changa',sans-serif;
+      font-size:1.1rem;
+      margin:0;
+      color:#f8fafc;
+      line-height:1.2;
+    }
+
+    .identity-details{
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      font-size:.78rem;
+      color:#cbd5e1;
+      opacity:.9;
+    }
+    .identity-details span{
+      background: var(--glass);
+      border:1px solid var(--border-alpha);
+      padding:8px 10px;
+      border-radius:12px;
+      text-align:right;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:flex-start;
+    }
+
+    nav ul{list-style:none; padding:0; margin:0; flex:1; overflow:auto;}
+    nav ul li a{
+      color:#94a3b8;
+      text-decoration:none;
+      display:flex; align-items:center;
+      padding:12px 14px;
+      border-radius:14px;
+      margin-bottom:6px;
+      font-weight:600;
+      border:1px solid transparent;
+    }
+    nav ul li a i{margin-left:10px;}
+    nav ul li a:hover{
+      background: rgba(37,99,235,.14);
+      border-color: rgba(37,99,235,.25);
+      color:#e2e8f0;
+    }
+    nav ul li a.active{
+      background: var(--secondary);
+      color:#fff;
+      box-shadow: 0 12px 26px rgba(37,99,235,.32);
+      border-color: rgba(255,255,255,.12);
+    }
+
+    main{
+      flex:1;
+      margin-right: var(--sidebar-width);
+      padding: 36px 36px 60px;
+    }
+
+    .header-box{
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      border:1px solid var(--border-alpha);
+      box-shadow: var(--shadow);
+      border-radius:22px;
+      padding:22px;
+      margin-bottom:22px;
+      overflow:hidden;
+      position:relative;
+    }
+    .header-box:before{
+      content:"";
+      position:absolute;
+      width:260px; height:260px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(251,191,36,.22), transparent 60%);
+      top:-120px; left:-120px;
+      pointer-events:none;
+    }
+
+    .header-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .header-box h2{
+      font-family:'Changa',sans-serif;
+      margin:0;
+      font-size:1.9rem;
+      color:var(--text-main);
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .header-box p{
+      margin:10px 0 0;
+      color:var(--text-muted);
+      line-height:1.8;
+    }
+
+    .quick-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .pill-btn{
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border-alpha);
+      background: var(--btn-bg);
+      color:var(--text-main);
+      font-weight:800;
+      font-size:.9rem;
+    }
+    .pill-btn:hover{
+      transform: translateY(-2px);
+      border-color: rgba(37,99,235,.35);
+    }
+    .pill-btn.primary{
+      background: var(--secondary);
+      color:#fff;
+      border-color: rgba(255,255,255,.14);
+    }
+
+    .finance-grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap:18px;
+      margin-top:16px;
+    }
+
+    .finance-card{
+      text-decoration:none;
+      color:var(--text-main);
+      background: var(--card-bg);
+      border:1px solid var(--border-alpha);
+      border-radius:24px;
+      padding:22px;
+      box-shadow: 0 14px 36px rgba(0,0,0,.18);
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      min-height: 220px;
+    }
+
+    .finance-card:before{
+      content:"";
+      position:absolute;
+      inset:auto -60px -60px auto;
+      width:180px; height:180px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(37,99,235,.22), transparent 60%);
+      pointer-events:none;
+    }
+
+    .finance-card:hover{
+      transform: translateY(-8px);
+      border-color: rgba(37,99,235,.45);
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+
+    .card-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .icon-box{
+      width:56px; height:56px;
+      border-radius:18px;
+      background: rgba(37,99,235,.14);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.5rem;
+      color: var(--secondary);
+      flex: 0 0 auto;
+    }
+
+    .finance-card:hover .icon-box{
+      background: rgba(255,255,255,.9);
+      transform: rotate(12deg) scale(1.03);
+    }
+
+    .finance-card h3{
+      font-family:'Changa',sans-serif;
+      margin:0;
+      font-size:1.35rem;
+    }
+
+    .finance-card p{
+      margin:0;
+      color:var(--text-muted);
+      line-height:1.8;
+      font-size:.95rem;
+    }
+
+    .btn-action{
+      margin-top:auto;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid var(--border-alpha);
+      background: var(--btn-bg);
+      font-weight:900;
+    }
+
+    .finance-card:hover .btn-action{
+      background: var(--secondary);
+      color:#fff;
+      border-color: rgba(255,255,255,.14);
+    }
+
+    @media (max-width: 992px){
+      nav{ width: 84px; padding: 10px; }
+      .academy-identity-box, .identity-details, #mainName, nav ul li a span{ display:none; }
+      #mainLogo{ width:52px; height:52px; display:block !important; }
+      main{ margin-right: 84px; padding: 18px; }
+    }
+  </style>
+</head>
+
+<body data-theme="dark">
+
+  <button class="mode-toggle" id="themeBtn" onclick="toggleMode()">
+    <i class="fas fa-sun" id="themeIcon"></i>
+  </button>
+
+  <nav>
+    <div class="academy-identity-box">
+      <img id="mainLogo" src="" alt="شعار الأكاديمية">
+      <i id="defaultIcon" class="fas fa-futbol fa-3x"></i>
+      <h1 id="mainName">تحميل...</h1>
+      <div class="identity-details">
+        <span id="mainPhone"></span>
+        <span id="mainEmail"></span>
+        <span id="mainAddress"></span>
+      </div>
+    </div>
+
+    <ul>
+      <li><a href="../index.html"><i class="fas fa-chart-pie"></i> <span>الرئيسية</span></a></li>
+      <li><a href="#" class="active"><i class="fas fa-wallet"></i> <span>عقود الشراكة</span></a></li>
+      <li><a href="../pages/coaches.html"><i class="fas fa-chalkboard-teacher"></i> <span>المدربين</span></a></li>
+      <li><a href="../pages/players.html"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+      <li><a href="../pages/parametre.html"><i class="fas fa-cogs"></i> <span>الإعدادات</span></a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="header-box">
+      <div class="header-top">
+        <div>
+          <h2><i class="fas fa-file-contract"></i> عقود الشراكة</h2>
+          <p>هنا يمكنك إدارة عقود الشراكة وطلبات الجمعيات مع أرشفة رقمية منظمة.</p>
+        </div>
+
+        <div class="quick-actions">
+          <a class="pill-btn primary" href="../pages/parametre.html">
+            <i class="fas fa-sliders"></i> تحديث الهوية
+          </a>
+          <a class="pill-btn" href="../index.html">
+            <i class="fas fa-home"></i> العودة للرئيسية
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="finance-grid">
+      <a href="contrats_part.html" class="finance-card">
+        <div class="card-head">
+          <div><h3>إدارة عقد شراكة</h3></div>
+          <div class="icon-box"><i class="fas fa-handshake"></i></div>
+        </div>
+        <p>إنشاء وتتبع وتحديث عقد شراكة استراتيجية متعددة الأطراف.</p>
+        <div class="btn-action">
+          <span>عرض التفاصيل</span>
+          <i class="fas fa-arrow-left"></i>
+        </div>
+      </a>
+
+      <a href="Demandes_d'association.html" class="finance-card">
+        <div class="card-head">
+          <div><h3>إدارة طلبات الجمعية</h3></div>
+          <div class="icon-box"><i class="fas fa-folder-open"></i></div>
+        </div>
+        <p>نظام إدارة الطلبات مع أرشفة رقمية والبحث السريع.</p>
+        <div class="btn-action">
+          <span>إدارة الطلبات</span>
+          <i class="fas fa-arrow-left"></i>
+        </div>
+      </a>
+		<a href="academy-announcements.html" class="finance-card">
+        <div class="card-head">
+          <div><h3>إدارة الإعلانات</h3></div>
+          <div class="icon-box"><i class="fas fa-folder-open"></i></div>
+        </div>
+        <p>نظام إدارة الإعلانات مع أرشفة رقمية والبحث السريع.</p>
+        <div class="btn-action">
+          <span>إدارة الإعلانات</span>
+          <i class="fas fa-arrow-left"></i>
+        </div>
+      </a>
+		<a href="notify.html" class="finance-card">
+        <div class="card-head">
+          <div><h3>إدارة الإخبار الاحترافي</h3></div>
+          <div class="icon-box"><i class="fas fa-folder-open"></i></div>
+        </div>
+        <p>نظام إدارة برنامج الإخبار الاحترافي.</p>
+        <div class="btn-action">
+          <span>إدارة الإخبار الاحترافي</span>
+          <i class="fas fa-arrow-left"></i>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <!-- ربط الهوية: نفس مفاتيح parametre.html (academyName/academyPhone/academyEmail/academyAddress/academyLogo) :contentReference[oaicite:4]{index=4} -->
+  <script src="../assets/js/identity.js"></script>
+
+  <script>
+    function toggleMode() {
+      const body = document.body;
+      const icon = document.getElementById('themeIcon');
+      const currentTheme = body.getAttribute('data-theme');
+
+      if (currentTheme === 'dark') {
+        body.setAttribute('data-theme', 'light');
+        icon.className = 'fas fa-moon';
+        localStorage.setItem('user-theme', 'light');
+      } else {
+        body.setAttribute('data-theme', 'dark');
+        icon.className = 'fas fa-sun';
+        localStorage.setItem('user-theme', 'dark');
+      }
+    }
+
+    window.onload = () => {
+      const savedTheme = localStorage.getItem('user-theme') || 'dark';
+      document.body.setAttribute('data-theme', savedTheme);
+      document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+      // جلب كل المعطيات من parametre.html عبر localStorage :contentReference[oaicite:5]{index=5}
+      if (typeof applyAcademyIdentity === "function") {
+        applyAcademyIdentity();
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الإحصائيات | أكاديمية أمل كيش</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #2563eb;
+            --accent: #fbbf24;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --sidebar-width: 280px;
+            
+            /* ألوان الوضع الداكن الافتراضي */
+            --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --header-bg: rgba(30, 41, 59, 0.5);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --quick-btn-bg: linear-gradient(145deg, #1e293b, #0f172a);
+        }
+
+        /* ألوان الوضع النهاري */
+        [data-theme="light"] {
+            --bg-body: radial-gradient(circle at top left, #f8fafc, #e2e8f0);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --header-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --quick-btn-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-body);
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* زر التبديل */
+        .theme-switcher {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 2000;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        nav {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(255,255,255,0.05);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            padding: 0 20px 20px 20px;
+            z-index: 1000;
+        }
+
+        .academy-identity-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            border-bottom: 2px solid var(--secondary);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #mainLogo {
+            width: 80px; height: 80px; border-radius: 50%;
+            object-fit: cover; border: 3px solid var(--accent);
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+            background: white;
+        }
+
+        #mainName { font-family: 'Changa', sans-serif; font-size: 1.1rem; margin: 0; color: #f8fafc; }
+        .identity-details { font-size: 0.75rem; color: #94a3b8; display: flex; flex-direction: column; gap: 3px; }
+
+        nav ul { list-style: none; padding: 0; flex: 1; overflow-y: auto; }
+        nav ul li a {
+            color: #94a3b8; text-decoration: none; display: flex;
+            align-items: center; padding: 12px 15px; border-radius: 12px;
+            margin-bottom: 5px; font-weight: 500;
+        }
+
+        nav ul li a i { width: 30px; font-size: 1.1rem; }
+        nav ul li a:hover, nav ul li a.active {
+            background: var(--secondary); color: white;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        main { flex: 1; margin-right: var(--sidebar-width); padding: 40px; }
+
+        .header-top {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 40px; background: var(--header-bg);
+            backdrop-filter: blur(10px); padding: 20px;
+            border-radius: 20px; border: 1px solid var(--border-color);
+        }
+
+        .welcome-text h2 { margin: 0; font-size: 1.6rem; color: var(--text-main); }
+        .welcome-text p { margin: 5px 0 0; color: var(--text-muted); }
+
+        .quick-title {
+            font-size: 1.2rem; margin: 30px 0 20px; font-weight: 700;
+            display: block; color: var(--accent); border-right: 4px solid var(--secondary); padding-right: 15px;
+        }
+
+        .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+
+        .quick-btn {
+            background: var(--quick-btn-bg); padding: 35px 20px;
+            border-radius: 20px; text-decoration: none; color: var(--text-main);
+            text-align: center; display: flex; flex-direction: column;
+            align-items: center; gap: 15px; border: 1px solid var(--border-color);
+        }
+
+        .quick-btn i {
+            width: 65px; height: 65px; background: rgba(37, 99, 235, 0.1);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--secondary);
+        }
+
+        .quick-btn:hover { border-color: var(--secondary); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15); transform: translateY(-5px); }
+        .quick-btn:hover i { background: var(--secondary); color: white; transform: rotate(360deg); }
+
+        @media (max-width: 992px) {
+            nav { width: 80px; padding: 10px; }
+            .identity-details, #mainName, nav ul li a span, .academy-identity-box { display: none; }
+            #mainLogo { width: 50px; height: 50px; display: block !important; }
+            main { margin-right: 80px; padding: 20px; }
+            .theme-switcher { left: 15px; top: 15px; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <button class="theme-switcher" onclick="toggleTheme()" id="themeBtn">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+
+    <nav>
+        <div class="academy-identity-box">
+            <img id="mainLogo" src="" alt="لوجو" style="display: none;">
+            <i id="defaultIcon" class="fas fa-futbol fa-3x" style="color: white; margin-bottom: 10px;"></i>
+            <h1 id="mainName">تحميل...</h1>
+            <div class="identity-details">
+                <span id="mainPhone"></span>
+                <span id="mainEmail"></span>
+                <span id="mainAddress"></span>
+            </div>
+        </div>
+
+        <ul>
+            <li><a href="../index.html"><i class="fas fa-chart-pie"></i> <span>الرئيسية</span></a></li>
+            <li><a href="players.html"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+            <li><a href="coaches.html"><i class="fas fa-chalkboard-teacher"></i> <span>المدربين</span></a></li>
+            <li><a href="schedule.html"><i class="fas fa-calendar-alt"></i> <span>الجدول</span></a></li>
+            <li><a href="fournisseur.html"><i class="fas fa-handshake"></i> <span>المزودين</span></a></li>
+            <li><a href="adm-finance.html"><i class="fas fa-wallet"></i> <span>المالية</span></a></li>
+            <li><a href="insurance.html"><i class="fas fa-user-shield"></i> <span>التأمين</span></a></li>
+            <li><a href="uniforms.html"><i class="fas fa-tshirt"></i> <span>الملابس الرياضية</span></a></li>
+            <li><a href="adml-statistics.html" class="active"><i class="fas fa-chart-line"></i> <span>الإحصائيات</span></a></li>
+            <li><a href="parametre.html"><i class="fas fa-cogs"></i> <span>الإعدادات</span></a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="header-top">
+            <div class="welcome-text">
+                <h2>مركز إدارة الإحصائيات والتقارير 📊</h2>
+                <p id="currentDate"></p>
+            </div>
+            <div class="user-profile">
+                <img src="https://ui-avatars.com/api/?name=Admin&background=2563eb&color=fff" style="border-radius: 50%; width: 50px; border: 3px solid rgba(255,255,255,0.1);">
+            </div>
+        </div>
+
+        <span class="quick-title">اختر نوع التقرير المطلوب</span>
+        
+        <section class="quick-grid">
+            <a href="dashboard.html" class="quick-btn">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم الرئيسية</span>
+            </a>
+            
+            <a href="full-statistics.html" class="quick-btn">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>الإحصائيات الشاملة</span>
+            </a>
+            
+            <a href="raport-statistics.html" class="quick-btn">
+                <i class="fas fa-file-alt"></i>
+                <span>تقارير الإدارة والواتساب</span>
+            </a>
+        </section>
+
+        <div style="margin-top: 40px; text-align: center;">
+            <button onclick="window.history.back()" style="border:none; background:none; color:var(--secondary); cursor:pointer; font-family:'Cairo'; font-weight: 700;">
+                <i class="fas fa-arrow-right"></i> العودة للقائمة السابقة
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // دالة تبديل الثيم
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(newTheme);
+        }
+
+        function applyTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            const icon = document.getElementById('themeIcon');
+            if (theme === 'light') {
+                icon.className = 'fas fa-moon';
+            } else {
+                icon.className = 'fas fa-sun';
+            }
+        }
+
+        // تحميل الثيم المحفوظ
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        applyTheme(savedTheme);
+
+        // تحديث التاريخ
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('ar-MA', options);
+
+        // تحميل هوية الأكاديمية
+        async function loadAcademyIdentity() {
+            try {
+                const name = localStorage.getItem('academyName') || "أكاديمية أمل كيش";
+                const phone = localStorage.getItem('academyPhone');
+                const email = localStorage.getItem('academyEmail');
+                const address = localStorage.getItem('academyAddress');
+
+                document.getElementById('mainName').innerText = name;
+                if(phone) document.getElementById('mainPhone').innerHTML = `<i class="fab fa-whatsapp"></i> ${phone}`;
+                if(email) document.getElementById('mainEmail').innerHTML = `<i class="fas fa-envelope"></i> ${email}`;
+                if(address) document.getElementById('mainAddress').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${address}`;
+
+                // البحث عن اللوجو في IndexedDB
+                const req = indexedDB.open("AcademyAssetsDB", 1);
+                req.onsuccess = (e) => {
+                    const db = e.target.result;
+                    const tx = db.transaction("settings", "readonly");
+                    const logoReq = tx.objectStore("settings").get("academyLogo");
+                    logoReq.onsuccess = () => {
+                        if (logoReq.result) {
+                            const logoImg = document.getElementById('mainLogo');
+                            logoImg.src = logoReq.result;
+                            logoImg.style.display = 'block';
+                            document.getElementById('defaultIcon').style.display = 'none';
+                        }
+                    };
+                };
+            } catch (e) { console.log("Identity error"); }
+        }
+
+        window.onload = loadAcademyIdentity;
+    </script>
+</body>
+</html>

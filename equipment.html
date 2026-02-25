@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المشتريات | ACADEMIE SPORT AMAL GUICH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #0f172a; --accent-blue: #3b82f6; --accent-gold: #fbbf24; 
+            --white: #ffffff; --green: #10b981; --red: #ef4444; 
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        body { 
+            font-family: 'Cairo', sans-serif; margin: 0; display: flex; min-height: 100vh; color: #f8fafc;
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), 
+            url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+        }
+        nav { 
+            width: 260px; background-color: var(--sidebar-bg); color: var(--white); display: flex; 
+            flex-direction: column; position: sticky; top: 0; height: 100vh; z-index: 100; 
+            border-left: 1px solid rgba(255,255,255,0.1);
+        }
+        nav .logo-area { padding: 30px 20px; text-align: center; background: rgba(0,0,0,0.4); }
+        nav h1 { font-size: 1.1rem; margin: 0; color: var(--accent-gold); font-weight: 800; }
+        nav ul { list-style: none; padding: 15px; margin: 0; }
+        nav ul li a { color: #cbd5e1; text-decoration: none; display: flex; align-items: center; padding: 12px 15px; border-radius: 12px; transition: 0.3s; gap: 12px; margin-bottom: 5px; }
+        nav ul li a:hover, nav ul li a.active { background: var(--accent-blue); color: var(--white); }
+        main { flex: 1; padding: 30px; overflow-y: auto; }
+        .page-header { margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); padding: 30px; border-radius: 24px; box-shadow: var(--card-shadow); margin-bottom: 30px; border: 1px solid rgba(255, 255, 255, 0.15); }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.85rem; color: #e2e8f0; }
+        input, select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(15, 23, 42, 0.6); color: #fff; font-family: 'Cairo'; }
+        .stat-item { padding: 12px 25px; border-radius: 15px; font-weight: 700; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); }
+        .bg-blue { background: rgba(59, 130, 246, 0.3); }
+        .bg-red { background: rgba(239, 68, 68, 0.3); }
+        .btn-save { background: var(--green); color: white; padding: 14px; border-radius: 12px; border: none; cursor: pointer; font-weight: 800; width: 100%; margin-top: 25px; font-family: 'Cairo'; }
+        .table-container { background: rgba(15, 23, 42, 0.8); border-radius: 24px; overflow-x: auto; border: 1px solid rgba(255, 255, 255, 0.1); }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        th { padding: 18px; color: var(--accent-gold); border-bottom: 2px solid rgba(255,255,255,0.1); }
+        td { padding: 15px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .action-btn { border: none; background: rgba(255,255,255,0.1); color: #fff; padding: 8px; border-radius: 8px; cursor: pointer; margin: 0 2px; }
+        .table-preview-img { width: 45px; height: 45px; object-fit: cover; border-radius: 8px; cursor: pointer; }
+        
+        /* ميزة المعاينة الفورية */
+        #imgPreviewContainer { text-align: center; margin-top: 10px; display: none; grid-column: 1 / -1; }
+        #instantImg { max-width: 150px; border-radius: 10px; border: 2px solid var(--accent-gold); }
+
+        @media print { nav, .card, .page-header, .action-btn, .filter-section { display: none !important; } body { background: white; color: black; } }
+    </style>
+
+</head>
+<body>
+
+    <nav>
+        <div class="logo-area"><h1><i class="fas fa-futbol"></i> أمل كيش الرياضية</h1></div>
+        <ul>
+            <li><a href="index.html"><i class="fas fa-chart-pie"></i> الرئيسية</a></li>
+            <li><a href="players.html"><i class="fas fa-users"></i> اللاعبين</a></li>
+            <li><a href="fournisseur.html"><i class="fas fa-handshake"></i> المزودين</a></li>
+            <li><a href="equipment.html" class="active"><i class="fas fa-box-open"></i> المشتريات</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="page-header">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <h2><i class="fas fa-shopping-cart" style="color: var(--accent-blue)"></i> المشتريات والتوريدات</h2>
+                <button onclick="printFullReport()" class="action-btn" style="background: var(--accent-gold); color: #000; padding: 8px 20px; font-weight: bold; border-radius: 10px;">
+                    <i class="fas fa-file-pdf"></i> تقرير شامل
+                </button>
+            </div>
+            <div style="display:flex; gap:15px;">
+                <div class="stat-item bg-blue">الإجمالي: <span id="statTotal">0.00</span></div>
+                <div class="stat-item bg-red">الديون: <span id="statDebt">0.00</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="formTitle" style="margin-top:0; color:var(--accent-gold)"><i class="fas fa-plus-circle"></i> إضافة طلبية جديدة</h3>
+            <form id="equipmentForm">
+                <input type="hidden" id="editId">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>رقم المشتريات</label>
+                        <input type="text" id="purchaseId" readonly style="opacity: 0.7; background: rgba(255,255,255,0.05);">
+                    </div>
+                    <div class="input-group">
+                        <label>المزود</label>
+                        <select id="supplierSelect" required onchange="fetchCategoryForSupplier(this.value)">
+                            <option value="">-- اختر المزود --</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>اسم المنتج</label>
+                        <input type="text" id="equipmentName" list="productsList" required placeholder="اختر أو اكتب...">
+                        <datalist id="productsList"></datalist>
+                    </div>
+                    <div class="input-group">
+                        <label>الكمية</label>
+                        <input type="number" id="equipmentQty" oninput="calculate()" value="1">
+                    </div>
+                    <div class="input-group">
+                        <label>سعر الوحدة</label>
+                        <input type="number" id="unitPrice" step="0.01" oninput="calculate()" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label>المجموع الكلي</label>
+                        <input type="text" id="totalPrice" readonly style="color: var(--accent-gold); background: rgba(0,0,0,0.2);">
+                    </div>
+                    <div class="input-group">
+                        <label>تاريخ الطلب</label>
+                        <input type="date" id="orderDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label>المؤدى (المدفوع)</label>
+                        <input type="number" id="paidAmount" step="0.01" oninput="calculate()" value="0" style="border-color: var(--green);">
+                    </div>
+                    <div class="input-group">
+                        <label>صورة المنتج/الإيصال</label>
+                        <input type="file" id="imgP" accept="image/*" onchange="handleImgPreview(this)">
+                    </div>
+                    <div id="imgPreviewContainer">
+                        <img id="instantImg" src="">
+                    </div>
+                </div>
+                <button type="submit" class="btn-save" id="saveBtn"><i class="fas fa-save"></i> حفظ العملية</button>
+                <button type="button" id="cancelBtn" onclick="resetForm()" style="display:none; width:100%; margin-top:10px; background:#64748b; color:white; border:none; padding:10px; border-radius:12px; cursor:pointer; font-family:'Cairo'">إلغاء التعديل</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم الطلب</th><th>المزود</th><th>المنتج</th><th>تاريخ الطلب</th><th>المجموع</th><th>المؤدى</th><th>الباقي</th><th>مرفقات</th><th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="equipmentTable"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="imageOverlay" onclick="this.style.display='none'" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:2000; align-items:center; justify-content:center;">
+        <img id="overlayImg" style="max-width: 90%; max-height: 90%; border: 3px solid #fff; border-radius: 10px;">
+    </div>
+
+    <script>
+        let db;
+        const DB_NAME = "AcademyInventoryDB_V7";
+        const STORE = "inventory";
+        const SUPPLIER_DB = "AmalGuichDB";
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initDB();
+            loadSuppliersList();
+        });
+
+        function initDB() {
+            document.getElementById('orderDate').valueAsDate = new Date();
+            const req = indexedDB.open(DB_NAME, 7);
+            req.onupgradeneeded = e => {
+                db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+            };
+            req.onsuccess = e => { db = e.target.result; render(); generatePurchaseId(); };
+        }
+
+        function handleImgPreview(input) {
+            const container = document.getElementById('imgPreviewContainer');
+            const img = document.getElementById('instantImg');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => { img.src = e.target.result; container.style.display = 'block'; };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function loadSuppliersList() {
+            const sReq = indexedDB.open(SUPPLIER_DB, 4);
+            sReq.onsuccess = e => {
+                const sdb = e.target.result;
+                const select = document.getElementById('supplierSelect');
+                if(!sdb.objectStoreNames.contains("suppliers")) return;
+                const tx = sdb.transaction("suppliers", "readonly");
+                tx.objectStore("suppliers").openCursor().onsuccess = ev => {
+                    const cursor = ev.target.result;
+                    if(cursor) {
+                        select.add(new Option(cursor.value.name, cursor.value.name));
+                        cursor.continue();
+                    }
+                };
+            };
+        }
+
+        function fetchCategoryForSupplier(supName) {
+            const dataList = document.getElementById('productsList');
+            dataList.innerHTML = "";
+            if(!supName) return;
+            const sReq = indexedDB.open(SUPPLIER_DB, 4);
+            sReq.onsuccess = e => {
+                const sdb = e.target.result;
+                const tx = sdb.transaction("suppliers", "readonly");
+                tx.objectStore("suppliers").openCursor().onsuccess = ev => {
+                    const cursor = ev.target.result;
+                    if(cursor) {
+                        if(cursor.value.name === supName && cursor.value.category) {
+                            dataList.innerHTML = `<option value="${cursor.value.category}">`;
+                        }
+                        cursor.continue();
+                    }
+                };
+            };
+        }
+
+        function calculate() {
+            const q = parseFloat(document.getElementById('equipmentQty').value) || 0;
+            const p = parseFloat(document.getElementById('unitPrice').value) || 0;
+            document.getElementById('totalPrice').value = (q * p).toFixed(2);
+        }
+
+        function generatePurchaseId() {
+            const tx = db.transaction(STORE, "readonly");
+            tx.objectStore(STORE).openCursor(null, 'prev').onsuccess = e => {
+                const cursor = e.target.result;
+                const nextNum = cursor ? (parseInt(cursor.value.id) + 1) : 1;
+                document.getElementById('purchaseId').value = "PUR-" + String(nextNum).padStart(4, '0');
+            };
+        }
+
+        const toBase64 = file => new Promise((res, rej) => {
+            const r = new FileReader(); r.readAsDataURL(file);
+            r.onload = () => res(r.result); r.onerror = e => rej(e);
+        });
+
+        document.getElementById('equipmentForm').onsubmit = async e => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const fP = document.getElementById('imgP').files[0];
+            const data = {
+                purchaseNo: document.getElementById('purchaseId').value,
+                supplier: document.getElementById('supplierSelect').value,
+                name: document.getElementById('equipmentName').value,
+                qty: parseInt(document.getElementById('equipmentQty').value),
+                price: parseFloat(document.getElementById('unitPrice').value),
+                paid: parseFloat(document.getElementById('paidAmount').value),
+                total: parseFloat(document.getElementById('totalPrice').value),
+                remaining: parseFloat(document.getElementById('totalPrice').value) - parseFloat(document.getElementById('paidAmount').value),
+                orderDate: document.getElementById('orderDate').value,
+                date: new Date().toLocaleDateString('ar-EG')
+            };
+            if(fP) data.imgP = await toBase64(fP);
+            const tx = db.transaction(STORE, "readwrite");
+            if(id) {
+                data.id = parseInt(id);
+                tx.objectStore(STORE).get(data.id).onsuccess = ev => {
+                    if(!fP) data.imgP = ev.target.result.imgP;
+                    tx.objectStore(STORE).put(data).onsuccess = () => { render(); resetForm(); };
+                };
+            } else {
+                tx.objectStore(STORE).add(data).onsuccess = () => { render(); resetForm(); };
+            }
+        };
+
+        function printSingleInvoice(id) {
+            db.transaction(STORE, "readonly").objectStore(STORE).get(id).onsuccess = e => {
+                const v = e.target.result;
+                const win = window.open('', '_blank');
+                win.document.write(`<html><head><title>فاتورة ${v.purchaseNo}</title><style>body { font-family: 'Cairo', sans-serif; direction: rtl; padding: 30px; } .header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #ddd; padding: 12px; text-align: center; } .footer { margin-top: 40px; text-align: left; }</style></head><body><div class="header"><div><h2>أكاديمية أمل كيش الرياضية</h2><p>إدارة المشتريات</p></div><div><p>رقم الفاتورة: ${v.purchaseNo}</p><p>التاريخ: ${v.orderDate}</p></div></div><p><strong>المزود:</strong> ${v.supplier}</p><table><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody><tr><td>${v.name}</td><td>${v.qty}</td><td>${v.price}</td><td>${v.total} DH</td></tr></tbody></table><div class="footer"><h3>الإجمالي: ${v.total} DH</h3><p>المؤدى: ${v.paid} DH</p><p>الباقي: ${v.remaining} DH</p></div><script>window.print(); setTimeout(()=>window.close(), 500);<\/script></body></html>`);
+            };
+        }
+
+        function printFullReport() {
+            let rows = "";
+            let gTotal = 0, gDebt = 0;
+            db.transaction(STORE, "readonly").objectStore(STORE).openCursor().onsuccess = e => {
+                const c = e.target.result;
+                if(c) {
+                    const v = c.value;
+                    gTotal += v.total; gDebt += v.remaining;
+                    rows += `<tr><td>${v.purchaseNo}</td><td>${v.supplier}</td><td>${v.name}</td><td>${v.orderDate}</td><td>${v.total.toFixed(2)}</td><td>${v.remaining.toFixed(2)}</td></tr>`;
+                    c.continue();
+                } else {
+                    const win = window.open('', '_blank');
+                    win.document.write(`<html><head><title>تقرير المشتريات الشامل</title><style>body{font-family:'Cairo'; direction:rtl; padding:20px;} table{width:100%; border-collapse:collapse;} th,td{border:1px solid #000; padding:10px; text-align:center;} th{background:#eee;}</style></head><body><h2>تقرير جميع المشتريات والتوريدات</h2><table><thead><tr><th>الرقم</th><th>المزود</th><th>المنتج</th><th>التاريخ</th><th>المجموع</th><th>الباقي</th></tr></thead><tbody>${rows}</tbody></table><h3>إجمالي المشتريات: ${gTotal.toFixed(2)} DH</h3><h3>إجمالي الديون: ${gDebt.toFixed(2)} DH</h3><script>window.print();<\/script></body></html>`);
+                }
+            };
+        }
+
+        function render() {
+            const body = document.getElementById('equipmentTable');
+            body.innerHTML = "";
+            let total = 0, debt = 0;
+            db.transaction(STORE, "readonly").objectStore(STORE).openCursor().onsuccess = e => {
+                const c = e.target.result;
+                if(c) {
+                    const v = c.value;
+                    total += v.total; debt += v.remaining;
+                    body.innerHTML += `<tr>
+                        <td style="font-weight:700; color:var(--accent-gold)">${v.purchaseNo}</td>
+                        <td><strong>${v.supplier}</strong></td>
+                        <td>${v.name}</td>
+                        <td>${v.orderDate}</td>
+                        <td style="color:var(--accent-blue)">${v.total.toFixed(2)}</td>
+                        <td style="color:var(--green)">${v.paid.toFixed(2)}</td>
+                        <td style="color:var(--red)">${v.remaining.toFixed(2)}</td>
+                        <td>${v.imgP ? `<img src="${v.imgP}" class="table-preview-img" onclick="zoom('${v.imgP}')">` : '-'}</td>
+                        <td>
+                            <button class="action-btn" onclick="printSingleInvoice(${v.id})" title="طباعة"><i class="fas fa-print"></i></button>
+                            <button class="action-btn" onclick="editItem(${v.id})" style="color:var(--accent-gold)"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn" onclick="del(${v.id})" style="color:var(--red)"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                    c.continue();
+                }
+                document.getElementById('statTotal').innerText = total.toFixed(2) + " DH";
+                document.getElementById('statDebt').innerText = debt.toFixed(2) + " DH";
+            };
+        }
+
+        function editItem(id) {
+            db.transaction(STORE, "readonly").objectStore(STORE).get(id).onsuccess = e => {
+                const v = e.target.result;
+                document.getElementById('editId').value = v.id;
+                document.getElementById('purchaseId').value = v.purchaseNo;
+                document.getElementById('supplierSelect').value = v.supplier;
+                document.getElementById('equipmentName').value = v.name;
+                document.getElementById('equipmentQty').value = v.qty;
+                document.getElementById('unitPrice').value = v.price;
+                document.getElementById('paidAmount').value = v.paid;
+                document.getElementById('orderDate').value = v.orderDate;
+                if(v.imgP) {
+                    document.getElementById('instantImg').src = v.imgP;
+                    document.getElementById('imgPreviewContainer').style.display = 'block';
+                }
+                calculate();
+                document.getElementById('formTitle').innerText = "تعديل الطلبية";
+                document.getElementById('cancelBtn').style.display = "block";
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            };
+        }
+
+        function resetForm() {
+            document.getElementById('equipmentForm').reset();
+            document.getElementById('editId').value = "";
+            document.getElementById('formTitle').innerHTML = '<i class="fas fa-plus-circle"></i> إضافة طلبية جديدة';
+            document.getElementById('cancelBtn').style.display = "none";
+            document.getElementById('imgPreviewContainer').style.display = 'none';
+            generatePurchaseId();
+        }
+
+        function zoom(src) { document.getElementById('overlayImg').src = src; document.getElementById('imageOverlay').style.display='flex'; }
+        function del(id) { if(confirm("حذف هذه العملية؟")) db.transaction(STORE, "readwrite").objectStore(STORE).delete(id).onsuccess = render; }
+    </script>
+</body>
+</html>

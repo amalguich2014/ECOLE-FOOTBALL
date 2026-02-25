@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الملاعب الاحترافية | ACADEMIE SPORT AMAL GUICH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #0f172a; 
+            --main-bg: #f1f5f9; 
+            --accent-blue: #3b82f6;
+            --accent-gold: #fbbf24; 
+            --text-dark: #1e293b; 
+            --text-light: #64748b;
+            --white: #ffffff; 
+            --green: #10b981; 
+            --red: #ef4444; 
+            --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body { font-family: 'Cairo', sans-serif; background-color: var(--main-bg); margin: 0; display: flex; min-height: 100vh; color: var(--text-dark); overflow-x: hidden; }
+        
+        nav { width: 280px; background-color: var(--sidebar-bg); color: var(--white); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; z-index: 100; flex-shrink: 0; box-shadow: 4px 0 10px rgba(0,0,0,0.1); }
+        nav .logo-area { padding: 30px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        nav h1 { font-size: 1.2rem; margin: 0; color: var(--accent-gold); font-weight: 900; letter-spacing: 1px; }
+        nav ul { list-style: none; padding: 20px; margin: 0; }
+        nav ul li a { color: #94a3b8; text-decoration: none; display: flex; align-items: center; padding: 14px 18px; border-radius: 16px; transition: 0.4s; gap: 15px; margin-bottom: 8px; font-size: 1rem; font-weight: 600; }
+        nav ul li a:hover, nav ul li a.active { background: linear-gradient(45deg, var(--accent-blue), #2563eb); color: var(--white); transform: translateX(-5px); box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3); }
+
+        main { flex: 1; overflow-y: auto; position: relative; }
+
+        .hero-pitch {
+            position: relative;
+            height: 350px;
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), 
+                        url('https://images.unsplash.com/photo-1529900668625-af44c57e2f65?q=80&w=2070&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 50px;
+            color: white;
+            border-bottom-left-radius: 50px;
+            border-bottom-right-radius: 50px;
+            margin-bottom: -100px;
+            z-index: 1;
+        }
+
+        .hero-pitch h2 { font-size: 2.5rem; font-weight: 900; margin: 0; text-shadow: 2px 4px 10px rgba(0,0,0,0.3); }
+        .hero-pitch p { font-size: 1.1rem; opacity: 0.9; margin-top: 10px; }
+
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+            gap: 25px; 
+            padding: 0 50px;
+            position: relative;
+            z-index: 2;
+        }
+        .stat-card { 
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px; 
+            border-radius: 24px; 
+            box-shadow: var(--card-shadow); 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: 0.3s;
+        }
+        .stat-icon { 
+            width: 60px; height: 60px; border-radius: 18px; 
+            background: linear-gradient(135deg, #eff6ff, #dbeafe); 
+            color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; 
+        }
+        .stat-info h4 { margin: 0; font-size: 0.9rem; color: var(--text-light); }
+        .stat-info p { margin: 5px 0 0; font-size: 1.5rem; font-weight: 900; color: var(--sidebar-bg); }
+
+        .content-body { padding: 40px 50px; margin-top: 20px; }
+        .card { 
+            background: var(--white); 
+            padding: 35px; 
+            border-radius: 30px; 
+            box-shadow: var(--card-shadow); 
+            margin-bottom: 40px; 
+            border: 1px solid rgba(226, 232, 240, 0.8); 
+        }
+
+        /* تنسيق معاينة الصورة التلقائية */
+        #imagePreviewContainer {
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        #imagePreview {
+            max-width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 3px solid var(--accent-blue);
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 20px; 
+        }
+        .input-full { grid-column: span 2; } 
+
+        .input-group label { display: block; margin-bottom: 10px; font-weight: 700; font-size: 0.9rem; color: var(--text-dark); }
+        input, select { 
+            width: 100%; padding: 14px; border-radius: 14px; border: 2px solid #f1f5f9; 
+            background: #f8fafc; font-family: 'Cairo'; transition: 0.3s; font-size: 0.95rem; box-sizing: border-box;
+        }
+        input:focus, select:focus { border-color: var(--accent-blue); outline: none; background: white; }
+        
+        .btn-save { 
+            background: linear-gradient(45deg, var(--green), #059669); 
+            color: white; padding: 16px; border-radius: 16px; border: none; cursor: pointer; 
+            font-weight: 800; width: 100%; margin-top: 25px; font-size: 1.1rem;
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3); transition: 0.3s;
+        }
+
+        .table-container { background: white; border-radius: 30px; overflow: hidden; box-shadow: var(--card-shadow); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 20px; color: var(--text-light); text-align: center; }
+        td { padding: 18px; border-bottom: 1px solid #f1f5f9; text-align: center; }
+        
+        .thumb-img { width: 60px; height: 60px; border-radius: 14px; object-fit: cover; cursor: pointer; }
+        .badge-time { background: #eff6ff; color: #1e40af; padding: 6px 12px; border-radius: 10px; font-size: 0.85rem; }
+        .badge-pitch { background: #fffbeb; color: #92400e; padding: 6px 12px; border-radius: 10px; font-size: 0.85rem; }
+
+        .action-btn { width: 35px; height: 35px; border-radius: 10px; border: none; cursor: pointer; margin: 0 2px; transition: 0.2s; }
+        .edit-btn { background: #dbeafe; color: var(--accent-blue); }
+        .print-btn { background: #f1f5f9; color: var(--sidebar-bg); }
+        .del-btn { background: #fee2e2; color: var(--red); }
+        .action-btn:hover { transform: scale(1.1); }
+
+        #imageOverlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.9); z-index:2000; align-items:center; justify-content:center; }
+        #imageOverlay img { max-width: 80%; max-height: 80%; border-radius: 20px; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
+
+        @media (max-width: 768px) {
+            nav { width: 80px; }
+            nav .logo-area h1, nav ul li a span, #contactInfo { display: none; }
+            .hero-pitch { padding: 0 20px; height: 250px; }
+            .hero-pitch h2 { font-size: 1.8rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .input-full { grid-column: span 1; }
+            .content-body { padding: 20px; }
+            .stats-grid { padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-area">
+            <img id="displayLogo" src="" alt="Logo" style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 10px; display: none; border: 2px solid var(--accent-gold); object-fit: cover; background: white;">
+            <h1 id="displayAcademyName">أمل كيش</h1>
+            
+            <div id="contactInfo" style="font-size: 0.75rem; color: #94a3b8; margin-top: 10px; text-align: center; padding: 0 15px;">
+                <p id="displayPhone" style="margin: 5px 0;"><i class="fab fa-whatsapp"></i> <span></span></p>
+                <p id="displayEmail" style="margin: 5px 0;"><i class="fas fa-envelope"></i> <span></span></p>
+                <p id="displayAddress" style="margin: 5px 0;"><i class="fas fa-map-marker-alt"></i> <span></span></p>
+            </div>
+        </div>
+        <ul>
+            <li><a href="index.html"><i class="fas fa-chart-pie"></i> <span>الرئيسية</span></a></li>
+            <li><a href="players.html"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+            <li><a href="equipment.html"><i class="fas fa-box-open"></i> <span>الأدوات</span></a></li>
+            <li><a href="terraine.html" class="active"><i class="fas fa-map-marked-alt"></i> <span>الملاعب</span></a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="hero-pitch">
+            <h2>إدارة الملاعب والحجوزات</h2>
+            <p>نظام ذكي للتحكم في مواعيد الملاعب وتحصيل الرسوم</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-info"><h4>مداخيل الشهر</h4><p id="monthTotal">0.00 DH</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--accent-gold); background: #fffbeb;"><i class="fas fa-trophy"></i></div>
+                <div class="stat-info"><h4>مداخيل السنة</h4><p id="yearTotal">0.00 DH</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--green); background: #ecfdf5;"><i class="fas fa-clock"></i></div>
+                <div class="stat-info"><h4>حجوزات اليوم</h4><p id="todayCount">0</p></div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            <div class="card">
+                <h3 id="formTitle"><i class="fas fa-plus-circle" style="color: var(--accent-blue)"></i> إضافة حجز جديد</h3>
+                
+                <div id="imagePreviewContainer">
+                    <p style="font-size: 0.8rem; color: var(--accent-blue); font-weight: bold;">معاينة الإيصال:</p>
+                    <img id="imagePreview" src="" alt="معاينة">
+                </div>
+
+                <form id="terrainForm">
+                    <input type="hidden" id="editId">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>اسم الملعب</label>
+                            <input type="text" id="tName" required placeholder="مثال: ملعب القرب">
+                        </div>
+                        <div class="input-group">
+                            <label>نوع الملعب</label>
+                            <select id="tNumber">
+                                <option value="T1">T1 (كبير)</option>
+                                <option value="T1-2">T1-2 (متوسط)</option>
+                                <option value="T1-2-3">T1-2-3 (صغير)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>التاريخ</label>
+                            <input type="date" id="tDate" required>
+                        </div>
+                        <div class="input-group">
+                            <label>التكلفة (DH)</label>
+                            <input type="number" id="tPrice" step="0.01" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label>من الساعة</label>
+                            <input type="time" id="tTimeFrom" required>
+                        </div>
+                        <div class="input-group">
+                            <label>إلى الساعة</label>
+                            <input type="time" id="tTimeTo" required>
+                        </div>
+                        <div class="input-group input-full">
+                            <label>إيصال الحجز (صورة)</label>
+                            <input type="file" id="tImg" accept="image/*" onchange="previewImage(this)">
+                        </div>
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn-save"><i class="fas fa-save"></i> حفظ الحجز</button>
+                    <button type="button" id="cancelBtn" class="btn-save" style="background:var(--text-light); display:none; margin-top:10px" onclick="resetForm()">إلغاء التعديل</button>
+                </form>
+            </div>
+
+            <div class="search-container" style="position:relative; margin-bottom: 25px; max-width: 400px;">
+                <i class="fas fa-search" style="position:absolute; right:15px; top:50%; transform:translateY(-50%); color:var(--text-light);"></i>
+                <input type="text" id="searchInput" placeholder="ابحث باسم الملعب أو التاريخ..." onkeyup="render()" style="padding-right:45px; border-radius:50px; background:white; border:none; box-shadow:var(--card-shadow);">
+            </div>
+
+            <div class="table-container">
+                <table id="mainTable">
+                    <thead>
+                        <tr>
+                            <th>الصورة</th>
+                            <th>الملعب</th>
+                            <th>الرقم</th>
+                            <th>التاريخ</th>
+                            <th>التوقيت</th>
+                            <th>المبلغ</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="terrainTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="imageOverlay" onclick="this.style.display='none'"><img id="overlayImg" src=""></div>
+
+    <script>
+        // --- وظيفة المعاينة التلقائية للصورة ---
+        function previewImage(input) {
+            const container = document.getElementById('imagePreviewContainer');
+            const preview = document.getElementById('imagePreview');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    container.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        // --- إدارة الهوية ---
+        function loadAcademyIdentity() {
+            const name = localStorage.getItem('academyName');
+            const phone = localStorage.getItem('academyPhone');
+            const email = localStorage.getItem('academyEmail');
+            const address = localStorage.getItem('academyAddress');
+
+            if (name) document.getElementById('displayAcademyName').innerText = name;
+            if (phone) document.querySelector('#displayPhone span').innerText = phone;
+            if (email) document.querySelector('#displayEmail span').innerText = email;
+            if (address) document.querySelector('#displayAddress span').innerText = address;
+
+            const request = indexedDB.open("AcademyAssetsDB", 1);
+            request.onsuccess = (e) => {
+                const dbId = e.target.result;
+                if (dbId.objectStoreNames.contains("settings")) {
+                    const tx = dbId.transaction("settings", "readonly");
+                    const store = tx.objectStore("settings");
+                    const getLogo = store.get("academyLogo");
+                    getLogo.onsuccess = () => {
+                        if (getLogo.result) {
+                            const imgElement = document.getElementById('displayLogo');
+                            imgElement.src = getLogo.result;
+                            imgElement.style.display = 'inline-block';
+                        }
+                    };
+                }
+            };
+        }
+
+        // --- قاعدة بيانات الملاعب ---
+        let db;
+        const STORE_NAME = "terrains";
+
+        const initDB = () => {
+            const request = indexedDB.open("TerrainDB_V2", 2);
+            request.onupgradeneeded = (e) => {
+                db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+                }
+            };
+            request.onsuccess = (e) => {
+                db = e.target.result;
+                render();
+            };
+        };
+
+        const toBase64 = file => new Promise((res) => {
+            const r = new FileReader(); 
+            r.readAsDataURL(file);
+            r.onload = () => res(r.result);
+        });
+
+        document.getElementById('terrainForm').onsubmit = async e => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const file = document.getElementById('tImg').files[0];
+            const data = {
+                name: document.getElementById('tName').value,
+                tNumber: document.getElementById('tNumber').value,
+                date: document.getElementById('tDate').value,
+                timeFrom: document.getElementById('tTimeFrom').value,
+                timeTo: document.getElementById('tTimeTo').value,
+                price: parseFloat(document.getElementById('tPrice').value) || 0
+            };
+
+            if(file) data.img = await toBase64(file);
+
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+
+            if(id) {
+                data.id = parseInt(id);
+                const getReq = store.get(data.id);
+                getReq.onsuccess = () => {
+                    if(!file) data.img = getReq.result.img;
+                    store.put(data);
+                };
+            } else {
+                store.add(data);
+            }
+
+            tx.oncomplete = () => {
+                render();
+                resetForm();
+            };
+        };
+
+        function render() {
+            const body = document.getElementById('terrainTable');
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            body.innerHTML = "";
+            let totalMonth = 0, totalYear = 0, todayCount = 0;
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const store = tx.objectStore(STORE_NAME);
+
+            store.openCursor(null, 'prev').onsuccess = e => {
+                const cursor = e.target.result;
+                if(cursor) {
+                    const v = cursor.value;
+                    const resDate = new Date(v.date);
+                    
+                    if(resDate.getFullYear() === now.getFullYear()) {
+                        totalYear += v.price;
+                        if(resDate.getMonth() === now.getMonth()) {
+                            totalMonth += v.price;
+                        }
+                    }
+                    if(v.date === todayStr) todayCount++;
+
+                    if(v.name.toLowerCase().includes(query) || v.date.includes(query)) {
+                        const row = `<tr>
+                            <td>${v.img ? `<img src="${v.img}" class="thumb-img" onclick="zoom('${v.img}')">` : '<i class="fas fa-image" style="color:#ddd; font-size:1.5rem"></i>'}</td>
+                            <td><b>${v.name}</b></td>
+                            <td><span class="badge-pitch">${v.tNumber}</span></td>
+                            <td>${v.date}</td>
+                            <td><span class="badge-time">${v.timeFrom} - ${v.timeTo}</span></td>
+                            <td style="color:var(--accent-blue); font-weight:800;">${v.price.toFixed(2)} DH</td>
+                            <td>
+                                <button class="action-btn edit-btn" onclick="editRow(${v.id})"><i class="fas fa-pen"></i></button>
+                                <button class="action-btn print-btn" onclick="printTerrain(${v.id})"><i class="fas fa-print"></i></button>
+                                <button class="action-btn del-btn" onclick="del(${v.id})"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>`;
+                        body.insertAdjacentHTML('beforeend', row);
+                    }
+                    cursor.continue();
+                } else {
+                    document.getElementById('monthTotal').innerText = totalMonth.toFixed(2) + " DH";
+                    document.getElementById('yearTotal').innerText = totalYear.toFixed(2) + " DH";
+                    document.getElementById('todayCount').innerText = todayCount;
+                }
+            };
+        }
+
+        function editRow(id) {
+            db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(id).onsuccess = e => {
+                const v = e.target.result;
+                document.getElementById('editId').value = v.id;
+                document.getElementById('tName').value = v.name;
+                document.getElementById('tNumber').value = v.tNumber;
+                document.getElementById('tDate').value = v.date;
+                document.getElementById('tTimeFrom').value = v.timeFrom;
+                document.getElementById('tTimeTo').value = v.timeTo;
+                document.getElementById('tPrice').value = v.price;
+                
+                // عرض الصورة في المعاينة عند التعديل إذا وجدت
+                if(v.img) {
+                    document.getElementById('imagePreview').src = v.img;
+                    document.getElementById('imagePreviewContainer').style.display = 'block';
+                } else {
+                    document.getElementById('imagePreviewContainer').style.display = 'none';
+                }
+
+                document.getElementById('formTitle').innerHTML = `<i class="fas fa-edit"></i> تعديل حجز: ${v.name}`;
+                document.getElementById('cancelBtn').style.display = "block";
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+        }
+
+        function resetForm() {
+            document.getElementById('terrainForm').reset();
+            document.getElementById('editId').value = "";
+            document.getElementById('formTitle').innerHTML = `<i class="fas fa-plus-circle" style="color: var(--accent-blue)"></i> إضافة حجز جديد`;
+            document.getElementById('cancelBtn').style.display = "none";
+            document.getElementById('imagePreviewContainer').style.display = 'none'; // إخفاء المعاينة
+        }
+
+        function del(id) {
+            if(confirm("هل أنت متأكد من حذف هذا الحجز؟")) {
+                db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).delete(id).onsuccess = render;
+            }
+        }
+
+        function zoom(src) {
+            document.getElementById('overlayImg').src = src;
+            document.getElementById('imageOverlay').style.display = 'flex';
+        }
+        
+        function printTerrain(id) {
+            db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(id).onsuccess = e => {
+                const v = e.target.result;
+                const academyName = localStorage.getItem('academyName') || "أكاديمية أمل كيش";
+                const win = window.open('', '', 'height=700,width=900');
+                win.document.write(`
+                    <html dir="rtl">
+                    <head>
+                        <title>وصل حجز - ${v.name}</title>
+                        <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet">
+                        <style>
+                            body { font-family: 'Cairo', sans-serif; text-align: center; padding: 40px; color: #333; }
+                            .ticket { border: 3px double #3b82f6; padding: 30px; border-radius: 20px; max-width: 500px; margin: auto; }
+                            h1 { color: #1e293b; margin-bottom: 5px; }
+                            .line { border-top: 1px solid #ddd; margin: 15px 0; }
+                            .info { font-size: 1.2rem; margin: 10px 0; }
+                            .price { font-size: 1.8rem; font-weight: bold; color: #10b981; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="ticket">
+                            <h1>${academyName}</h1>
+                            <p>وصل تأكيد حجز ملعب</p>
+                            <div class="line"></div>
+                            <div class="info"><b>الملعب:</b> ${v.name} (${v.tNumber})</div>
+                            <div class="info"><b>التاريخ:</b> ${v.date}</div>
+                            <div class="info"><b>التوقيت:</b> من ${v.timeFrom} إلى ${v.timeTo}</div>
+                            <div class="line"></div>
+                            <div class="price">${v.price.toFixed(2)} DH</div>
+                            <p style="font-size: 0.8rem; color: #666;">شكراً لاختياركم خدماتنا</p>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                win.document.close();
+                setTimeout(() => { win.print(); win.close(); }, 500);
+            };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAcademyIdentity();
+            initDB();
+        });
+    </script>
+</body>
+</html>

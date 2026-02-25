@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإدارة المالية | أكاديمية أمل كيش</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* تعريف الألوان كمتغيرات (نفس index.html) */
+        :root {
+            --primary: #0f172a;
+            --secondary: #2563eb;
+            --accent: #fbbf24;
+            --sidebar-width: 280px;
+            --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --header-bg: rgba(30, 41, 59, 0.5);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-alpha: rgba(255, 255, 255, 0.1);
+            --btn-bg: linear-gradient(145deg, #1e293b, #0f172a);
+        }
+
+        [data-theme="light"] {
+            --bg-body: radial-gradient(circle at top left, #f1f5f9, #e2e8f0);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --header-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-alpha: rgba(15, 23, 42, 0.1);
+            --btn-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-body);
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* زر تبديل الوضع */
+        .mode-toggle {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 1100;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* القائمة الجانبية (نفس index.html) */
+        nav {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(255,255,255,0.05);
+            height: 100vh;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            padding: 0 20px 20px 20px;
+            z-index: 1000;
+        }
+
+        .academy-identity-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            border-bottom: 2px solid var(--secondary);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #mainLogo {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            background: white;
+        }
+
+        #mainName {
+            font-family: 'Changa', sans-serif;
+            font-size: 1.1rem;
+            margin: 0;
+            color: #f8fafc;
+        }
+
+        .identity-details {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        nav ul { list-style: none; padding: 0; flex: 1; overflow-y: auto; }
+        nav ul li a {
+            color: #94a3b8;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        nav ul li a i { margin-left: 10px; }
+
+        /* المحتوى الرئيسي */
+        main {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            padding: 40px;
+        }
+
+        .header-box {
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid var(--border-alpha);
+            margin-bottom: 40px;
+        }
+
+        .header-box h2 {
+            font-family: 'Changa', sans-serif;
+            font-size: 2rem;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .header-box p { color: var(--text-muted); margin-top: 10px; }
+
+        /* شبكة الكروت */
+        .finance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .finance-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 35px 25px;
+            border-radius: 24px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-main);
+            border: 1px solid var(--border-alpha);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .finance-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--secondary);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .icon-box {
+            width: 70px; height: 70px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .finance-card:hover .icon-box {
+            background: white;
+            transform: rotate(360deg);
+        }
+
+        .finance-card h3 {
+            font-family: 'Changa', sans-serif;
+            margin: 0 0 12px;
+            font-size: 1.4rem;
+        }
+
+        .finance-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .btn-action {
+            padding: 10px 20px;
+            background: var(--btn-bg);
+            border-radius: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            border: 1px solid var(--border-alpha);
+        }
+
+        .finance-card:hover .btn-action {
+            background: var(--secondary);
+            color: white;
+        }
+
+        @media (max-width: 992px) {
+            nav { width: 80px; padding: 10px; }
+            .identity-details, #mainName, nav ul li a span, .academy-identity-box { display: none; }
+            #mainLogo { width: 50px; height: 50px; display: block !important; }
+            main { margin-right: 80px; padding: 20px; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <button class="mode-toggle" id="themeBtn" onclick="toggleMode()">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+
+    <nav>
+        <div class="academy-identity-box">
+            <img id="mainLogo" src="" alt="لوجو" style="display: none;">
+            <i id="defaultIcon" class="fas fa-futbol fa-3x" style="color: white; margin-bottom: 10px;"></i>
+            <h1 id="mainName">تحميل...</h1>
+            <div class="identity-details">
+                <span id="mainPhone"></span>
+                <span id="mainEmail"></span>
+                <span id="mainAddress"></span>
+            </div>
+        </div>
+
+        <ul>
+            <li><a href="../index.html"><i class="fas fa-chart-pie"></i> <span>الرئيسية</span></a></li>
+            <li><a href="#" class="active"><i class="fas fa-wallet"></i> <span>الإدارة المالية</span></a></li>
+            <li><a href="../pages/coaches.html"><i class="fas fa-chalkboard-teacher"></i> <span>المدربين</span></a></li>
+            <li><a href="../pages/players.html"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+            <li><a href="../pages/parametre.html"><i class="fas fa-cogs"></i> <span>الإعدادات</span></a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="header-box">
+            <h2>لوحة التحكم اللاعبين 📄</h2>
+            <p>مرحباً بك، إليك ملخص الأدوات اللاعبين المتاحة للأكاديمية.</p>
+        </div>
+
+        <div class="finance-grid">
+            <a href="players.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-user-plus"></i></div>
+                <h3>إدارة اللاعبين</h3>
+                <p>إدارة شؤون اللاعبين</p>
+                <div class="btn-action">عرض التفاصيل</div>
+            </a>
+
+            <a href="registration.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-box-open"></i></div>
+                <h3>إدارة طلب الانخراط</h3>
+                <p>استمارة طلب الانخراط</p>
+                <div class="btn-action">إدارة المخزن</div>
+            </a>
+
+            <a href="CONTRAT.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-futbol"></i></div>
+                <h3>عقد لاعب</h3>
+                <p> عقد ولي الأمر واللاعب</p>
+                <div class="btn-action">تسجيل عملية</div>
+            </a>
+
+            <a href="finance.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-file-invoice-dollar"></i></div>
+                <h3>النظام الداخلي</h3>
+                <p>القواعد العامة للمدرسة</p>
+                <div class="btn-action">تسجيل عملية</div>
+            </a>
+
+            <a href="voyage.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-bus"></i></div>
+                <h3>الحضور والغياب</h3>
+                <p>تسجيل حضور اللاعبين</p>
+                <div class="btn-action">تسجيل عملية</div>
+            </a>
+			<a href="emergency_injuries.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-kit-medical"></i></div>
+                <h3>خطة الطوارئ</h3>
+                <p>بروتوكول التعامل مع الإصابات</p>
+                <div class="btn-action">تسجيل عملية</div>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        // دالة تبديل الوضع
+        function toggleMode() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = body.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-moon';
+                localStorage.setItem('user-theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+                localStorage.setItem('user-theme', 'dark');
+            }
+        }
+
+        // تحميل هوية الأكاديمية (نفس منطق index.html)
+        const ASSETS_DB_CONFIG = { name: "AcademyAssetsDB", store: "settings" };
+        function initAssetsDB() {
+            return new Promise((res) => {
+                const req = indexedDB.open(ASSETS_DB_CONFIG.name, 1);
+                req.onsuccess = (e) => res(e.target.result);
+            });
+        }
+
+        async function loadAcademyIdentity() {
+            try {
+                const name = localStorage.getItem('academyName') || "أكاديمية أمل كيش";
+                const phone = localStorage.getItem('academyPhone');
+                const email = localStorage.getItem('academyEmail');
+                const address = localStorage.getItem('academyAddress');
+
+                document.getElementById('mainName').innerText = name;
+                if(phone) document.getElementById('mainPhone').innerHTML = `<i class="fab fa-whatsapp"></i> ${phone}`;
+                if(email) document.getElementById('mainEmail').innerHTML = `<i class="fas fa-envelope"></i> ${email}`;
+                if(address) document.getElementById('mainAddress').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${address}`;
+
+                const db = await initAssetsDB();
+                const tx = db.transaction(ASSETS_DB_CONFIG.store, "readonly");
+                const logoReq = tx.objectStore(ASSETS_DB_CONFIG.store).get("academyLogo");
+
+                logoReq.onsuccess = () => {
+                    if (logoReq.result) {
+                        const logoImg = document.getElementById('mainLogo');
+                        logoImg.src = logoReq.result;
+                        logoImg.style.display = 'block';
+                        document.getElementById('defaultIcon').style.display = 'none';
+                    }
+                };
+            } catch (e) { console.log("Identity not set yet"); }
+        }
+
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('user-theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            loadAcademyIdentity();
+        };
+    </script>
+</body>
+</html>

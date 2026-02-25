@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="mainHtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإدارة المالية | أكاديمية أمل كيش</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #2563eb;
+            --accent: #fbbf24;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --sidebar-width: 280px;
+            --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+            --card-bg: rgba(30, 41, 59, 0.70);
+            --header-bg: rgba(30, 41, 59, 0.52);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-alpha: rgba(255, 255, 255, 0.10);
+            --btn-bg: linear-gradient(145deg, #1e293b, #0f172a);
+
+            /* Luxury additions (no content change) */
+            --glass: rgba(255,255,255,0.06);
+            --glass-strong: rgba(255,255,255,0.10);
+            --shadow-xl: 0 30px 90px rgba(0,0,0,0.40);
+            --shadow-lg: 0 18px 50px rgba(0,0,0,0.25);
+            --ring: 0 0 0 1px rgba(255,255,255,0.10) inset;
+
+            /* ===== Gradient Border Colors ===== */
+            --gb-gold: rgba(251,191,36,0.95);
+            --gb-blue: rgba(37,99,235,0.95);
+
+            /* ===== EXTRA GLOW (CSS only) ===== */
+            --glow-gold: rgba(251,191,36,0.35);
+            --glow-blue: rgba(37,99,235,0.35);
+            --glow-white: rgba(255,255,255,0.10);
+        }
+
+        [data-theme="light"] {
+            --bg-body: radial-gradient(circle at top left, #f1f5f9, #e2e8f0);
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --header-bg: rgba(255, 255, 255, 0.86);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-alpha: rgba(15, 23, 42, 0.12);
+            --btn-bg: #ffffff;
+
+            --glass: rgba(15,23,42,0.04);
+            --glass-strong: rgba(15,23,42,0.06);
+            --shadow-xl: 0 28px 80px rgba(15,23,42,0.14);
+            --shadow-lg: 0 18px 45px rgba(15,23,42,0.12);
+            --ring: 0 0 0 1px rgba(15,23,42,0.10) inset;
+
+            --gb-gold: rgba(245,158,11,0.95);
+            --gb-blue: rgba(37,99,235,0.90);
+
+            --glow-gold: rgba(245,158,11,0.22);
+            --glow-blue: rgba(37,99,235,0.22);
+            --glow-white: rgba(15,23,42,0.06);
+        }
+
+        * { box-sizing: border-box; transition: all 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
+        html, body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-body);
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===== Luxury animated background (CSS only) ===== */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            inset: -35%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(70px);
+            transform: translate3d(0,0,0);
+        }
+
+        body::before {
+            opacity: 0.38;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(37,99,235,0.42), transparent 55%),
+                radial-gradient(circle at 85% 20%, rgba(251,191,36,0.24), transparent 60%),
+                radial-gradient(circle at 40% 90%, rgba(34,197,94,0.16), transparent 65%),
+                radial-gradient(circle at 88% 80%, rgba(239,68,68,0.14), transparent 62%);
+            animation: floatGlow 12s ease-in-out infinite;
+        }
+
+        body::after {
+            opacity: 0.10;
+            background:
+                conic-gradient(from 120deg,
+                    rgba(37,99,235,0.22),
+                    rgba(251,191,36,0.12),
+                    rgba(34,197,94,0.10),
+                    rgba(239,68,68,0.10),
+                    rgba(37,99,235,0.22));
+            animation: slowSpin 22s linear infinite;
+        }
+
+        @keyframes floatGlow {
+            0%   { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+            50%  { transform: translate3d(1.5%, 1.2%, 0) scale(1.05); }
+            100% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+        }
+        @keyframes slowSpin {
+            0%   { transform: rotate(0deg) scale(1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        @keyframes sweep {
+            0%   { transform: translateX(-40%) rotate(18deg); opacity: 0; }
+            15%  { opacity: 0.20; }
+            50%  { transform: translateX(0%) rotate(18deg); opacity: 0.16; }
+            85%  { opacity: 0.20; }
+            100% { transform: translateX(40%) rotate(18deg); opacity: 0; }
+        }
+
+        /* ===== EXTRA GLOW ANIMATIONS (CSS only) ===== */
+        @keyframes auraPulse {
+            0%   { opacity: 0.35; filter: blur(20px); transform: translateZ(0) scale(0.98); }
+            50%  { opacity: 0.65; filter: blur(26px); transform: translateZ(0) scale(1.02); }
+            100% { opacity: 0.35; filter: blur(20px); transform: translateZ(0) scale(0.98); }
+        }
+        @keyframes auraShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body::before, body::after { animation: none !important; }
+        }
+
+        /* Make all content above background */
+        nav, main, .controls-container { position: relative; z-index: 2; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(37,99,235,0.95), rgba(59,130,246,0.55));
+            border-radius: 12px;
+        }
+
+        .controls-container {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 1100;
+            display: flex;
+            gap: 10px;
+
+            background: rgba(15, 23, 42, 0.30);
+            border: 1px solid rgba(255,255,255,0.10);
+            backdrop-filter: blur(18px);
+            padding: 10px;
+            border-radius: 22px;
+            box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.10);
+        }
+        [dir="ltr"] .controls-container { left: auto; right: 25px; }
+
+        .control-btn {
+            width: 45px; height: 45px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(37,99,235,1), rgba(29,78,216,1));
+            color: white; border: none; cursor: pointer;
+            box-shadow: 0 18px 45px rgba(37,99,235,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem;
+            transform: translateZ(0);
+            position: relative;
+            overflow: hidden;
+        }
+        .control-btn::after {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.28), transparent 60%);
+            opacity: 0.55;
+            transform: rotate(25deg);
+        }
+        .control-btn:hover { transform: translateY(-3px); filter: brightness(1.05); }
+        .control-btn:active { transform: translateY(0) scale(0.98); }
+
+        nav {
+            width: var(--sidebar-width);
+            background: rgba(8, 12, 24, 0.72);
+            backdrop-filter: blur(14px);
+            height: 100vh;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            padding: 0 20px 20px 20px;
+            z-index: 1000;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: var(--shadow-xl), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+        [dir="rtl"] nav { right: 0; border-left: 1px solid rgba(255,255,255,0.08); }
+        [dir="ltr"] nav { left: 0; border-right: 1px solid rgba(255,255,255,0.08); }
+
+        .academy-identity-box {
+            background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+            padding: 22px;
+            text-align: center;
+            border-radius: 0 0 22px 22px;
+            border-bottom: 2px solid var(--secondary);
+            margin-bottom: 20px;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 18px 55px rgba(0,0,0,0.25), var(--ring);
+        }
+        .academy-identity-box::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(251,191,36,0.18), transparent 55%),
+                radial-gradient(circle at 85% 35%, rgba(37,99,235,0.22), transparent 60%);
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        #mainLogo {
+            width: 80px; height: 80px;
+            border-radius: 22px;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            background: white;
+            box-shadow: 0 22px 60px rgba(0,0,0,0.45), 0 0 0 8px rgba(37,99,235,0.10);
+        }
+
+        #mainName {
+            font-family: 'Changa', sans-serif;
+            font-size: 1.15rem;
+            margin: 0;
+            color: #f8fafc;
+            letter-spacing: 0.3px;
+            text-shadow: 0 18px 45px rgba(0,0,0,0.35);
+        }
+
+        nav ul { list-style: none; padding: 0; flex: 1; overflow-y: auto; }
+        nav ul li a {
+            color: #94a3b8; text-decoration: none;
+            display: flex; align-items: center; padding: 12px 15px;
+            border-radius: 14px; margin-bottom: 7px; font-weight: 650;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        nav ul li a::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            background: linear-gradient(90deg, rgba(37,99,235,0.18), rgba(251,191,36,0.08));
+            transition: opacity 0.25s ease;
+        }
+        nav ul li a i { margin-inline-end: 10px; position: relative; z-index: 1; }
+        nav ul li a span { position: relative; z-index: 1; }
+        nav ul li a:hover::before { opacity: 1; }
+        nav ul li a:hover {
+            color: #fff;
+            border-color: rgba(37,99,235,0.28);
+            box-shadow: 0 14px 40px rgba(37,99,235,0.18);
+            transform: translateX(-3px);
+        }
+        [dir="ltr"] nav ul li a:hover { transform: translateX(3px); }
+
+        nav ul li a.active {
+            background: linear-gradient(90deg, rgba(37,99,235,0.95), rgba(59,130,246,0.65));
+            color: white;
+            box-shadow: 0 18px 55px rgba(37, 99, 235, 0.25);
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        main { flex: 1; padding: 40px; padding-top: 60px; }
+        [dir="rtl"] main { margin-right: var(--sidebar-width); }
+        [dir="ltr"] main { margin-left: var(--sidebar-width); }
+
+        .header-box {
+            background: var(--header-bg);
+            backdrop-filter: blur(14px);
+            padding: 26px;
+            border-radius: 28px;
+            border: 1px solid var(--border-alpha);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-xl), var(--ring);
+            position: relative;
+            overflow: hidden;
+        }
+        .header-box::after {
+            content: "";
+            position: absolute;
+            top: -80%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.16), transparent 55%);
+            transform: rotate(18deg);
+            opacity: 0;
+            pointer-events: none;
+            animation: sweep 10s ease-in-out infinite;
+        }
+        .header-box h2 {
+            margin: 0 0 8px;
+            font-family: 'Changa', sans-serif;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            text-shadow: 0 18px 45px rgba(0,0,0,0.20);
+        }
+        .header-box p { margin: 0; font-weight: 700; color: var(--text-muted); line-height: 1.9; }
+
+        /* --- Profit Summary --- */
+        .profit-summary-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .summary-mini-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 24px;
+            border: 1px solid var(--border-alpha);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow-lg), var(--ring);
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .summary-mini-card::after {
+            content: "";
+            position: absolute;
+            top: -75%;
+            left: -55%;
+            width: 210%;
+            height: 210%;
+            opacity: 0;
+            background: radial-gradient(circle at 28% 28%, rgba(255,255,255,0.14), transparent 55%);
+            transform: rotate(18deg);
+            animation: sweep 12s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .summary-mini-card:hover { transform: translateY(-8px); border-color: rgba(37,99,235,0.40); }
+
+        .summary-mini-card .icon-circle {
+            width: 52px; height: 52px;
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.14);
+            transform: translateZ(0);
+        }
+        .summary-mini-card:hover .icon-circle { transform: rotate(-4deg) scale(1.05); }
+
+        .summary-mini-card .data { display: flex; flex-direction: column; }
+        .summary-mini-card .data span { font-size: 0.88rem; font-weight: 700; color: var(--text-muted); }
+        .summary-mini-card .data h4 {
+            margin: 0;
+            font-size: 1.45rem;
+            font-family: 'Changa';
+            letter-spacing: 0.2px;
+            text-shadow: 0 18px 40px rgba(0,0,0,0.22);
+        }
+
+        .bg-income { background: rgba(34, 197, 94, 0.12); color: var(--success); }
+        .bg-expense { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+        .bg-profit  { background: rgba(37, 99, 235, 0.12); color: var(--secondary); }
+
+        /* --- Finance Cards --- */
+        .finance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .finance-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            padding: 36px 26px;
+            border-radius: 28px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-main);
+            border: 1px solid var(--border-alpha);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: var(--shadow-xl), var(--ring);
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .finance-card::after {
+            content: "";
+            position: absolute;
+            top: -80%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            opacity: 0;
+            background: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.14), transparent 55%);
+            transform: rotate(18deg);
+            animation: sweep 14s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .finance-card:hover {
+            transform: translateY(-14px) scale(1.015);
+            border-color: rgba(37,99,235,0.50);
+            box-shadow: 0 45px 120px rgba(0,0,0,0.38), var(--ring);
+        }
+
+        .icon-box {
+            width: 72px; height: 72px;
+            background: rgba(37, 99, 235, 0.12);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            box-shadow: 0 22px 55px rgba(37,99,235,0.16), inset 0 1px 0 rgba(255,255,255,0.14);
+
+            transform: translateZ(0);
+        }
+        .finance-card:hover .icon-box { transform: rotate(-6deg) scale(1.06); filter: brightness(1.05); }
+
+        .finance-card h3 {
+            font-family: 'Changa', sans-serif;
+            margin: 0 0 12px;
+            font-size: 1.45rem;
+            letter-spacing: 0.2px;
+            text-shadow: 0 18px 45px rgba(0,0,0,0.18);
+        }
+        .finance-card p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.9;
+            margin-bottom: 26px;
+            font-weight: 650;
+        }
+
+        .btn-action {
+            padding: 12px 24px;
+            background: var(--btn-bg);
+            border-radius: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            border: 1px solid var(--border-alpha);
+            box-shadow: 0 22px 55px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.12);
+        }
+        .finance-card:hover .btn-action {
+            transform: translateY(-3px);
+            filter: brightness(1.05);
+            border-color: rgba(255,255,255,0.16);
+        }
+
+        /* =====================================================
+           ✅ CSS ONLY: Animated Gradient Border (Gold/Blue)
+           - بدون تغيير المعطيات ولا HTML ولا JS
+           ===================================================== */
+
+        @keyframes gbMove {
+            0%   { background-position: 0 0, 0% 50%; }
+            50%  { background-position: 0 0, 100% 50%; }
+            100% { background-position: 0 0, 0% 50%; }
+        }
+
+        /* Summary + Finance Cards */
+        .summary-mini-card,
+        .finance-card {
+            border: 1.6px solid transparent !important;
+            background:
+                linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+                linear-gradient(135deg,
+                    rgba(251,191,36,1),
+                    rgba(37,99,235,1),
+                    rgba(251,191,36,1)) border-box;
+            background-size: 100% 100%, 300% 300%;
+            background-position: 0 0, 0% 50%;
+            animation: gbMove 7s ease-in-out infinite;
+        }
+
+        /* Header box (نفس الفكرة ولكن باستعمال header-bg) */
+        .header-box {
+            border: 1.6px solid transparent !important;
+            background:
+                linear-gradient(var(--header-bg), var(--header-bg)) padding-box,
+                linear-gradient(135deg,
+                    rgba(251,191,36,1),
+                    rgba(37,99,235,1),
+                    rgba(251,191,36,1)) border-box;
+            background-size: 100% 100%, 300% 300%;
+            background-position: 0 0, 0% 50%;
+            animation: gbMove 8.5s ease-in-out infinite;
+        }
+
+        /* Soft glow layer (اختياري، CSS فقط) */
+        .summary-mini-card::before,
+        .finance-card::before,
+        .header-box::before {
+            content:"";
+            position:absolute;
+            inset:-1px;
+            border-radius:inherit;
+            pointer-events:none;
+            opacity:.28;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(251,191,36,0.22), transparent 55%),
+                radial-gradient(circle at 85% 25%, rgba(37,99,235,0.22), transparent 60%);
+            mix-blend-mode: screen;
+        }
+
+        /* =====================================================
+           ✅ EXTRA GLOW (CSS ONLY) — زيد الGlow
+           - بلا تغيير المعطيات / HTML / JS
+           ===================================================== */
+
+        /* Outer aura behind cards (blur glow) */
+        .summary-mini-card::marker { content: ""; } /* harmless, keeps CSS only */
+
+        .summary-mini-card::before,
+        .finance-card::before,
+        .header-box::before { z-index: 0; }
+
+        .summary-mini-card > *,
+        .finance-card > *,
+        .header-box > * { position: relative; z-index: 1; }
+
+        .summary-mini-card::after,
+        .finance-card::after,
+        .header-box::after { z-index: 0; }
+
+        .summary-mini-card::selection,
+        .finance-card::selection,
+        .header-box::selection { background: transparent; }
+
+        /* Extra aura layer (new) */
+        .summary-mini-card,
+        .finance-card,
+        .header-box { isolation: isolate; }
+
+        .summary-mini-card .icon-circle,
+        .finance-card .icon-box { position: relative; z-index: 2; }
+
+        .summary-mini-card::before,
+        .finance-card::before,
+        .header-box::before {
+            animation: auraPulse 4.8s ease-in-out infinite, auraShift 7.5s ease-in-out infinite;
+            background:
+                radial-gradient(circle at 18% 25%, var(--glow-gold), transparent 55%),
+                radial-gradient(circle at 82% 30%, var(--glow-blue), transparent 60%),
+                radial-gradient(circle at 50% 85%, rgba(255,255,255,0.06), transparent 65%);
+            background-size: 200% 200%;
+        }
+
+        /* Stronger glow on hover */
+        .finance-card:hover,
+        .summary-mini-card:hover,
+        .header-box:hover {
+            box-shadow:
+                var(--shadow-xl),
+                0 0 0 1px rgba(255,255,255,0.10) inset,
+                0 0 40px var(--glow-blue),
+                0 0 55px var(--glow-gold);
+        }
+
+        /* Icon glow */
+        .icon-box,
+        .icon-circle {
+            box-shadow:
+                0 18px 45px rgba(0,0,0,0.18),
+                inset 0 1px 0 rgba(255,255,255,0.14),
+                0 0 22px rgba(37,99,235,0.22),
+                0 0 22px rgba(251,191,36,0.18);
+        }
+
+        /* Button subtle glow */
+        .btn-action {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-action::before {
+            content: "";
+            position: absolute;
+            inset: -60%;
+            background:
+                radial-gradient(circle at 35% 35%, rgba(251,191,36,0.18), transparent 60%),
+                radial-gradient(circle at 70% 55%, rgba(37,99,235,0.18), transparent 62%);
+            opacity: 0.65;
+            filter: blur(18px);
+            transform: translateZ(0);
+            pointer-events: none;
+            animation: auraPulse 5.2s ease-in-out infinite;
+        }
+        .btn-action * { position: relative; z-index: 1; }
+
+        @media (max-width: 992px) {
+            nav { width: 80px; padding: 10px; }
+            .identity-details, #mainName, nav ul li a span, .academy-identity-box { display: none; }
+            #mainLogo { width: 50px; height: 50px; display: block !important; }
+            [dir="rtl"] main { margin-right: 80px; }
+            [dir="ltr"] main { margin-left: 80px; }
+            main { padding: 20px; padding-top: 40px; }
+            .header-box, .summary-mini-card, .finance-card { border-radius: 22px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .header-box::after,
+            .summary-mini-card::after,
+            .finance-card::after { animation: none !important; opacity: 0 !important; }
+            .control-btn:hover, .summary-mini-card:hover, .finance-card:hover { transform: none !important; }
+            .summary-mini-card, .finance-card, .header-box { animation: none !important; }
+            .summary-mini-card::before, .finance-card::before, .header-box::before,
+            .btn-action::before { animation: none !important; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <div class="controls-container">
+        <button class="control-btn" onclick="toggleLang()" id="langBtn">FR</button>
+        <button class="control-btn" id="themeBtn" onclick="toggleMode()">
+            <i class="fas fa-sun" id="themeIcon"></i>
+        </button>
+    </div>
+
+    <nav>
+        <div class="academy-identity-box">
+            <img id="mainLogo" src="" alt="logo" style="display: none;">
+            <i id="defaultIcon" class="fas fa-futbol fa-3x" style="color: white; margin-bottom: 10px;"></i>
+            <h1 id="mainName" data-key="nav_loading">تحميل...</h1>
+        </div>
+
+        <ul>
+            <li><a href="../index.html"><i class="fas fa-chart-pie"></i> <span data-key="menu_home">الرئيسية</span></a></li>
+            <li><a href="#" class="active"><i class="fas fa-wallet"></i> <span data-key="menu_finance">الإدارة المالية</span></a></li>
+            <li><a href="../pages/coaches.html"><i class="fas fa-chalkboard-teacher"></i> <span data-key="menu_coaches">المدربين</span></a></li>
+            <li><a href="../pages/players.html"><i class="fas fa-users"></i> <span data-key="menu_players">اللاعبين</span></a></li>
+            <li><a href="../pages/parametre.html"><i class="fas fa-cogs"></i> <span data-key="menu_settings">الإعدادات</span></a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="header-box">
+            <h2 data-key="header_title">لوحة التحكم المالية 💰</h2>
+            <p data-key="header_desc">مرحباً بك، إليك ملخص الأدوات المالية المتاحة للأكاديمية.</p>
+        </div>
+
+        <div class="profit-summary-container">
+            <div class="summary-mini-card">
+                <div class="icon-circle bg-income"><i class="fas fa-arrow-up"></i></div>
+                <div class="data">
+                    <span data-key="sum_revenues">إجمالي الإيرادات</span>
+                    <h4 id="totalIn">0.00</h4>
+                </div>
+            </div>
+            <div class="summary-mini-card">
+                <div class="icon-circle bg-expense"><i class="fas fa-arrow-down"></i></div>
+                <div class="data">
+                    <span data-key="sum_expenses">إجمالي المصروفات</span>
+                    <h4 id="totalOut">0.00</h4>
+                </div>
+
+            </div>
+            <div class="summary-mini-card">
+                <div class="icon-circle bg-profit"><i class="fas fa-hand-holding-usd"></i></div>
+                <div class="data">
+                    <span data-key="sum_profit">صافي الربح</span>
+                    <h4 id="netProfit">0.00</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="finance-grid">
+            <a href="coaches-payroll.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-money-check-alt"></i></div>
+                <h3 data-key="card1_title">رواتب المدربين</h3>
+                <p data-key="card1_desc">تنظيم الدفعات الشهرية وإصدار كشوفات المستحقات المالية.</p>
+                <div class="btn-action" data-key="btn_details">عرض التفاصيل</div>
+            </a>
+
+            <a href="equipment.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-box-open"></i></div>
+                <h3 data-key="card2_title">المخزون والمعدات</h3>
+                <p data-key="card2_desc">متابعة التجهيزات الرياضية، الملابس، والمعدات اللوجستية.</p>
+                <div class="btn-action" data-key="btn_manage">إدارة المخزن</div>
+            </a>
+
+            <a href="terraine.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-futbol"></i></div>
+                <h3 data-key="card3_title">أداء واجب الملاعيب</h3>
+                <p data-key="card3_desc">أداء واجب الملاعيب السنوية ومتابعة تحصيل الرسوم.</p>
+                <div class="btn-action" data-key="btn_register">تسجيل عملية</div>
+            </a>
+
+            <a href="finance.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-file-invoice-dollar"></i></div>
+                <h3 data-key="card4_title">الالتحاق السنوي</h3>
+                <p data-key="card4_desc">تسجيل الاشتراكات السنوية ومتابعة تحصيل الرسوم.</p>
+                <div class="btn-action" data-key="btn_register">تسجيل عملية</div>
+            </a>
+
+            <a href="voyage.html" class="finance-card">
+                <div class="icon-box"><i class="fas fa-bus"></i></div>
+                <h3 data-key="card5_title">أداء الرحلات</h3>
+                <p data-key="card5_desc">تسجيل اشتراكات الرحلات ومتابعة تحصيل الرسوم.</p>
+                <div class="btn-action" data-key="btn_register">تسجيل عملية</div>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        const translations = {
+            ar: {
+                nav_loading: "تحميل...",
+                menu_home: "الرئيسية",
+                menu_finance: "الإدارة المالية",
+                menu_coaches: "المدربين",
+                menu_players: "اللاعبين",
+                menu_settings: "الإعدادات",
+                header_title: "لوحة التحكم المالية 💰",
+                header_desc: "مرحباً بك، إليك ملخص الأدوات المالية المتاحة للأكاديمية.",
+                sum_revenues: "إجمالي الإيرادات",
+                sum_expenses: "إجمالي المصروفات",
+                sum_profit: "صافي الربح",
+                card1_title: "رواتب المدربين",
+                card1_desc: "تنظيم الدفعات الشهرية وإصدار كشوفات المستحقات المالية.",
+                card2_title: "المخزون والمعدات",
+                card2_desc: "متابعة التجهيزات الرياضية، الملابس، والمعدات اللوجستية.",
+                card3_title: "أداء واجب الملاعيب",
+                card3_desc: "أداء واجب الملاعيب السنوية ومتابعة تحصيل الرسوم.",
+                card4_title: "الالتحاق السنوي",
+                card4_desc: "تسجيل الاشتراكات السنوية ومتابعة تحصيل الرسوم.",
+                card5_title: "أداء الرحلات",
+                card5_desc: "تسجيل اشتراكات الرحلات ومتابعة تحصيل الرسوم.",
+                btn_details: "عرض التفاصيل",
+                btn_manage: "إدارة المخزن",
+                btn_register: "تسجيل عملية"
+            },
+            fr: {
+                nav_loading: "Chargement...",
+                menu_home: "Accueil",
+                menu_finance: "Gestion Financière",
+                menu_coaches: "Entraîneurs",
+                menu_players: "Joueurs",
+                menu_settings: "Paramètres",
+                header_title: "Tableau de Bord Financier 💰",
+                header_desc: "Bienvenue, voici un résumé des outils financiers disponibles.",
+                sum_revenues: "Revenus Totaux",
+                sum_expenses: "Dépenses Totales",
+                sum_profit: "Bénéfice Net",
+                card1_title: "Paie des Coachs",
+                card1_desc: "Organisation des paiements mensuels et relevés.",
+                card2_title: "Stock et Équipement",
+                card2_desc: "Suivi des équipements sportifs et logistique.",
+                card3_title: "Frais de Terrains",
+                card3_desc: "Paiement des frais de terrain et suivi.",
+                card4_title: "Inscription Annuelle",
+                card4_desc: "Enregistrement des abonnements annuels.",
+                card5_title: "Frais de Voyages",
+                card5_desc: "Inscriptions aux voyages et frais.",
+                btn_details: "Détails",
+                btn_manage: "Gérer le stock",
+                btn_register: "Enregistrer"
+            }
+        };
+
+        function toggleLang() {
+            const currentLang = document.documentElement.lang === 'ar' ? 'fr' : 'ar';
+            applyLanguage(currentLang);
+            localStorage.setItem('user-lang', currentLang);
+        }
+
+        function applyLanguage(lang) {
+            const html = document.documentElement;
+            html.lang = lang;
+            html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').innerText = lang === 'ar' ? 'FR' : 'AR';
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[lang][key]) el.innerText = translations[lang][key];
+            });
+        }
+
+        function toggleMode() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-moon';
+                localStorage.setItem('user-theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+                localStorage.setItem('user-theme', 'dark');
+            }
+        }
+
+        function applyAcademyIdentity() {
+            const name    = localStorage.getItem('academyName') || "أكاديمية أمل كيش";
+            const phone   = localStorage.getItem('academyPhone') || "";
+            const email   = localStorage.getItem('academyEmail') || "";
+            const address = localStorage.getItem('academyAddress') || "";
+            const logo    = localStorage.getItem('academyLogo') || "";
+
+            const nameEl = document.getElementById('mainName');
+            if (nameEl) nameEl.innerText = name;
+
+            const logoEl = document.getElementById('mainLogo');
+            const iconEl = document.getElementById('defaultIcon');
+            if (logoEl && logo) {
+                logoEl.src = logo;
+                logoEl.style.display = 'block';
+                if (iconEl) iconEl.style.display = 'none';
+            } else {
+                if (logoEl) logoEl.style.display = 'none';
+                if (iconEl) iconEl.style.display = 'block';
+            }
+
+            void(phone); void(email); void(address);
+        }
+
+        async function loadData() {
+            document.getElementById('totalIn').innerText = "12,500 DH";
+            document.getElementById('totalOut').innerText = "4,200 DH";
+            document.getElementById('netProfit').innerText = "8,300 DH";
+        }
+
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('user-theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+            const savedLang = localStorage.getItem('user-lang') || 'ar';
+            applyLanguage(savedLang);
+
+            applyAcademyIdentity();
+            loadData();
+        };
+    </script>
+</body>
+</html>

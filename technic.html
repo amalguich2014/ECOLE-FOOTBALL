@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقييم اللاعبين | أكاديمية أمل كيش</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #2563eb;
+            --accent: #fbbf24;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --sidebar-width: 280px;
+            --bg-body: radial-gradient(circle at top left, #1e293b, #0f172a);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --header-bg: rgba(30, 41, 59, 0.5);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-alpha: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="light"] {
+            --bg-body: radial-gradient(circle at top left, #f1f5f9, #e2e8f0);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --header-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-alpha: rgba(15, 23, 42, 0.1);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-body);
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        nav {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid var(--border-alpha);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            padding: 0 20px 20px 20px;
+            z-index: 1000;
+        }
+
+        .academy-identity {
+            padding: 30px 10px;
+            text-align: center;
+            border-bottom: 2px solid var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        nav ul { list-style: none; padding: 0; flex: 1; }
+        nav ul li a {
+            color: #94a3b8;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        nav ul li a:hover, nav ul li a.active {
+            background: var(--secondary);
+            color: white;
+        }
+
+        main {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            padding: 40px;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid var(--border-alpha);
+            margin-bottom: 30px;
+        }
+
+        h2, h3 { font-family: 'Changa', sans-serif; color: var(--accent); margin-top: 25px; margin-bottom: 15px; }
+        h3:first-of-type { margin-top: 0; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .info-item label { display: block; font-weight: bold; margin-bottom: 5px; color: var(--text-muted); font-size: 0.9rem; }
+
+        input[type="text"], input[type="date"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-alpha);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-family: 'Cairo';
+        }
+
+        select option { background: var(--primary); color: white; }
+
+        #searchInput {
+            margin-bottom: 20px;
+            border: 2px solid var(--secondary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            margin-top: 10px;
+        }
+
+        th { padding: 15px; color: var(--secondary); border-bottom: 2px solid var(--border-alpha); }
+        td { padding: 12px; text-align: center; background: rgba(255,255,255,0.02); border-top: 1px solid var(--border-alpha); border-bottom: 1px solid var(--border-alpha); }
+        
+        .range-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        input[type="range"] {
+            flex: 1;
+            cursor: pointer;
+            accent-color: var(--secondary);
+        }
+        .percentage-label {
+            min-width: 45px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Cairo';
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+        .btn-save { background: var(--secondary); color: white; }
+        .btn-print { background: var(--success); color: white; }
+        .btn-word { background: #2b579a; color: white; }
+        .btn-all-word { background: #059669; color: white; }
+        .btn-report { background: #6366f1; color: white; padding: 5px 10px; font-size: 0.8rem; }
+        .btn-delete { background: var(--danger); color: white; padding: 5px 10px; font-size: 0.8rem; }
+
+        .mode-toggle {
+            position: fixed; top: 20px; left: 20px; z-index: 1100;
+            width: 45px; height: 45px; border-radius: 50%;
+            background: var(--secondary); color: white; border: none; cursor: pointer;
+        }
+
+        .player-img-table { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--secondary); }
+
+        @media (max-width: 992px) {
+            nav { width: 80px; padding: 10px; }
+            nav span, .academy-identity h2 { display: none; }
+            main { margin-right: 80px; }
+        }
+
+        @media print {
+            nav, .mode-toggle, .no-print, .btn-report, .btn-delete, #dataTable, .glass-card:last-child { display: none !important; }
+            main { margin-right: 0; padding: 0; width: 100%; }
+            .glass-card { background: white !important; color: black !important; border: 1px solid #ddd !important; box-shadow: none !important; padding: 10px !important; }
+            input, select, textarea { border: none !important; background: transparent !important; color: black !important; font-weight: bold; appearance: none; }
+            input[type="range"] { display: none; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <button class="mode-toggle" onclick="toggleMode()">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+
+    <nav>
+        <div class="academy-identity">
+            <i class="fas fa-futbol fa-3x" style="color: var(--accent);"></i>
+            <h2 style="font-size: 1.1rem; margin-top: 10px; font-family: 'Changa';">أمل كيش</h2>
+        </div>
+        <ul>
+            <li><a href="../index.html"><i class="fas fa-chart-line"></i> <span>الرئيسية</span></a></li>
+            <li><a href="#" class="active"><i class="fas fa-star"></i> <span>تقييم اللاعبين</span></a></li>
+            <li><a href="players.html"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+            <li><a href="coaches.html"><i class="fas fa-user-tie"></i> <span>المدربين</span></a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="glass-card" id="mainEvaluationCard">
+            <header style="text-align: center; margin-bottom: 30px;">
+                <h1 style="font-family: 'Changa'; font-size: 1.8rem;">تقرير التقييم الشهري للاعب</h1>
+                <p style="color: var(--text-muted);">موسم 2025 - 2026</p>
+            </header>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>المدرب المقيّم (من السجل):</label>
+                    <select id="pCoach">
+                        <option value="">-- اختر المدرب --</option>
+                    </select>
+                </div>
+                <div class="info-item">
+                    <label>اللاعب (من قاعدة البيانات):</label>
+                    <select id="pName" onchange="autoFillPlayerData()">
+                        <option value="">-- اختر اللاعب --</option>
+                    </select>
+                </div>
+                <div class="info-item">
+                    <label>الفئة العمرية:</label>
+                    <input type="text" id="pCategory" readonly style="background: rgba(255,255,255,0.02);" placeholder="تظهر تلقائياً">
+                </div>
+                <div class="info-item">
+                    <label>التاريخ:</label>
+                    <input type="date" id="pDate">
+                </div>
+                <div class="info-item">
+                    <label>المركز الأساسي:</label>
+                    <select id="pPos">
+                        <option>حارس مرمى</option>
+                        <option>مدافع</option>
+                        <option>وسط</option>
+                        <option>مهاجم</option>
+                    </select>
+                </div>
+                <div class="info-item">
+                    <label>رقم القميص:</label>
+                    <input type="text" id="pNumber" placeholder="رقم اللاعب">
+                </div>
+                <div class="info-item no-print">
+                    <label>صورة اللاعب:</label>
+                    <input type="file" id="pImg" accept="image/*">
+                    <small id="imgStatus" style="color: var(--success); display: none;">تم جلب الصورة تلقائياً ✅</small>
+                </div>
+            </div>
+
+            <div class="glass-card no-print" style="margin-top: 20px;">
+                <h3>📊 التحليل البياني للأداء</h3>
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <button type="button" class="btn btn-report" onclick="changeChartType('radar')">راداري</button>
+                    <button type="button" class="btn btn-report" onclick="changeChartType('bar')">أعمدة</button>
+                    <button type="button" class="btn btn-report" onclick="changeChartType('doughnut')">دائري</button>
+                </div>
+                <div style="max-width: 550px; margin: 0 auto;">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+
+            <form id="evalForm">
+                <section data-section-name="الجانب الفني (Technical)">
+                    <h3>1. الجانب الفني (Technical) - تقييم %</h3>
+                    <table>
+                        <thead><tr><th>المهارة</th><th>التقييم %</th></tr></thead>
+                        <tbody>
+                            <tr><td>التمرير القصير</td><td><div class="range-wrapper"><input type="range" name="skill1" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التمرير المتوسط</td><td><div class="range-wrapper"><input type="range" name="skill2" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التمرير الطويل</td><td><div class="range-wrapper"><input type="range" name="skill3" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التحكم بالكرة (الكونترول)</td><td><div class="range-wrapper"><input type="range" name="skill4" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التمريرات البينية</td><td><div class="range-wrapper"><input type="range" name="skill5" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>تبادل الكرات (وان تو)</td><td><div class="range-wrapper"><input type="range" name="skill6" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>الرأس الدفاعي</td><td><div class="range-wrapper"><input type="range" name="skill7" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>الرأس الهجومي</td><td><div class="range-wrapper"><input type="range" name="skill8" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التسديد على المرمى</td><td><div class="range-wrapper"><input type="range" name="skill9" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>اللعب بالرجل اليسرى</td><td><div class="range-wrapper"><input type="range" name="skill10" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>اللعب بالرجل اليمنى</td><td><div class="range-wrapper"><input type="range" name="skill11" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section data-section-name="الجانب السلوكي والتربوي">
+                    <h3>2. الجانب السلوكي والتربوي - تقييم %</h3>
+                    <table>
+                        <thead><tr><th>المعيار</th><th>التقييم %</th></tr></thead>
+                        <tbody>
+                            <tr><td>الانضباط في المواعيد</td><td><div class="range-wrapper"><input type="range" name="behav1" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>الروح الرياضية مع الزملاء</td><td><div class="range-wrapper"><input type="range" name="behav2" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section data-section-name="الجانب التكتيكي">
+                    <h3>3. الجانب التكتيكي - تقييم %</h3>
+                    <table>
+                        <thead><tr><th>المعيار</th><th>التقييم %</th></tr></thead>
+                        <tbody>
+                            <tr><td>التمويه / تغطية الكرة</td><td><div class="range-wrapper"><input type="range" name="tac1" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التموضع (الانتظار / الضغط)</td><td><div class="range-wrapper"><input type="range" name="tac2" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التموضع على الخصم</td><td><div class="range-wrapper"><input type="range" name="tac3" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>ارتكاب الفاولات التكتيكية</td><td><div class="range-wrapper"><input type="range" name="tac4" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التمرير تحت الضغط</td><td><div class="range-wrapper"><input type="range" name="tac5" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>امتصاص الهجمة</td><td><div class="range-wrapper"><input type="range" name="tac6" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>سرعة رد الفعل</td><td><div class="range-wrapper"><input type="range" name="tac7" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>سرعة التنفيذ</td><td><div class="range-wrapper"><input type="range" name="tac8" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section data-section-name="جانب اللياقة البدنية">
+                    <h3>4. جانب اللياقة البدنية - تقييم %</h3>
+                    <table>
+                        <thead><tr><th>المعيار</th><th>التقييم %</th></tr></thead>
+                        <tbody>
+                            <tr><td>السرعة الجري</td><td><div class="range-wrapper"><input type="range" name="phys1" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>القفز العالي</td><td><div class="range-wrapper"><input type="range" name="phys2" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التحمل</td><td><div class="range-wrapper"><input type="range" name="phys3" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>قوة التلاحم</td><td><div class="range-wrapper"><input type="range" name="phys4" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>المقاومة</td><td><div class="range-wrapper"><input type="range" name="phys5" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>التوافق الحركي</td><td><div class="range-wrapper"><input type="range" name="phys6" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section data-section-name="الجانب الذهني">
+                    <h3>5. الجانب الذهني - تقييم %</h3>
+                    <table>
+                        <thead><tr><th>المعيار</th><th>التقييم %</th></tr></thead>
+                        <tbody>
+                            <tr><td>التركيز العالي</td><td><div class="range-wrapper"><input type="range" name="ment1" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>الثقة بالنفس</td><td><div class="range-wrapper"><input type="range" name="ment2" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>اتخاذ القرار</td><td><div class="range-wrapper"><input type="range" name="ment3" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                            <tr><td>الذكاء الميداني</td><td><div class="range-wrapper"><input type="range" name="ment4" min="0" max="100" value="50" oninput="updateRangeLabel(this)"><span class="percentage-label">50%</span></div></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <h3>ملاحظات عامة:</h3>
+                <textarea id="pNotes" rows="3" placeholder="أكتب هنا نصائح لتطوير اللاعب..."></textarea>
+
+                <div style="margin-top: 30px; text-align: center;" class="no-print" id="formButtons">
+                    <button type="button" class="btn btn-save" onclick="saveToTable()">
+                        <i class="fas fa-save"></i> حفظ البيانات
+                    </button>
+                    <button type="button" class="btn btn-print" onclick="window.print()">
+                        <i class="fas fa-print"></i> طباعة PDF
+                    </button>
+                    <button type="button" class="btn btn-word" onclick="exportToWord()">
+                        <i class="fas fa-file-word"></i> تحميل ملف Word (الحالي)
+                    </button>
+                    <button type="button" class="btn btn-all-word" onclick="exportAllToWord()">
+                        <i class="fas fa-file-archive"></i> تحميل السجل كاملاً (Word)
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-card">
+            <h3>📋 سجل التقييمات المحفوظة</h3>
+            <div class="no-print">
+                <input type="text" id="searchInput" onkeyup="searchPlayers()" placeholder="🔍 ابحث عن اسم اللاعب في السجل...">
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>#</th> <th>الرقم</th> <th>الصورة</th>
+                            <th>اللاعب</th>
+                            <th>الفئة</th>
+                            <th>التاريخ</th>
+                            <th>النتيجة</th>
+                            <th class="no-print">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let editId = null;
+        let allPlayersData = []; 
+        let autoImgBase64 = null; 
+        let myChart = null;
+        let currentChartType = 'radar'; // النوع الافتراضي
+
+        function changeChartType(type) {
+            currentChartType = type;
+            updateChart();
+        }
+
+        function updateRangeLabel(input) {
+            input.nextElementSibling.innerText = input.value + '%';
+            updateChart(); // تحديث الرسم عند كل حركة
+        }
+
+        function toggleMode() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-moon';
+                localStorage.setItem('user-theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+                localStorage.setItem('user-theme', 'dark');
+            }
+        }
+
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('user-theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            
+            loadCoaches();
+            loadPlayersFromDB(); 
+            loadData();
+            setTimeout(updateChart, 500); // تأخير بسيط لضمان تحميل البيانات
+        };
+
+        // --- وظيفة الرسم البياني المحسن مع اختيار النوع ---
+        function updateChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            const sections = ['skill', 'behav', 'tac', 'phys', 'ment'];
+            const labels = ['الفني', 'السلوكي', 'التكتيكي', 'اللياقة', 'الذهني'];
+
+            // حساب البيانات الحالية
+            const currentData = sections.map(sec => {
+                const inputs = document.querySelectorAll(`input[name^="${sec}"]`);
+                let sum = 0;
+                inputs.forEach(input => sum += parseInt(input.value));
+                return (sum / (inputs.length || 1)).toFixed(1);
+            });
+
+            if (myChart) { myChart.destroy(); }
+
+            myChart = new Chart(ctx, {
+                type: currentChartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'التقييم الحالي %',
+                        data: currentData,
+                        backgroundColor: currentChartType === 'doughnut' 
+                            ? ['#2563eb', '#fbbf24', '#ef4444', '#22c55e', '#6366f1'] 
+                            : 'rgba(37, 99, 235, 0.4)',
+                        borderColor: '#2563eb',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#2563eb',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: (currentChartType !== 'doughnut' && currentChartType !== 'radar') ? {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 100,
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(255,255,255,0.05)' }
+                        },
+                        x: {
+                            ticks: { color: '#94a3b8' }
+                        }
+                    } : (currentChartType === 'radar' ? {
+                        r: {
+                            angleLines: { color: 'rgba(255,255,255,0.1)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            min: 0, max: 100,
+                            ticks: { display: false, stepSize: 20 },
+                            pointLabels: { color: '#f1f5f9', font: { size: 14, family: 'Cairo' } }
+                        }
+                    } : {}),
+                    plugins: {
+                        legend: { labels: { color: '#f1f5f9', font: { family: 'Cairo' } } }
+                    }
+                }
+            });
+        }
+
+        function loadCoaches() {
+            const dbName = "AcademyManagerDB";
+            const request = indexedDB.open(dbName, 1);
+            request.onsuccess = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains("coaches")) return;
+                const tx = db.transaction("coaches", "readonly");
+                tx.objectStore("coaches").getAll().onsuccess = (ev) => {
+                    const select = document.getElementById('pCoach');
+                    ev.target.result.forEach(c => {
+                        let opt = document.createElement('option');
+                        opt.value = opt.innerText = c.name;
+                        select.appendChild(opt);
+                    });
+                };
+            };
+        }
+
+        function loadPlayersFromDB() {
+            const dbName = "AmalGuichSystem"; 
+            const storeName = "players";
+            const request = indexedDB.open(dbName, 1);
+            
+            request.onsuccess = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(storeName)) return;
+                
+                const transaction = db.transaction([storeName], "readonly");
+                const store = transaction.objectStore(storeName);
+                store.getAll().onsuccess = (ev) => {
+                    allPlayersData = ev.target.result;
+                    const select = document.getElementById('pName');
+                    select.innerHTML = '<option value="">-- اختر اللاعب --</option>';
+                    allPlayersData.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.name;
+                        opt.innerText = p.name;
+                        select.appendChild(opt);
+                    });
+                };
+            };
+        }
+
+        function autoFillPlayerData() {
+            const selectedName = document.getElementById('pName').value;
+            const player = allPlayersData.find(p => p.name === selectedName);
+            if (player) {
+                document.getElementById('pCategory').value = player.category || '';
+                autoImgBase64 = player.photo || null; 
+                if(autoImgBase64) document.getElementById('imgStatus').style.display = "block";
+            } else {
+                document.getElementById('pCategory').value = '';
+                autoImgBase64 = null;
+                document.getElementById('imgStatus').style.display = "none";
+            }
+            updateChart(); // تحديث الرسم عند تغيير اللاعب
+        }
+
+        function searchPlayers() {
+            let input = document.getElementById("searchInput");
+            let filter = input.value.toLowerCase();
+            let table = document.getElementById("dataTable");
+            let tr = table.getElementsByTagName("tr");
+
+            for (let i = 1; i < tr.length; i++) {
+                let tdName = tr[i].getElementsByTagName("td")[3];
+                if (tdName) {
+                    let txtValue = tdName.textContent || tdName.innerText;
+                    tr[i].style.display = txtValue.toLowerCase().indexOf(filter) > -1 ? "" : "none";
+                }
+            }
+        }
+
+        function calculateResult() {
+            const rangeInputs = document.querySelectorAll('#evalForm input[type="range"]');
+            let rangeSum = 0;
+            rangeInputs.forEach(input => rangeSum += parseInt(input.value));
+            const totalAvg = rangeSum / (rangeInputs.length || 1);
+            
+            if (totalAvg >= 85) return "ممتاز 🌟";
+            if (totalAvg >= 65) return "جيد 👍";
+            if (totalAvg >= 45) return "متوسط ⚠️";
+            return "يحتاج تطوير 🛠️";
+        }
+
+        async function saveToTable() {
+            const name = document.getElementById('pName').value;
+            const date = document.getElementById('pDate').value;
+            const pNumber = document.getElementById('pNumber').value;
+            if(!name || !date) return alert("يرجى اختيار اسم اللاعب والتاريخ");
+
+            let players = JSON.parse(localStorage.getItem('footballPlayers')) || [];
+            
+            let imgSrc = autoImgBase64 || "https://via.placeholder.com/45";
+            const imgInput = document.getElementById('pImg');
+            if (imgInput.files[0]) imgSrc = await toBase64(imgInput.files[0]);
+
+            const ratings = {};
+            document.querySelectorAll('#evalForm input[type="range"]').forEach(range => {
+                ratings[range.name] = range.value;
+            });
+
+            const playerData = {
+                id: editId || Date.now(),
+                coach: document.getElementById('pCoach').value,
+                name, date, pNumber,
+                cat: document.getElementById('pCategory').value,
+                pos: document.getElementById('pPos').value,
+                notes: document.getElementById('pNotes').value,
+                result: calculateResult(),
+                img: imgSrc,
+                ratings: ratings
+            };
+
+            if (editId) {
+                players = players.map(p => p.id === editId ? playerData : p);
+            } else {
+                players.push(playerData);
+            }
+
+            localStorage.setItem('footballPlayers', JSON.stringify(players));
+            resetForm();
+            loadData();
+            alert("تم حفظ التقييم بنجاح!");
+        }
+
+        function loadData() {
+            const players = JSON.parse(localStorage.getItem('footballPlayers')) || [];
+            const tbody = document.querySelector("#dataTable tbody");
+            tbody.innerHTML = players.map((p, index) => `
+                <tr>
+                    <td>${index + 1}</td> 
+                    <td style="font-weight:bold; color:var(--accent)">${p.pNumber || '-'}</td> 
+                    <td><img src="${p.img}" class="player-img-table"></td>
+                    <td>${p.name}</td>
+                    <td>${p.cat}</td>
+                    <td>${p.date}</td>
+                    <td style="font-weight:bold">${p.result}</td>
+                    <td class="no-print">
+                        <button class="btn btn-report" onclick="editPlayer(${p.id})"><i class="fas fa-eye"></i> عرض</button>
+                        <button class="btn btn-delete" onclick="deletePlayer(${p.id})">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deletePlayer(id) {
+            if(confirm("هل تريد حذف هذا التقييم؟")) {
+                let players = JSON.parse(localStorage.getItem('footballPlayers'));
+                localStorage.setItem('footballPlayers', JSON.stringify(players.filter(p => p.id !== id)));
+                loadData();
+            }
+        }
+
+        function editPlayer(id) {
+            const p = JSON.parse(localStorage.getItem('footballPlayers')).find(i => i.id === id);
+            editId = id;
+            document.getElementById('pName').value = p.name;
+            document.getElementById('pCoach').value = p.coach;
+            document.getElementById('pDate').value = p.date;
+            document.getElementById('pNumber').value = p.pNumber || '';
+            document.getElementById('pCategory').value = p.cat;
+            document.getElementById('pPos').value = p.pos;
+            document.getElementById('pNotes').value = p.notes;
+            autoImgBase64 = p.img;
+            
+            if(p.ratings) {
+                Object.keys(p.ratings).forEach(key => {
+                    const range = document.querySelector(`input[name="${key}"]`);
+                    if(range) {
+                        range.value = p.ratings[key];
+                        range.nextElementSibling.innerText = range.value + '%';
+                    }
+                });
+            }
+            updateChart();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() { 
+            editId = null; 
+            document.getElementById('evalForm').reset();
+            document.getElementById('pName').value = "";
+            document.getElementById('pNumber').value = "";
+            document.getElementById('pCategory').value = "";
+            document.getElementById('imgStatus').style.display = "none";
+            autoImgBase64 = null;
+            document.querySelectorAll('.percentage-label').forEach(label => label.innerText = "50%");
+            updateChart();
+        }
+
+        const toBase64 = file => new Promise((r, j) => {
+            const fr = new FileReader();
+            fr.readAsDataURL(file);
+            fr.onload = () => r(fr.result);
+        });
+
+        // دوال التصدير Word
+        function buildPlayerHtml(p, pageBreak) {
+            let tables = "";
+            const sections = document.querySelectorAll('#evalForm section');
+            sections.forEach(section => {
+                const title = section.getAttribute('data-section-name');
+                tables += `<h3 style="color:#2563eb; margin-top:20px;">${title}</h3>`;
+                tables += `<table style="width:100%; border-collapse:collapse; margin-bottom:10px;">
+                    <tr style="background:#f1f5f9;"><th style="border:1px solid #ccc; padding:8px; text-align:right;">المعيار</th><th style="border:1px solid #ccc; padding:8px; text-align:center;">التقييم</th></tr>`;
+                const rows = section.querySelectorAll('tbody tr');
+                rows.forEach(row => {
+                    const skillName = row.cells[0].innerText;
+                    const inputName = row.querySelector('input').name;
+                    const val = (p.ratings && p.ratings[inputName]) || "50";
+                    tables += `<tr><td style="border:1px solid #ccc; padding:8px; text-align:right;">${skillName}</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${val}%</td></tr>`;
+                });
+                tables += `</table>`;
+            });
+            return `<div style="${pageBreak ? 'page-break-before: always;' : ''} font-family: Arial; direction: rtl;">
+                    <div style="text-align: center; border-bottom: 2px solid #2563eb;"><h1>أكاديمية أمل كيش</h1><h2>تقرير التقييم</h2></div>
+                    <p><b>اللاعب:</b> ${p.name} | <b>الرقم:</b> ${p.pNumber || '-'}</p>
+                    <p><b>الفئة:</b> ${p.cat} | <b>التاريخ:</b> ${p.date}</p>
+                    <p><b>النتيجة:</b> ${p.result} | <b>المدرب:</b> ${p.coach}</p>
+                    ${tables}<br><b>الملاحظات:</b> ${p.notes || "لا يوجد"}</div>`;
+        }
+
+        function exportAllToWord() {
+            const players = JSON.parse(localStorage.getItem('footballPlayers')) || [];
+            if (players.length === 0) return alert("لا توجد تقييمات");
+            let reportsHtml = "";
+            players.forEach((p, index) => { reportsHtml += buildPlayerHtml(p, index > 0); });
+            downloadWord(reportsHtml, "سجل_التقارير");
+        }
+
+        function exportToWord() {
+            const name = document.getElementById('pName').value;
+            if(!name) return alert("اختر لاعب أولاً");
+            const currentData = {
+                name,
+                coach: document.getElementById('pCoach').value,
+                date: document.getElementById('pDate').value,
+                pNumber: document.getElementById('pNumber').value,
+                cat: document.getElementById('pCategory').value,
+                pos: document.getElementById('pPos').value,
+                notes: document.getElementById('pNotes').value,
+                result: calculateResult(),
+                ratings: {}
+            };
+            document.querySelectorAll('#evalForm input[type="range"]').forEach(r => currentData.ratings[r.name] = r.value);
+            downloadWord(buildPlayerHtml(currentData, false), `تقرير_${currentData.name}`);
+        }
+
+        function downloadWord(htmlContent, filename) {
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body>";
+            const footer = "</body></html>";
+            const blob = new Blob(['\ufeff', header + htmlContent + footer], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url; link.download = filename + ".doc"; link.click();
+        }
+    </script>
+</body>
+</html>

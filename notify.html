@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>برنامج الإخبار الاحترافي — تحليل + تقييم + PDF + إحصائيات</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ========================= Luxury Contracts Theme (No data / IDs changes) ========================= */
+    :root{
+      --primary:#0f172a;
+      --secondary:#2563eb;
+      --accent:#fbbf24;
+      --danger:#ef4444;
+      --success:#22c55e;
+      --sidebar-width:300px;
+
+      --bg-body:
+        radial-gradient(1200px 520px at 10% 10%, rgba(37,99,235,.20), transparent 55%),
+        radial-gradient(980px 520px at 88% 12%, rgba(251,191,36,.18), transparent 60%),
+        radial-gradient(860px 420px at 40% 92%, rgba(34,197,94,.10), transparent 60%),
+        linear-gradient(180deg,#070b18,#0b1226 45%, #0f172a);
+
+      --card-bg: rgba(30, 41, 59, 0.62);
+      --glass: rgba(255,255,255,0.06);
+      --header-bg: rgba(30, 41, 59, 0.52);
+      --text-main:#f1f5f9;
+      --text-muted:#94a3b8;
+      --border-alpha: rgba(255, 255, 255, 0.12);
+      --shadow: 0 18px 60px rgba(0,0,0,.28);
+      --shadow-soft: 0 14px 36px rgba(0,0,0,.18);
+      --btn-bg: linear-gradient(145deg, rgba(30,41,59,.88), rgba(15,23,42,.88));
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+    }
+    [data-theme="light"]{
+      --bg-body:
+        radial-gradient(1200px 520px at 10% 10%, rgba(37,99,235,.12), transparent 55%),
+        radial-gradient(980px 520px at 88% 12%, rgba(251,191,36,.10), transparent 60%),
+        linear-gradient(180deg,#f8fafc,#e2e8f0);
+
+      --card-bg: rgba(255,255,255,0.92);
+      --glass: rgba(15,23,42,0.05);
+      --header-bg: rgba(255,255,255,0.86);
+      --text-main:#0f172a;
+      --text-muted:#475569;
+      --border-alpha: rgba(15,23,42,0.12);
+      --btn-bg: #ffffff;
+      --shadow: 0 18px 50px rgba(2,6,23,.12);
+      --shadow-soft: 0 14px 30px rgba(2,6,23,.10);
+    }
+
+    *{ box-sizing:border-box; transition: .22s ease; }
+    html,body{ height:100%; }
+
+    body{
+      font-family:'Cairo',sans-serif;
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      color:var(--text-main);
+      background:var(--bg-body);
+      background-attachment:fixed;
+    }
+
+    /* ===== Theme Button ===== */
+    .mode-toggle{
+      position:fixed; top:20px; left:20px; z-index:1200;
+      width:48px; height:48px; border-radius:50%;
+      background:linear-gradient(135deg, rgba(37,99,235,1), rgba(56,189,248,.9));
+      color:#fff; border:none; cursor:pointer;
+      box-shadow:0 14px 30px rgba(0,0,0,.22);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .mode-toggle:hover{ transform: translateY(-2px); }
+    .mode-toggle:active{ transform: scale(.96); }
+
+    /* ===== Sidebar ===== */
+    nav{
+      width:var(--sidebar-width);
+      position:fixed; right:0; top:0; bottom:0;
+      background: rgba(2,6,23,.78);
+      backdrop-filter: blur(14px);
+      border-left:1px solid rgba(255,255,255,.06);
+      padding:0 18px 18px;
+      display:flex; flex-direction:column; z-index:1000;
+    }
+
+    .academy-identity-box{
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      border-bottom:2px solid rgba(37,99,235,.85);
+      border-radius:0 0 22px 22px;
+      padding:18px 14px;
+      margin-bottom:16px;
+      text-align:center;
+      display:flex; flex-direction:column; gap:10px;
+      align-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .academy-identity-box:before{
+      content:"";
+      position:absolute;
+      inset:auto -80px -80px auto;
+      width:220px; height:220px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(251,191,36,.18), transparent 62%);
+      pointer-events:none;
+    }
+
+    #mainLogo{
+      width:82px; height:82px; border-radius:50%;
+      object-fit:cover;
+      border:3px solid rgba(251,191,36,.95);
+      background:#fff;
+      display:none;
+      box-shadow: 0 14px 26px rgba(0,0,0,.22);
+    }
+    #defaultIcon{
+      color:#fff; opacity:.95; margin-top:4px;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,.22));
+    }
+    #mainName{
+      font-family:'Changa',sans-serif;
+      font-size:1.12rem; margin:0;
+      color:#f8fafc;
+      line-height:1.2; font-weight:800;
+    }
+
+    .identity-details{
+      width:100%;
+      display:flex; flex-direction:column; gap:8px;
+      font-size:.80rem;
+      color:#cbd5e1; opacity:.92;
+    }
+    .identity-details span{
+      background: var(--glass);
+      border:1px solid var(--border-alpha);
+      padding:9px 10px;
+      border-radius:14px;
+      text-align:right;
+      display:flex; gap:8px;
+      align-items:center;
+      justify-content:flex-start;
+    }
+    .identity-details span i{ opacity:.95; color: rgba(56,189,248,.95); }
+
+    nav ul{list-style:none; padding:0; margin:0; flex:1; overflow:auto;}
+    nav ul li a{
+      color:#94a3b8;
+      text-decoration:none;
+      display:flex; align-items:center;
+      padding:12px 14px;
+      border-radius:16px;
+      margin-bottom:8px;
+      font-weight:800;
+      border:1px solid transparent;
+      background: transparent;
+    }
+    nav ul li a i{margin-left:10px;}
+    nav ul li a:hover{
+      background: rgba(37,99,235,.14);
+      border-color: rgba(37,99,235,.25);
+      color:#e2e8f0;
+      transform: translateY(-1px);
+    }
+    nav ul li a.active{
+      background: linear-gradient(135deg, rgba(37,99,235,1), rgba(56,189,248,.92));
+      color:#fff;
+      box-shadow: 0 16px 30px rgba(37,99,235,.28);
+      border-color: rgba(255,255,255,.12);
+    }
+
+    /* ===== Main ===== */
+    main{
+      flex:1;
+      margin-right: var(--sidebar-width);
+      padding: 34px 34px 70px;
+    }
+
+    .header-box{
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border:1px solid var(--border-alpha);
+      box-shadow: var(--shadow);
+      border-radius:var(--radius-xl);
+      padding:22px;
+      margin-bottom:22px;
+      overflow:hidden;
+      position:relative;
+    }
+    .header-box:before{
+      content:"";
+      position:absolute;
+      width:280px; height:280px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(251,191,36,.20), transparent 62%);
+      top:-140px; left:-140px;
+      pointer-events:none;
+    }
+    .header-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .header-box h2{
+      font-family:'Changa',sans-serif;
+      margin:0;
+      font-size:1.95rem;
+      color:var(--text-main);
+      display:flex; gap:10px; align-items:center;
+      font-weight:900;
+    }
+    .header-box p{
+      margin:10px 0 0;
+      color:var(--text-muted);
+      line-height:1.9;
+      font-weight:800;
+    }
+
+    /* ===== App compatibility layer ===== */
+    .wrap{max-width:1150px;margin:auto;padding:25px}
+    h2{margin:0 0 6px;font-weight:900}
+    p{opacity:.88;font-weight:800;margin:0 0 18px}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media(max-width:950px){.grid{grid-template-columns:1fr}}
+
+    label{font-weight:900;margin:6px 0;display:block}
+    input,select,textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:16px;
+      border:1px solid var(--border-alpha);
+      background: rgba(255,255,255,.06);
+      color:var(--text-main);
+      font-weight:900;
+      outline:none;
+    }
+    input:focus,select:focus,textarea:focus{
+      border-color: rgba(56,189,248,.55);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.18);
+    }
+    textarea{min-height:110px;resize:vertical}
+
+    .card{
+      position:relative;
+      padding:20px;
+      border-radius:var(--radius-xl);
+      background:var(--card-bg);
+      backdrop-filter:blur(12px);
+      margin-bottom:18px;
+      box-shadow: var(--shadow-soft);
+      border:1px solid rgba(255,255,255,.07);
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:0; padding:2px;
+      border-radius:calc(var(--radius-xl) + 2px);
+      background:linear-gradient(135deg, rgba(251,191,36,.95), rgba(37,99,235,.95));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor; mask-composite:exclude;
+      opacity:.85; pointer-events:none;
+    }
+    .card::after{
+      content:"";
+      position:absolute; inset:auto -80px -80px auto;
+      width:200px; height:200px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(37,99,235,.20), transparent 62%);
+      pointer-events:none;
+    }
+    .card > *{position:relative;z-index:1}
+
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+    button{
+      padding:11px 14px;
+      border:none;
+      border-radius:16px;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow: 0 12px 24px rgba(0,0,0,.16);
+    }
+    button:hover{ transform: translateY(-2px); }
+    button:active{transform:scale(.99)}
+    .b1{background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff}
+    .b2{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111}
+    .b3{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+    .b4{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+    .b5{background:rgba(255,255,255,.08);color:var(--text-main);border:1px solid var(--border-alpha)}
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 12px;
+      border-radius:999px;
+      background:rgba(37,99,235,.14);
+      border:1px solid rgba(37,99,235,.25);
+      font-weight:900;
+    }
+    .out{white-space:pre-line;line-height:1.95;font-weight:800}
+    .small{opacity:.90;font-weight:800;color:var(--text-muted)}
+    .hr{height:1px;background:rgba(255,255,255,.10);margin:14px 0;border-radius:999px}
+
+    /* Quick Summary */
+    .quick{display:none}
+    .quick h3{margin:0 0 10px;font-weight:900}
+    .summary-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    @media(max-width:950px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+    .summary-item{
+      background:rgba(255,255,255,.05);
+      padding:12px;border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .summary-item span{display:block;font-weight:900}
+    .summary-item small{opacity:.88;color:var(--text-muted);font-weight:900}
+
+    /* meters */
+    .meter{
+      margin-top:14px;
+      background:rgba(255,255,255,.05);
+      padding:14px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .meter-top{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+      font-weight:900;
+      flex-wrap:wrap;
+    }
+    .bar{
+      height:16px;
+      border-radius:999px;
+      background:rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .fill{ height:100%; width:0%; transition:.45s ease; border-radius:999px; }
+    .fill.low{background:linear-gradient(90deg,#22c55e,#16a34a)}
+    .fill.mid{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+    .fill.high{background:linear-gradient(90deg,#ef4444,#dc2626)}
+    .fill.good{background:linear-gradient(90deg,#38bdf8,#2563eb)}
+    .fill.ok{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+    .fill.bad{background:linear-gradient(90deg,#ef4444,#dc2626)}
+
+    .badgeRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .badge{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:16px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.12);
+      font-weight:900;
+    }
+    .badge b{color:var(--text-main)}
+    .badge small{color:var(--text-muted);font-weight:900}
+
+    /* Print / PDF */
+    @page { size: A4; margin: 1cm; }
+    @media print{
+      body{background:#fff;color:#000}
+      nav,.mode-toggle,.no-print{display:none !important}
+      main{margin:0 !important; padding:0 !important}
+      .wrap{max-width:none;padding:0}
+      .card{
+        background:#fff !important;
+        box-shadow:none !important;
+        border:1px solid #d1d5db !important;
+      }
+      .card::before,.card::after{display:none !important}
+      input,select,textarea{display:none !important}
+      .out{color:#111827}
+      .pill{background:#f1f5f9;border:1px solid #e5e7eb;color:#111827}
+    }
+
+    /* Responsive sidebar */
+    @media (max-width: 992px){
+      nav{ width: 86px; padding: 10px; }
+      .academy-identity-box, .identity-details, #mainName, nav ul li a span{ display:none; }
+      #mainLogo{ width:52px; height:52px; display:block !important; }
+      main{ margin-right: 86px; padding: 18px; }
+    }
+
+    table{direction:rtl}
+  </style>
+</head>
+
+<body data-theme="dark">
+
+<button class="mode-toggle" id="themeBtn" onclick="toggleMode()">
+  <i class="fas fa-sun" id="themeIcon"></i>
+</button>
+
+<nav>
+  <div class="academy-identity-box">
+    <img id="mainLogo" src="" alt="شعار الأكاديمية">
+    <i id="defaultIcon" class="fas fa-futbol fa-3x"></i>
+    <h1 id="mainName">تحميل...</h1>
+    <div class="identity-details">
+      <span id="mainPhone"></span>
+      <span id="mainEmail"></span>
+      <span id="mainAddress"></span>
+    </div>
+  </div>
+
+  <ul>
+    <li><a href="../index.html"><i class="fas fa-chart-pie"></i> <span>الرئيسية</span></a></li>
+    <li><a href="#" class="active"><i class="fas fa-wallet"></i> <span>عقود الشراكة</span></a></li>
+    <li><a href="../pages/coaches.html"><i class="fas fa-chalkboard-teacher"></i> <span>المدربين</span></a></li>
+    <li><a href="../pages/players.html"><i class="fas fa-users"></i> <span>اللاعبين</span></a></li>
+    <li><a href="../pages/parametre.html"><i class="fas fa-cogs"></i> <span>الإعدادات</span></a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="header-box">
+    <div class="header-top">
+      <div>
+        <h2><i class="fas fa-bullhorn"></i> برنامج الإخبار الاحترافي</h2>
+        <p>تحليل إداري متقدم + تقييم جودة + PDF جاهز للطباعة + إحصائيات الاستعمال</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <div class="no-print">
+      <h2>📣 برنامج الإخبار الاحترافي</h2>
+      <p>تحليل إداري متقدم + تقييم جودة (10/10) + إعداد PDF جاهز للطباعة + إحصائيات الاستعمال</p>
+    </div>
+
+    <!-- ===== Inputs ===== -->
+    <div class="card no-print">
+      <div class="grid">
+        <div>
+          <label>الجهة المستهدفة</label>
+          <select id="audience">
+            <option value="parents">أولياء الأمور</option>
+            <option value="footballParents">أولياء تلاميذ كرة القدم</option>
+            <option value="club">النادي / الشريك</option>
+            <option value="authority">السلطة / الجهات الرسمية</option>
+            <option value="director">المدير / الإدارة الداخلية</option>
+            <option value="other">جهة أخرى</option>
+          </select>
+        </div>
+        <div>
+          <label>نوع الإخبار</label>
+          <select id="type">
+            <option value="info">إخبار</option>
+            <option value="request">طلب (ترخيص/موافقة/دعم)</option>
+            <option value="invite">دعوة</option>
+            <option value="warning">تنبيه/إجراء تنظيمي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <label>مستوى الصياغة</label>
+          <select id="levelStyle">
+            <option value="admin" selected>احترافي إداري</option>
+            <option value="ministry">مستوى وزارة</option>
+            <option value="international">مستوى أكاديمية دولية</option>
+          </select>
+        </div>
+        <div>
+          <label>درجة الرسمية</label>
+          <select id="tone">
+            <option value="veryFormal">رسمي جداً</option>
+            <option value="formal" selected>رسمي</option>
+            <option value="simple">بسيط وواضح</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <label>موضوع الإخبار</label>
+          <input id="topic" placeholder="مثال: تغيير توقيت الحصص / مباراة / تأجيل اختبار..." />
+        </div>
+        <div>
+          <label>التاريخ</label>
+          <input id="date" placeholder="مثال: 2026/02/23" />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <label>التوقيت</label>
+          <input id="time" placeholder="مثال: 18:00 - 19:30" />
+        </div>
+        <div>
+          <label>المكان</label>
+          <input id="place" placeholder="مثال: ملعب الأكاديمية / القاعة..." />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <label>الفئة/المستوى (اختياري)</label>
+          <input id="level" placeholder="مثال: U13 / مبتدئين..." />
+        </div>
+        <div>
+          <label>وسيلة التواصل (اختياري)</label>
+          <input id="contact" placeholder="مثال: 06xxxxxxxx / البريد..." />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <label>السبب/الخلفية</label>
+          <textarea id="reason" placeholder="لماذا هذا الإخبار؟ اكتب السبب بشكل واضح..."></textarea>
+        </div>
+        <div>
+          <label>ما المطلوب من المتلقي (Call to Action)</label>
+          <textarea id="action" placeholder="مثال: الحضور قبل 15 دقيقة / إحضار الوثائق / تأكيد المشاركة..."></textarea>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <label>جهة الإصدار/التوقيع</label>
+          <input id="issuer" placeholder="مثال: إدارة الأكاديمية" />
+        </div>
+        <div>
+          <label>مرجع/رقم المراسلة (اختياري)</label>
+          <input id="ref" placeholder="مثال: 2026/105" />
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="b2" onclick="analyzeAndGenerate()">🧠 تحليل متقدم + توليد</button>
+        <button class="b1" onclick="copyText('official')">📋 نسخ النص الرسمي</button>
+        <button class="b3" onclick="copyText('wa')">💬 نسخ واتساب</button>
+        <button class="b5" onclick="exportPDF()">📑 طباعة / PDF (A4)</button>
+        <button class="b4" onclick="clearAll()">🧽 مسح</button>
+      </div>
+
+      <div class="small" style="margin-top:10px">
+        💡 للتصدير PDF: اضغط “طباعة/PDF” ثم اختر “Save as PDF”. الهوامش مضبوطة 1cm تلقائياً.
+      </div>
+    </div>
+
+    <!-- ===== Quick Summary (Top) ===== -->
+    <div class="card quick" id="quickBox">
+      <h3>🧾 ملخص سريع</h3>
+      <div class="summary-grid">
+        <div class="summary-item"><span id="sumAudience">—</span><small>الجهة</small></div>
+        <div class="summary-item"><span id="sumTopic">—</span><small>الموضوع</small></div>
+        <div class="summary-item"><span id="sumDate">—</span><small>التاريخ</small></div>
+        <div class="summary-item"><span id="sumPlace">—</span><small>المكان</small></div>
+      </div>
+
+      <div class="meter">
+        <div class="meter-top">
+          <span id="riskLabel">مخاطر: —</span>
+          <span id="riskPercent">0%</span>
+        </div>
+        <div class="bar"><div class="fill" id="riskFill"></div></div>
+
+        <div class="meter-top" style="margin-top:14px">
+          <span id="qualityLabel">جودة الإخبار: — / 10</span>
+          <span id="qualityPercent">0%</span>
+        </div>
+        <div class="bar"><div class="fill" id="qualityFill"></div></div>
+
+        <div class="badgeRow">
+          <div class="badge"><small>اكتمال</small> <b id="bComplete">—</b></div>
+          <div class="badge"><small>وضوح</small> <b id="bClarity">—</b></div>
+          <div class="badge"><small>رسمية</small> <b id="bFormality">—</b></div>
+          <div class="badge"><small>امتثال</small> <b id="bCompliance">—</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Advanced Analysis ===== -->
+    <div class="card" id="analysisCard" style="display:none">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <span class="pill">🧠 تحليل إداري متقدم</span>
+        <span class="small">نواقص + مخاطر + توصيات عملية + نقاط امتثال</span>
+      </div>
+      <div class="hr"></div>
+      <div id="analysis" class="out"></div>
+    </div>
+
+    <!-- ===== Official ===== -->
+    <div class="card" id="officialCard" style="display:none">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;justify-content:space-between">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <span class="pill">📄 النص الرسمي</span>
+          <span class="small">جاهز للطباعة/الأرشفة — A4</span>
+        </div>
+        <button class="b5 no-print" onclick="printOfficial()">🖨️ طباعة الرسمي</button>
+      </div>
+      <div class="hr"></div>
+      <div id="official" class="out"></div>
+    </div>
+
+    <!-- ===== WhatsApp ===== -->
+    <div class="card no-print" id="waCard" style="display:none">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <span class="pill">💬 واتساب</span>
+        <span class="small">نسخة مختصرة وسريعة</span>
+      </div>
+      <div class="hr"></div>
+      <div id="wa" class="out"></div>
+    </div>
+
+    <!-- ===== Saved Records (IndexedDB) ===== -->
+    <div class="card no-print" id="dbCard">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <span class="pill">🗂️ السجلات المحفوظة</span>
+        <span class="small">تخزين دائم عبر IndexedDB</span>
+      </div>
+      <div class="hr"></div>
+
+      <div class="btns" style="margin-top:0">
+        <button class="b3" onclick="saveCurrentRecord()">💾 حفظ السجل</button>
+        <button class="b5" onclick="refreshRecords()">🔄 تحديث الجدول</button>
+        <button class="b4" onclick="deleteAllRecords()">🧨 حذف الكل</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div style="overflow:auto;border-radius:16px;border:1px solid rgba(255,255,255,.10)">
+        <table style="width:100%;border-collapse:collapse;min-width:900px">
+          <thead>
+            <tr style="background:rgba(255,255,255,.05)">
+              <th style="text-align:right;padding:10px;font-weight:900">#</th>
+              <th style="text-align:right;padding:10px;font-weight:900">الجهة</th>
+              <th style="text-align:right;padding:10px;font-weight:900">الموضوع</th>
+              <th style="text-align:right;padding:10px;font-weight:900">التاريخ</th>
+              <th style="text-align:right;padding:10px;font-weight:900">التوقيت</th>
+              <th style="text-align:right;padding:10px;font-weight:900">المكان</th>
+              <th style="text-align:right;padding:10px;font-weight:900">آخر تحديث</th>
+              <th style="text-align:right;padding:10px;font-weight:900">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTbody">
+            <tr>
+              <td colspan="8" style="padding:14px;opacity:.85">لا توجد سجلات بعد.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="small" style="margin-top:10px">
+        💡 زر “تعديل” يرجّع بيانات السجل إلى الحقول ثم يمكنك التوليد/التحديث ثم “حفظ السجل”.
+      </div>
+    </div>
+
+    <!-- ===== Stats ===== -->
+    <div class="card no-print" id="statsCard">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <span class="pill">📊 إحصائيات الاستعمال</span>
+        <span class="small">تُحفظ محلياً في المتصفح (localStorage)</span>
+      </div>
+      <div class="hr"></div>
+
+      <div class="summary-grid">
+        <div class="summary-item"><span id="stGen">0</span><small>عدد التوليدات</small></div>
+        <div class="summary-item"><span id="stCopyOfficial">0</span><small>نسخ الرسمي</small></div>
+        <div class="summary-item"><span id="stCopyWA">0</span><small>نسخ واتساب</small></div>
+        <div class="summary-item"><span id="stExport">0</span><small>طباعة/PDF</small></div>
+      </div>
+
+      <div class="hr"></div>
+      <div class="out" id="stAudienceDist"></div>
+
+      <div class="btns" style="margin-top:12px">
+        <button class="b5" onclick="resetStats()">♻️ تصفير الإحصائيات</button>
+      </div>
+    </div>
+
+  </div><!-- /wrap -->
+</main>
+
+<script>
+/* ======================= Theme toggle ======================= */
+function toggleMode() {
+  const body = document.body;
+  const icon = document.getElementById('themeIcon');
+  const currentTheme = body.getAttribute('data-theme');
+
+  if (currentTheme === 'dark') {
+    body.setAttribute('data-theme', 'light');
+    icon.className = 'fas fa-moon';
+    localStorage.setItem('user-theme', 'light');
+  } else {
+    body.setAttribute('data-theme', 'dark');
+    icon.className = 'fas fa-sun';
+    localStorage.setItem('user-theme', 'dark');
+  }
+}
+
+/* ======================= Identity bridge =======================
+Reads from localStorage:
+academyName/academyPhone/academyEmail/academyAddress/academyLogo
+=============================================================== */
+function applyAcademyIdentity(){
+  const name = localStorage.getItem("academyName") || "أكاديميتك";
+  const phone = localStorage.getItem("academyPhone") || "";
+  const email = localStorage.getItem("academyEmail") || "";
+  const address = localStorage.getItem("academyAddress") || "";
+  const logo = localStorage.getItem("academyLogo") || "";
+
+  const mainName = document.getElementById("mainName");
+  const mainLogo = document.getElementById("mainLogo");
+  const defaultIcon = document.getElementById("defaultIcon");
+
+  const mainPhone = document.getElementById("mainPhone");
+  const mainEmail = document.getElementById("mainEmail");
+  const mainAddress = document.getElementById("mainAddress");
+
+  if(mainName) mainName.textContent = name;
+
+  if(mainLogo && defaultIcon){
+    if(logo && logo.trim()){
+      mainLogo.src = logo;
+      mainLogo.style.display = "block";
+      defaultIcon.style.display = "none";
+    }else{
+      mainLogo.style.display = "none";
+      defaultIcon.style.display = "block";
+    }
+  }
+
+  if(mainPhone){
+    mainPhone.innerHTML = phone
+      ? `<i class="fas fa-phone"></i> <b style="color:var(--text-main)">الهاتف:</b> ${escapeHtml(phone)}`
+      : `<i class="fas fa-phone"></i> <span style="opacity:.85">الهاتف: غير مسجل</span>`;
+  }
+
+  if(mainEmail){
+    mainEmail.innerHTML = email
+      ? `<i class="fas fa-envelope"></i> <b style="color:var(--text-main)">البريد:</b> ${escapeHtml(email)}`
+      : `<i class="fas fa-envelope"></i> <span style="opacity:.85">البريد: غير مسجل</span>`;
+  }
+
+  if(mainAddress){
+    mainAddress.innerHTML = address
+      ? `<i class="fas fa-location-dot"></i> <b style="color:var(--text-main)">العنوان:</b> ${escapeHtml(address)}`
+      : `<i class="fas fa-location-dot"></i> <span style="opacity:.85">العنوان: غير مسجل</span>`;
+  }
+}
+
+window.onload = () => {
+  const savedTheme = localStorage.getItem('user-theme') || 'dark';
+  document.body.setAttribute('data-theme', savedTheme);
+  document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+  if (typeof applyAcademyIdentity === "function") {
+    applyAcademyIdentity();
+  }
+};
+</script>
+
+<script>
+/* ======================= Utilities + Storage ======================= */
+const clean = v => (v||"").toString().trim();
+const STATS_KEY = "notify_stats_v1";
+
+function loadStats(){
+  try{
+    const s = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+    return {
+      generated: s.generated||0,
+      copyOfficial: s.copyOfficial||0,
+      copyWA: s.copyWA||0,
+      exported: s.exported||0,
+      audience: s.audience||{},
+      last: s.last||""
+    };
+  }catch(e){
+    return {generated:0,copyOfficial:0,copyWA:0,exported:0,audience:{},last:""};
+  }
+}
+
+function saveStats(s){ localStorage.setItem(STATS_KEY, JSON.stringify(s)); }
+
+function bumpStat(key, audienceKey){
+  const s = loadStats();
+  if(key) s[key] = (s[key]||0) + 1;
+  if(audienceKey){
+    s.audience[audienceKey] = (s.audience[audienceKey]||0) + 1;
+  }
+  s.last = new Date().toISOString();
+  saveStats(s);
+  renderStats();
+}
+
+function resetStats(){
+  if(!confirm("تأكيد تصفير الإحصائيات؟")) return;
+  localStorage.removeItem(STATS_KEY);
+  renderStats();
+}
+
+function renderStats(){
+  const s = loadStats();
+  document.getElementById("stGen").textContent = s.generated;
+  document.getElementById("stCopyOfficial").textContent = s.copyOfficial;
+  document.getElementById("stCopyWA").textContent = s.copyWA;
+  document.getElementById("stExport").textContent = s.exported;
+
+  const labels = {
+    parents:"أولياء الأمور",
+    footballParents:"أولياء تلاميذ كرة القدم",
+    club:"النادي / الشريك",
+    authority:"السلطة / الجهات الرسمية",
+    director:"الإدارة",
+    other:"جهة أخرى"
+  };
+
+  const dist = Object.keys(labels).map(k=>{
+    const n = s.audience[k] || 0;
+    return `- ${labels[k]}: ${n}`;
+  }).join("\n");
+
+  document.getElementById("stAudienceDist").textContent =
+    `توزيع الجهات المستهدفة:\n${dist}\nآخر نشاط: ${s.last ? s.last.replace("T"," ").slice(0,19) : "—"}`;
+}
+
+/* ======================= Profiles ======================= */
+function buildProfile(audience, tone, levelStyle){
+  const Tone = {
+    veryFormal: { open: "تنهي الجهة المصدرة إلى علم السادة المعنيين بالأمر ما يلي:", close: "وتفضلوا بقبول فائق عبارات التقدير والاحترام." },
+    formal:     { open: "تعلن الجهة المصدرة إلى علم كافة المعنيين ما يلي:", close: "شكراً لتفهمكم وتعاونكم." },
+    simple:     { open: "إشعار مهم:", close: "شكراً." }
+  };
+
+  const Audience = {
+    parents: {
+      title: "إشعار إلى أولياء الأمور",
+      focus: ["الوضوح","الطمأنة","التوقيت","المكان","المطلوب"],
+      risk: ["سوء فهم التوقيت","عدم معرفة المكان بدقة","غياب وسيلة تواصل","عدم تحديد ما يجب القيام به"],
+      compliance: ["ذكر التاريخ والتوقيت والمكان","نص واضح وقابل للفهم","ذكر المطلوب بشكل مباشر"]
+    },
+    footballParents: {
+      title: "إشعار إلى أولياء تلاميذ كرة القدم",
+      focus: ["التوقيت","السلامة","الحضور","المستلزمات","المكان"],
+      risk: ["عدم إحضار التجهيزات","التأخر عن الموعد","غياب توضيح مستوى/فئة","سوء فهم نقطة الالتقاء"],
+      compliance: ["ذكر نقطة الالتقاء/الملعب","التنبيه للحضور قبل الموعد","ذكر ما يجب إحضاره إن لزم"]
+    },
+    club: {
+      title: "إشعار تنسيقي إلى النادي/الشريك",
+      focus: ["التنسيق","اللوجستيك","التزامات الطرفين","مسؤول التواصل"],
+      risk: ["نقص التفاصيل التشغيلية","غياب مسؤول التواصل","غياب الموارد/اللوجستيك"],
+      compliance: ["تحديد المطلوب من الطرفين","ذكر مسؤول التنسيق","تحديد المكان/التوقيت بدقة"]
+    },
+    authority: {
+      title: "مراسلة رسمية إلى السلطة/الجهات المختصة",
+      focus: ["الدقة","الإطار التنظيمي","السلامة","الترخيص عند الحاجة"],
+      risk: ["غياب تاريخ/مكان/تقدير حضور","غياب تدابير السلامة","صياغة غير رسمية","غياب رقم المرجع"],
+      compliance: ["ذكر المرجع إن وجد","صياغة رسمية دقيقة","تحديد تدابير السلامة عند وجود تجمع"]
+    },
+    director: {
+      title: "مذكرة داخلية إلى الإدارة/المدير",
+      focus: ["قرار","سبب","تأثير","اقتراح حل","تحديد المطلوب"],
+      risk: ["عدم تحديد المطلوب (قرار/موافقة)","نقص بيانات التأثير","غياب بدائل/حلول"],
+      compliance: ["تحديد المطلوب بوضوح","ذكر سبب القرار وأثره","اقتراح حل قابل للتنفيذ"]
+    },
+    other: {
+      title: "إشعار إلى جهة أخرى",
+      focus: ["تحديد الجهة","تحديد الهدف","وضوح المطلوب"],
+      risk: ["عدم تحديد من المخاطَب","غياب CTA (المطلوب)","صياغة عامة غير دقيقة"],
+      compliance: ["تحديد المخاطَب","تحديد المطلوب","ذكر وسيلة تواصل"]
+    }
+  };
+
+  const Style = {
+    admin: { header: "وثيقة إخبار/مراسلة تنظيمية", footerHint: "هذه الوثيقة داخلية/تنظيمية وتُعتمد كمرجع عند الاقتضاء." },
+    ministry: { header: "مراسلة رسمية وفق الصياغة الإدارية", footerHint: "يُعتدّ بهذه المراسلة ضمن الضوابط التنظيمية، ويُرجى التقيد بما ورد أعلاه." },
+    international: { header: "Official Notice / Administrative Communication", footerHint: "Please consider this notice as an official reference for coordination and compliance." }
+  };
+
+  return {
+    tonePack: Tone[tone] || Tone.formal,
+    audiencePack: Audience[audience] || Audience.other,
+    stylePack: Style[levelStyle] || Style.admin
+  };
+}
+
+/* ======================= Scoring ======================= */
+function computeCompleteness(data){
+  const essentials = [
+    ["topic","موضوع الإخبار"],["date","التاريخ"],["time","التوقيت"],["place","المكان"],
+    ["reason","السبب/الخلفية"],["action","المطلوب من المتلقي"],["issuer","جهة الإصدار/التوقيع"],
+  ];
+  const missing = [];
+  for(const [k, label] of essentials){
+    if(!clean(data[k])) missing.push(label);
+  }
+  const extraWanted = [];
+  if(data.audience==="authority" && !clean(data.ref)) extraWanted.push("رقم المرجع (مهم للجهات الرسمية)");
+  if((data.type==="request" || data.type==="warning") && !clean(data.contact)) extraWanted.push("وسيلة التواصل (مهمة للطلبات/التنبيهات)");
+  if((data.audience==="parents" || data.audience==="footballParents") && !clean(data.level)) extraWanted.push("الفئة/المستوى (يسهل الاستهداف)");
+  const completenessPct = Math.round(((essentials.length - missing.length) / essentials.length) * 100);
+  return { missing, extraWanted, completenessPct };
+}
+
+function computeRisk(data, completeness){
+  let score = 0;
+  score += Math.min(10, completeness.missing.length * 2);
+  if(data.type==="request") score += 3;
+  if(data.type==="warning") score += 4;
+  if(data.audience==="authority") score += 4;
+  if(data.audience==="director") score += 2;
+  if(data.audience==="footballParents") score += 1;
+  if(!clean(data.contact)) score += 1;
+  if(data.audience==="authority" && !clean(data.ref)) score += 2;
+
+  const pct = Math.max(0, Math.min(100, Math.round((score/22)*100)));
+  let level = "low", label="منخفض";
+  if(pct >= 65){ level="high"; label="مرتفع"; }
+  else if(pct >= 35){ level="mid"; label="متوسط"; }
+  return { score, pct, level, label };
+}
+
+function computeQuality(data, completeness, risk){
+  let q = 0;
+
+  const c = completeness.completenessPct;
+  q += (c/100)*4.0;
+
+  let clarity = 0;
+  if(clean(data.topic)) clarity += 1;
+  if(clean(data.reason) && clean(data.reason).length >= 25) clarity += 1;
+  if(clean(data.action) && clean(data.action).length >= 20) clarity += 1;
+  q += (clarity/3)*2.0;
+
+  let formality = 0;
+  if(data.tone==="veryFormal") formality += 1;
+  if(data.tone==="formal") formality += 0.8;
+  if(data.levelStyle==="ministry") formality += 1;
+  if(data.levelStyle==="international") formality += 0.9;
+  if(data.levelStyle==="admin") formality += 0.8;
+  q += Math.min(2.0, formality);
+
+  let compliance = 0;
+  if(clean(data.date) && clean(data.time) && clean(data.place)) compliance += 1;
+  if(clean(data.issuer)) compliance += 1;
+  if(data.audience==="authority"){
+    if(clean(data.ref)) compliance += 1;
+  } else {
+    if(clean(data.contact)) compliance += 0.5;
+  }
+  q += Math.min(2.0, compliance);
+
+  q -= (risk.pct/100)*1.5;
+  q = Math.max(0, Math.min(10, q));
+
+  const q10 = Math.round(q * 10) / 10;
+  let level="good", label="ممتازة";
+  if(q10 < 4.5){ level="bad"; label="ضعيفة"; }
+  else if(q10 < 7.5){ level="ok"; label="متوسطة"; }
+  const pct = Math.round((q10/10)*100);
+
+  return {
+    q10, pct, level, label,
+    breakdown:{
+      completeness: Math.round((c/100)*10)/10,
+      clarity: Math.round(((clarity/3)*10))/10,
+      formality: Math.round((Math.min(2.0, formality))*10)/10,
+      compliance: Math.round((Math.min(2.0, compliance))*10)/10
+    }
+  };
+}
+
+/* ======================= Text generation ======================= */
+function typeLabel(type){
+  return ({info:"إخبار", request:"طلب", invite:"دعوة", warning:"تنبيه/إجراء تنظيمي"})[type] || "إخبار";
+}
+
+function officialTemplate(data, profile, analysis, risk, quality){
+  const { tonePack, audiencePack, stylePack } = profile;
+
+  const refLine = clean(data.ref) ? `المرجع: ${data.ref}\n` : "";
+  const levelLine = clean(data.level) ? `• الفئة/المستوى: ${data.level}\n` : "";
+  const contactLine = clean(data.contact) ? `للتواصل: ${data.contact}\n` : "";
+
+  const headerAdmin = `${stylePack.header}\n${audiencePack.title}\n`;
+
+  const intro = `${tonePack.open}
+${refLine}• نوع الإخبار: ${typeLabel(data.type)}
+• الموضوع: ${data.topic}
+• التاريخ: ${data.date}
+• التوقيت: ${data.time}
+• المكان: ${data.place}
+${levelLine}
+**الخلفية/السبب:**
+${data.reason}
+
+**المطلوب من المعنيين:**
+${data.action}
+
+${contactLine}
+${tonePack.close}`;
+
+  let footer = "";
+  if(data.levelStyle==="ministry"){
+    footer = `\n${stylePack.footerHint}\nحرّر بتاريخ: ${data.date}\nالإمضاء: ${data.issuer}\n`;
+  }else if(data.levelStyle==="international"){
+    footer = `\n${stylePack.footerHint}\nIssued on: ${data.date}\nSigned: ${data.issuer}\n`;
+  }else{
+    footer = `\n${stylePack.footerHint}\nحرّر بتاريخ: ${data.date}\nالجهة: ${data.issuer}\n`;
+  }
+
+  const warn = analysis.missing.length
+    ? `\n⚠️ ملاحظة إدارية: ينقصك (${analysis.missing.join("، ")}) لاستكمال ملف رسمي دون لبس.\n`
+    : "";
+
+  const qualitySeal = `\n—\nمؤشر الجودة: ${quality.q10}/10 (${quality.label}) | مؤشر المخاطر: ${risk.label} (${risk.pct}%)`;
+
+  return (headerAdmin + "\n" + intro + footer + warn + qualitySeal).trim();
+}
+
+function waTemplate(data){
+  const lvl = clean(data.level) ? ` | 🎯 ${data.level}` : "";
+  const contact = clean(data.contact) ? `\n☎ ${data.contact}` : "";
+  return `📣 ${data.topic}
+📅 ${data.date} | ⏰ ${data.time}
+📍 ${data.place}${lvl}
+📝 ${data.action}${contact}
+— ${data.issuer}`.trim();
+}
+
+/* ======================= Render meters + analysis ======================= */
+function setMeter(fillId, labelId, percentId, pct, levelClass, labelText){
+  const fill = document.getElementById(fillId);
+  fill.style.width = pct + "%";
+  fill.className = "fill " + levelClass;
+  document.getElementById(labelId).textContent = labelText;
+  document.getElementById(percentId).textContent = pct + "%";
+}
+
+function analyzeTips(data, profile, completeness, risk, quality){
+  const { audiencePack } = profile;
+  const tips = [];
+
+  if(!clean(data.contact)) tips.push("أضف وسيلة تواصل لتقليل الاستفسارات وتثبيت قناة الرد.");
+  if(data.type==="request") tips.push("حدد بالضبط: ماذا تطلب؟ (ترخيص/موافقة/دعم) + أجل الرد + الجهة المخولة.");
+  if(data.type==="warning") tips.push("حدد الإجراء التنظيمي بدقة + ما يترتب عنه + تاريخ بدء سريان الإجراء.");
+  if(data.audience==="authority") tips.push("للجهات الرسمية: أضف المرجع + (عند وجود تجمع) تدابير السلامة وتقدير الحضور ومسؤول السلامة.");
+  if(data.audience==="footballParents") tips.push("لأولياء كرة القدم: أضف وقت الحضور قبل الموعد + التجهيزات المطلوبة + نقطة الالتقاء إن وجدت.");
+  if(data.audience==="club") tips.push("للنادي: أضف اسم/وظيفة مسؤول التنسيق + الموارد/اللوجستيك المطلوبة.");
+  if(data.audience==="director") tips.push("للإدارة: أضف أثر القرار (على البرنامج/الموارد) + اقتراح بديل/حل.");
+
+  if(risk.level==="high") tips.push("مخاطر مرتفعة: راجع الصياغة واطلب اعتماداً/توقيعاً قبل النشر، وتأكد من توحيد التاريخ/التوقيت/المكان.");
+  else if(risk.level==="mid") tips.push("مخاطر متوسطة: حسّن الوضوح في السبب والمطلوب، وأضف وسيلة تواصل أو مرجع عند الحاجة.");
+  else tips.push("مخاطر منخفضة: ممتاز، قم بمراجعة أخيرة للتواريخ والتنسيق ثم اعتمد الوثيقة.");
+
+  const missingBlock = completeness.missing.length ? ("- " + completeness.missing.join("\n- ")) : "- لا توجد نواقص أساسية.";
+  const extraBlock = completeness.extraWanted.length ? ("- " + completeness.extraWanted.join("\n- ")) : "- لا توجد عناصر إضافية ملحة.";
+  const riskBlock = ("- " + audiencePack.risk.join("\n- "));
+  const focusBlock = audiencePack.focus.join("، ");
+
+  const breakdown = quality.breakdown;
+  const scoreExplain = `تفصيل التقييم:
+- اكتمال: ${breakdown.completeness} / 4
+- وضوح: ${breakdown.clarity} / 2
+- رسمية: ${breakdown.formality} / 2
+- امتثال: ${breakdown.compliance} / 2
+(خصم حسب المخاطر)`;
+
+  return `🎯 تركيز هذه الجهة: ${focusBlock}
+
+✅ تشخيص سريع:
+- اكتمال المعطيات: ${completeness.completenessPct}%.
+- مؤشر المخاطر: ${risk.label} (${risk.pct}%).
+- جودة الإخبار: ${quality.q10}/10 (${quality.label}).
+
+⚠️ نواقص أساسية:
+${missingBlock}
+
+➕ عناصر يُنصح بها:
+${extraBlock}
+
+🧯 مخاطر سوء الفهم المتوقعة:
+${riskBlock}
+
+🏆 ${scoreExplain}
+
+🛠️ توصيات تنفيذية:
+- ${tips.join("\n- ")}`.trim();
+}
+
+/* ======================= Main action ======================= */
+function analyzeAndGenerate(){
+  const audience = clean(document.getElementById("audience").value);
+  const type = clean(document.getElementById("type").value);
+  const tone = clean(document.getElementById("tone").value);
+  const levelStyle = clean(document.getElementById("levelStyle").value);
+
+  const data = {
+    audience, type, tone, levelStyle,
+    topic: clean(document.getElementById("topic").value),
+    date: clean(document.getElementById("date").value),
+    time: clean(document.getElementById("time").value),
+    place: clean(document.getElementById("place").value),
+    level: clean(document.getElementById("level").value),
+    reason: clean(document.getElementById("reason").value),
+    action: clean(document.getElementById("action").value),
+    issuer: clean(document.getElementById("issuer").value),
+    contact: clean(document.getElementById("contact").value),
+    ref: clean(document.getElementById("ref").value),
+  };
+
+  const profile = buildProfile(audience, tone, levelStyle);
+  const completeness = computeCompleteness(data);
+  const risk = computeRisk(data, completeness);
+  const quality = computeQuality(data, completeness, risk);
+
+  const audienceLabels = {
+    parents:"أولياء الأمور",
+    footballParents:"أولياء تلاميذ كرة القدم",
+    club:"النادي / الشريك",
+    authority:"السلطة / الجهات الرسمية",
+    director:"الإدارة/المدير",
+    other:"جهة أخرى"
+  };
+
+  document.getElementById("sumAudience").textContent = audienceLabels[audience] || audience;
+  document.getElementById("sumTopic").textContent = data.topic || "—";
+  document.getElementById("sumDate").textContent = data.date || "—";
+  document.getElementById("sumPlace").textContent = data.place || "—";
+  document.getElementById("quickBox").style.display = "block";
+
+  setMeter("riskFill","riskLabel","riskPercent", risk.pct, risk.level, `مخاطر: ${risk.label}`);
+  setMeter("qualityFill","qualityLabel","qualityPercent", quality.pct, quality.level, `جودة الإخبار: ${quality.q10}/10 (${quality.label})`);
+
+  document.getElementById("bComplete").textContent = completeness.completenessPct + "%";
+  document.getElementById("bClarity").textContent = (quality.breakdown.clarity >= 1.4) ? "قوي" : (quality.breakdown.clarity >= 0.9 ? "متوسط" : "ضعيف");
+  document.getElementById("bFormality").textContent = (quality.breakdown.formality >= 1.6) ? "عالٍ" : (quality.breakdown.formality >= 1.1 ? "متوسط" : "منخفض");
+  document.getElementById("bCompliance").textContent = (quality.breakdown.compliance >= 1.6) ? "جيد" : (quality.breakdown.compliance >= 1.0 ? "متوسط" : "ضعيف");
+
+  document.getElementById("analysis").textContent = analyzeTips(data, profile, completeness, risk, quality);
+  document.getElementById("official").textContent = officialTemplate(data, profile, completeness, risk, quality);
+  document.getElementById("wa").textContent = waTemplate(data);
+
+  document.getElementById("analysisCard").style.display = "";
+  document.getElementById("officialCard").style.display = "";
+  document.getElementById("waCard").style.display = "";
+
+  bumpStat("generated", audience);
+}
+
+/* ======================= Actions ======================= */
+function copyText(which){
+  const el = document.getElementById(which);
+  const text = el ? el.textContent : "";
+  if(!text) return alert("لا يوجد نص للنسخ بعد.");
+
+  navigator.clipboard.writeText(text)
+    .then(()=>{
+      alert("✅ تم النسخ");
+      if(which==="official") bumpStat("copyOfficial");
+      if(which==="wa") bumpStat("copyWA");
+    })
+    .catch(()=>alert("تعذر النسخ"));
+}
+
+function exportPDF(){
+  if(!document.getElementById("official").textContent.trim()){
+    alert("ولّد النص أولاً قبل التصدير.");
+    return;
+  }
+  bumpStat("exported");
+  window.print();
+}
+
+/* ===========================================================
+printOfficial (UPDATED)
+=========================================================== */
+function printOfficial(){
+  const txt = (document.getElementById("official")?.textContent || "").trim();
+  if(!txt){ alert("ولّد النص الرسمي أولاً قبل الطباعة."); return; }
+
+  const academyName = (localStorage.getItem("academyName") || "").trim();
+  const academyLogo = (localStorage.getItem("academyLogo") || "").trim();
+  const academyPhone = (localStorage.getItem("academyPhone") || "").trim();
+  const academyEmail = (localStorage.getItem("academyEmail") || "").trim();
+  const academyAddr  = (localStorage.getItem("academyAddress") || "").trim();
+
+  const headerName = academyName || "الأكاديمية";
+  const contactLine = [academyPhone, academyEmail, academyAddr].filter(Boolean).join(" | ");
+  const hasLogo = !!academyLogo;
+
+  const html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>طباعة النص الرسمي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 1cm; }
+body{
+  font-family: Cairo, sans-serif;
+  direction: rtl;
+  margin:0;
+  color:#111;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.page{ position:relative; min-height: calc(297mm - 2cm); }
+.header{
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 14px;
+}
+.brand{ display:flex; align-items:center; gap:12px; min-width: 46%; }
+.logo{
+  width:66px; height:66px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #111;
+  background:#fff;
+}
+.brandText h1{ margin:0; font-size: 18px; font-weight: 900; letter-spacing: .2px; }
+.brandText .meta{ margin-top:4px; font-size: 12px; font-weight: 700; color:#111; opacity:.86; line-height:1.4; }
+.docTitle{ text-align:left; min-width: 38%; }
+.docTitle .tag{ display:inline-block; padding:6px 10px; border:1px solid #111; border-radius: 999px; font-weight: 900; font-size: 12px; }
+.docTitle .sub{ margin-top:6px; font-size: 12px; font-weight: 800; opacity:.85; }
+.content{ white-space:pre-line; line-height:1.95; font-weight:700; font-size:14px; }
+.seal{
+  position:absolute; left: 12mm; top: 92mm;
+  width: 62mm; height: 62mm;
+  opacity: 0.10; pointer-events:none;
+  transform: rotate(-10deg);
+}
+.sealLogo{ width:100%; height:100%; object-fit: contain; filter: grayscale(100%); }
+.sealText{
+  width:100%; height:100%;
+  border-radius: 50%;
+  border: 2px dashed #111;
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  background: transparent;
+}
+.sealText:before{
+  content:"";
+  position:absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 1px solid #111;
+  opacity:.9;
+}
+.sealText .inner{ text-align:center; padding: 10px; }
+.sealText .inner b{ display:block; font-size: 13px; font-weight: 900; }
+.sealText .inner small{ display:block; margin-top:6px; font-size: 11px; font-weight: 800; opacity:.9; }
+.footer{
+  margin-top: 14px; padding-top: 10px;
+  border-top: 1px solid #111;
+  font-size: 11px; font-weight: 800;
+  opacity: .85;
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="seal">
+      ${
+        hasLogo
+          ? `<img class="sealLogo" src="${academyLogo}" alt="seal">`
+          : `<div class="sealText"><div class="inner"><b>ختم الأكاديمية</b><small>${escapeHtml(headerName)}</small></div></div>`
+      }
+    </div>
+
+    <div class="header">
+      <div class="brand">
+        ${
+          hasLogo
+            ? `<img class="logo" src="${academyLogo}" alt="logo">`
+            : `<div class="logo" style="display:flex;align-items:center;justify-content:center;font-weight:900;">LOGO</div>`
+        }
+        <div class="brandText">
+          <h1>${escapeHtml(headerName)}</h1>
+          <div class="meta">${escapeHtml(contactLine || "")}</div>
+        </div>
+      </div>
+      <div class="docTitle">
+        <div class="tag">وثيقة رسمية — A4</div>
+        <div class="sub">النص الرسمي (جاهز للطباعة/الأرشفة)</div>
+      </div>
+    </div>
+
+    <div class="content">${escapeHtml(txt)}</div>
+    <div class="footer">تم إصدار هذه الوثيقة آلياً — ${escapeHtml(headerName)}</div>
+  </div>
+  <script>
+    window.onload = function(){ window.print(); window.close(); };
+  <\/script>
+</body>
+</html>`;
+
+  const w = window.open("", "_blank", "width=900,height=650");
+  if(!w){
+    alert("المرجو السماح بفتح نافذة منبثقة للطباعة (Pop-up).");
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+
+  bumpStat("exported");
+}
+
+function clearAll(){
+  ["topic","date","time","place","level","reason","action","issuer","contact","ref"].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value = "";
+  });
+  document.getElementById("analysis").textContent = "";
+  document.getElementById("official").textContent = "";
+  document.getElementById("wa").textContent = "";
+
+  document.getElementById("quickBox").style.display = "none";
+  document.getElementById("analysisCard").style.display = "none";
+  document.getElementById("officialCard").style.display = "none";
+  document.getElementById("waCard").style.display = "none";
+}
+
+/* ======================= IndexedDB (unchanged) ======================= */
+const DB_NAME = "notifyDB_v1";
+const DB_VERSION = 1;
+const STORE_NAME = "records";
+let editingRecordId = null;
+
+function openDB(){
+  return new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+
+    req.onupgradeneeded = (e)=>{
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(STORE_NAME)){
+        const store = db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+        store.createIndex("by_updatedAt", "updatedAt", { unique:false });
+        store.createIndex("by_date", "data.date", { unique:false });
+        store.createIndex("by_audience", "data.audience", { unique:false });
+      }
+    };
+
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+function nowISO(){ return new Date().toISOString(); }
+
+function audienceLabel(key){
+  const labels = {
+    parents:"أولياء الأمور",
+    footballParents:"أولياء تلاميذ كرة القدم",
+    club:"النادي / الشريك",
+    authority:"السلطة / الجهات الرسمية",
+    director:"الإدارة/المدير",
+    other:"جهة أخرى"
+  };
+  return labels[key] || key || "—";
+}
+
+function getCurrentFormData(){
+  return {
+    audience: clean(document.getElementById("audience").value),
+    type: clean(document.getElementById("type").value),
+    tone: clean(document.getElementById("tone").value),
+    levelStyle: clean(document.getElementById("levelStyle").value),
+    topic: clean(document.getElementById("topic").value),
+    date: clean(document.getElementById("date").value),
+    time: clean(document.getElementById("time").value),
+    place: clean(document.getElementById("place").value),
+    level: clean(document.getElementById("level").value),
+    reason: clean(document.getElementById("reason").value),
+    action: clean(document.getElementById("action").value),
+    issuer: clean(document.getElementById("issuer").value),
+    contact: clean(document.getElementById("contact").value),
+    ref: clean(document.getElementById("ref").value),
+  };
+}
+
+function setFormData(data){
+  document.getElementById("audience").value = data.audience || "parents";
+  document.getElementById("type").value = data.type || "info";
+  document.getElementById("tone").value = data.tone || "formal";
+  document.getElementById("levelStyle").value = data.levelStyle || "admin";
+  document.getElementById("topic").value = data.topic || "";
+  document.getElementById("date").value = data.date || "";
+  document.getElementById("time").value = data.time || "";
+  document.getElementById("place").value = data.place || "";
+  document.getElementById("level").value = data.level || "";
+  document.getElementById("reason").value = data.reason || "";
+  document.getElementById("action").value = data.action || "";
+  document.getElementById("issuer").value = data.issuer || "";
+  document.getElementById("contact").value = data.contact || "";
+  document.getElementById("ref").value = data.ref || "";
+  analyzeAndGenerate();
+}
+
+async function addRecord(payload){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.add(payload);
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+async function updateRecord(id, payload){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.put({ ...payload, id });
+    req.onsuccess = ()=> resolve(true);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+async function getAllRecords(){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.getAll();
+    req.onsuccess = ()=> resolve(req.result || []);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+async function getRecordById(id){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.get(id);
+    req.onsuccess = ()=> resolve(req.result || null);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+async function deleteRecord(id){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.delete(id);
+    req.onsuccess = ()=> resolve(true);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+async function clearStore(){
+  const db = await openDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.clear();
+    req.onsuccess = ()=> resolve(true);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+
+/* ======================= UI Actions for Records ======================= */
+async function saveCurrentRecord(){
+  if(!document.getElementById("official").textContent.trim()){
+    analyzeAndGenerate();
+  }
+
+  const data = getCurrentFormData();
+  const outputs = {
+    official: (document.getElementById("official").textContent || "").trim(),
+    wa: (document.getElementById("wa").textContent || "").trim(),
+    analysis: (document.getElementById("analysis").textContent || "").trim()
+  };
+
+  const payload = { data, outputs, createdAt: nowISO(), updatedAt: nowISO() };
+
+  try{
+    if(editingRecordId){
+      const existing = await getRecordById(editingRecordId);
+      const keepCreatedAt = existing?.createdAt || payload.createdAt;
+      await updateRecord(editingRecordId, { ...payload, createdAt: keepCreatedAt, updatedAt: nowISO() });
+      alert("✅ تم تحديث السجل");
+      editingRecordId = null;
+    }else{
+      await addRecord(payload);
+      alert("✅ تم حفظ السجل");
+    }
+    refreshRecords();
+  }catch(e){
+    console.error(e);
+    alert("تعذر الحفظ في IndexedDB");
+  }
+}
+
+async function refreshRecords(){
+  const tbody = document.getElementById("recordsTbody");
+  if(!tbody) return;
+
+  try{
+    let rows = await getAllRecords();
+    rows.sort((a,b)=> (b.updatedAt||"").localeCompare(a.updatedAt||""));
+
+    if(!rows.length){
+      tbody.innerHTML = `<tr><td colspan="8" style="padding:14px;opacity:.85">لا توجد سجلات بعد.</td></tr>`;
+
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r, idx)=>{
+      const d = r.data || {};
+      const updated = (r.updatedAt || "").replace("T"," ").slice(0,19);
+      return `
+      <tr style="border-top:1px solid rgba(255,255,255,.08)">
+        <td style="padding:10px;font-weight:900">${idx+1}</td>
+        <td style="padding:10px">${audienceLabel(d.audience)}</td>
+        <td style="padding:10px">${escapeHtml(d.topic || "—")}</td>
+        <td style="padding:10px">${escapeHtml(d.date || "—")}</td>
+        <td style="padding:10px">${escapeHtml(d.time || "—")}</td>
+        <td style="padding:10px">${escapeHtml(d.place || "—")}</td>
+        <td style="padding:10px;opacity:.9">${escapeHtml(updated || "—")}</td>
+        <td style="padding:10px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="b5" onclick="printRecord(${r.id})">🖨️ طباعة</button>
+            <button class="b2" onclick="editRecord(${r.id})">✏️ تعديل</button>
+            <button class="b4" onclick="removeRecord(${r.id})">🗑️ حذف</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join("");
+
+  }catch(e){
+    console.error(e);
+    tbody.innerHTML = `<tr><td colspan="8" style="padding:14px">تعذر قراءة السجلات.</td></tr>`;
+  }
+}
+
+async function editRecord(id){
+  const rec = await getRecordById(id);
+  if(!rec) return alert("السجل غير موجود.");
+  editingRecordId = id;
+  setFormData(rec.data || {});
+  alert("✏️ تم تحميل السجل للتعديل. بعد تعديلك اضغط (حفظ السجل) لتحديثه.");
+}
+
+async function removeRecord(id){
+  if(!confirm("تأكيد حذف هذا السجل؟")) return;
+  await deleteRecord(id);
+  if(editingRecordId === id) editingRecordId = null;
+  refreshRecords();
+}
+
+async function deleteAllRecords(){
+  if(!confirm("تأكيد حذف جميع السجلات؟")) return;
+  await clearStore();
+  editingRecordId = null;
+  refreshRecords();
+}
+
+async function printRecord(id){
+  const rec = await getRecordById(id);
+  if(!rec) return alert("السجل غير موجود.");
+
+  const outOfficial = document.getElementById("official");
+  const outWA = document.getElementById("wa");
+  const outAnalysis = document.getElementById("analysis");
+
+  if(outOfficial) outOfficial.textContent = rec.outputs?.official || "";
+  if(outWA) outWA.textContent = rec.outputs?.wa || "";
+  if(outAnalysis) outAnalysis.textContent = rec.outputs?.analysis || "";
+
+  document.getElementById("analysisCard").style.display = "";
+  document.getElementById("officialCard").style.display = "";
+  document.getElementById("waCard").style.display = "";
+
+  bumpStat("exported");
+  window.print();
+}
+
+/* ======================= Helpers ======================= */
+function escapeHtml(str){
+  return (str||"").toString()
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* boot */
+renderStats();
+(async function(){
+  try{ await openDB(); }catch(e){ console.error(e); }
+  refreshRecords();
+})();
+</script>
+
+<!-- ============================================================
+UI Language Switcher (AR / FR)
+- No change to your data/IDs/storage logic
+- Injects AR/FR buttons automatically
+- Translates labels/buttons/headings/placeholders/options
+- ✅ PATCH: also translates:
+   1) تحليل إداري متقدم (title + sub)
+   2) النص الرسمي (title + sub)
+   3) السجلات المحفوظة + جدول (th + empty + buttons)
+   4) إحصائيات الاستعمال (title + sub + labels + distribution line)
+============================================================ -->
+<script>
+(function () {
+  const LANG_KEY = "ui-lang";
+  const DEFAULT_LANG = "ar";
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+  const setText = (el, t) => { if (el) el.textContent = t; };
+  const setPH = (id, t) => { const el = document.getElementById(id); if (el) el.placeholder = t; };
+
+  const I18N = {
+    ar: {
+      lang: "ar", dir: "rtl",
+      topTitle: "برنامج الإخبار الاحترافي",
+      topSub: "تحليل إداري متقدم + تقييم جودة + PDF جاهز للطباعة + إحصائيات الاستعمال",
+      miniTitle: "📣 برنامج الإخبار الاحترافي",
+      miniSub: "تحليل إداري متقدم + تقييم جودة (10/10) + إعداد PDF جاهز للطباعة + إحصائيات الاستعمال",
+
+      labels: [
+        "الجهة المستهدفة","نوع الإخبار","مستوى الصياغة","درجة الرسمية","موضوع الإخبار","التاريخ","التوقيت","المكان",
+        "الفئة/المستوى (اختياري)","وسيلة التواصل (اختياري)","السبب/الخلفية","ما المطلوب من المتلقي (Call to Action)",
+        "جهة الإصدار/التوقيع","مرجع/رقم المراسلة (اختياري)"
+      ],
+      placeholders: {
+        topic: "مثال: تغيير توقيت الحصص / مباراة / تأجيل اختبار...",
+        date: "مثال: 2026/02/23",
+        time: "مثال: 18:00 - 19:30",
+        place: "مثال: ملعب الأكاديمية / القاعة...",
+        level: "مثال: U13 / مبتدئين...",
+        contact: "مثال: 06xxxxxxxx / البريد...",
+        reason: "لماذا هذا الإخبار؟ اكتب السبب بشكل واضح...",
+        action: "مثال: الحضور قبل 15 دقيقة / إحضار الوثائق / تأكيد المشاركة...",
+        issuer: "مثال: إدارة الأكاديمية",
+        ref: "مثال: 2026/105"
+      },
+
+      buttons: {
+        gen: "🧠 تحليل متقدم + توليد",
+        copyOfficial: "📋 نسخ النص الرسمي",
+        copyWA: "💬 نسخ واتساب",
+        pdf: "📑 طباعة / PDF (A4)",
+        clear: "🧽 مسح",
+        printOfficial: "🖨️ طباعة الرسمي",
+
+        save: "💾 حفظ السجل",
+        refresh: "🔄 تحديث الجدول",
+        deleteAll: "🧨 حذف الكل",
+
+        resetStats: "♻️ تصفير الإحصائيات",
+
+        tOfficial: "📄 النص الرسمي",
+        tOfficialSub: "جاهز للطباعة/الأرشفة — A4",
+        tWA: "💬 واتساب",
+        tWASub: "نسخة مختصرة وسريعة",
+        tAnalysis: "🧠 تحليل إداري متقدم",
+        tAnalysisSub: "نواقص + مخاطر + توصيات عملية + نقاط امتثال",
+        tRecords: "🗂️ السجلات المحفوظة",
+        tRecordsSub: "تخزين دائم عبر IndexedDB",
+        tStats: "📊 إحصائيات الاستعمال",
+        tStatsSub: "تُحفظ محلياً في المتصفح (localStorage)",
+
+        quick: "🧾 ملخص سريع",
+        quickCols: ["الجهة", "الموضوع", "التاريخ", "المكان"],
+
+        // Table / Stats extra
+        tableTH: ["#", "الجهة", "الموضوع", "التاريخ", "التوقيت", "المكان", "آخر تحديث", "إجراءات"],
+        tableEmpty: "لا توجد سجلات بعد.",
+        rowPrint: "🖨️ طباعة",
+        rowEdit: "✏️ تعديل",
+        rowDel: "🗑️ حذف",
+        statLabels: ["عدد التوليدات","نسخ الرسمي","نسخ واتساب","طباعة/PDF"],
+        distTitle: "توزيع الجهات المستهدفة:",
+        lastTitle: "آخر نشاط:"
+      },
+
+      selects: {
+        audience: [
+          ["parents","أولياء الأمور"],
+          ["footballParents","أولياء تلاميذ كرة القدم"],
+          ["club","النادي / الشريك"],
+          ["authority","السلطة / الجهات الرسمية"],
+          ["director","المدير / الإدارة الداخلية"],
+          ["other","جهة أخرى"]
+        ],
+        type: [
+          ["info","إخبار"],
+          ["request","طلب (ترخيص/موافقة/دعم)"],
+          ["invite","دعوة"],
+          ["warning","تنبيه/إجراء تنظيمي"]
+        ],
+        levelStyle: [
+          ["admin","احترافي إداري"],
+          ["ministry","مستوى وزارة"],
+          ["international","مستوى أكاديمية دولية"]
+        ],
+        tone: [
+          ["veryFormal","رسمي جداً"],
+          ["formal","رسمي"],
+          ["simple","بسيط وواضح"]
+        ]
+      },
+
+      audienceLabels: {
+        parents:"أولياء الأمور",
+        footballParents:"أولياء تلاميذ كرة القدم",
+        club:"النادي / الشريك",
+        authority:"السلطة / الجهات الرسمية",
+        director:"الإدارة/المدير",
+        other:"جهة أخرى"
+      }
+    },
+
+    fr: {
+      lang: "fr", dir: "ltr",
+      topTitle: "Programme de notification professionnel",
+      topSub: "Analyse administrative avancée + évaluation + PDF prêt à imprimer + statistiques d’utilisation",
+      miniTitle: "📣 Programme de notification professionnel",
+      miniSub: "Analyse avancée + qualité (10/10) + PDF prêt à imprimer + statistiques d’utilisation",
+
+      labels: [
+        "Public cible","Type de notification","Niveau de rédaction","Degré de formalité","Objet","Date","Heure","Lieu",
+        "Catégorie/Niveau (optionnel)","Contact (optionnel)","Motif/Contexte","Action demandée (Call to Action)",
+        "Émetteur/Signature","Référence/N° (optionnel)"
+      ],
+      placeholders: {
+        topic: "Ex: changement d’horaire / match / report d’un test...",
+        date: "Ex: 2026/02/23",
+        time: "Ex: 18:00 - 19:30",
+        place: "Ex: terrain de l’académie / salle...",
+        level: "Ex: U13 / débutants...",
+        contact: "Ex: 06xxxxxxxx / email...",
+        reason: "Pourquoi cette notification ? Expliquez clairement le contexte...",
+        action: "Ex: venir 15 min avant / apporter des documents / confirmer la présence...",
+        issuer: "Ex: Administration de l’académie",
+        ref: "Ex: 2026/105"
+      },
+
+      buttons: {
+        gen: "🧠 Analyser + Générer",
+        copyOfficial: "📋 Copier le texte officiel",
+        copyWA: "💬 Copier WhatsApp",
+        pdf: "📑 Imprimer / PDF (A4)",
+        clear: "🧽 Effacer",
+        printOfficial: "🖨️ Imprimer l’officiel",
+
+        save: "💾 Enregistrer",
+        refresh: "🔄 Actualiser",
+        deleteAll: "🧨 Tout supprimer",
+
+        resetStats: "♻️ Réinitialiser stats",
+
+        tOfficial: "📄 Texte officiel",
+        tOfficialSub: "Prêt à imprimer/archiver — A4",
+        tWA: "💬 WhatsApp",
+        tWASub: "Version courte",
+        tAnalysis: "🧠 Analyse administrative avancée",
+        tAnalysisSub: "Manques + risques + recommandations + conformité",
+        tRecords: "🗂️ Enregistrements",
+        tRecordsSub: "Stockage permanent via IndexedDB",
+        tStats: "📊 Statistiques d’utilisation",
+        tStatsSub: "Sauvegardées localement (localStorage)",
+
+        quick: "🧾 Résumé rapide",
+        quickCols: ["Public", "Objet", "Date", "Lieu"],
+
+        // Table / Stats extra
+        tableTH: ["#", "Public", "Objet", "Date", "Heure", "Lieu", "Dernière maj", "Actions"],
+        tableEmpty: "Aucun enregistrement pour le moment.",
+        rowPrint: "🖨️ Imprimer",
+        rowEdit: "✏️ Modifier",
+        rowDel: "🗑️ Supprimer",
+        statLabels: ["Nombre de générations","Copie (officiel)","Copie (WhatsApp)","Impression/PDF"],
+        distTitle: "Répartition des publics :",
+        lastTitle: "Dernière activité :"
+      },
+
+      selects: {
+        audience: [
+          ["parents","Parents"],
+          ["footballParents","Parents (Football)"],
+          ["club","Club / Partenaire"],
+          ["authority","Autorité / Institution"],
+          ["director","Direction / Administration"],
+          ["other","Autre"]
+        ],
+        type: [
+          ["info","Information"],
+          ["request","Demande (autorisation/soutien)"],
+          ["invite","Invitation"],
+          ["warning","Alerte / mesure organisationnelle"]
+        ],
+        levelStyle: [
+          ["admin","Administratif pro"],
+          ["ministry","Style ministère"],
+          ["international","Style international"]
+        ],
+        tone: [
+          ["veryFormal","Très formel"],
+          ["formal","Formel"],
+          ["simple","Simple et clair"]
+        ]
+      },
+
+      audienceLabels: {
+        parents:"Parents",
+        footballParents:"Parents (Football)",
+        club:"Club / Partenaire",
+        authority:"Autorité / Institution",
+        director:"Direction / Administration",
+        other:"Autre"
+      }
+    }
+  };
+
+  function injectLangUI() {
+    if (document.getElementById("langSwitch")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "langSwitch";
+    wrap.style.cssText =
+      "position:fixed; top:20px; right:calc(var(--sidebar-width) + 20px); z-index:1300;" +
+      "display:flex; gap:10px; align-items:center; padding:10px 12px;" +
+      "border-radius:999px; background:rgba(2,6,23,.55);" +
+      "border:1px solid rgba(255,255,255,.12); backdrop-filter: blur(10px);" +
+      "box-shadow: 0 14px 30px rgba(0,0,0,.18);";
+
+    const mkBtn = (txt) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = txt;
+      b.style.cssText =
+        "padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);" +
+        "background:rgba(255,255,255,.08);color:#fff;font-weight:900;cursor:pointer;";
+      return b;
+    };
+
+    const btnAR = mkBtn("AR");
+    const btnFR = mkBtn("FR");
+    btnAR.onclick = () => applyLang("ar");
+    btnFR.onclick = () => applyLang("fr");
+
+    wrap.appendChild(btnAR);
+    wrap.appendChild(btnFR);
+    document.body.appendChild(wrap);
+
+    const media = window.matchMedia("(max-width: 992px)");
+    const adjust = () => { wrap.style.right = media.matches ? "20px" : "calc(var(--sidebar-width) + 20px)"; };
+    media.addEventListener?.("change", adjust);
+    adjust();
+  }
+
+  function translateExtras(dict){
+    // Cards titles/subtitles (analysis/official/records/stats)
+    setText($("#analysisCard .pill"), dict.buttons.tAnalysis);
+    setText($$("#analysisCard .small")[0], dict.buttons.tAnalysisSub);
+
+    setText($("#officialCard .pill"), dict.buttons.tOfficial);
+    setText($$("#officialCard .small")[0], dict.buttons.tOfficialSub);
+
+    setText($("#dbCard .pill"), dict.buttons.tRecords);
+    setText($$("#dbCard .small")[0], dict.buttons.tRecordsSub);
+
+    setText($("#statsCard .pill"), dict.buttons.tStats);
+    setText($$("#statsCard .small")[0], dict.buttons.tStatsSub);
+
+    // Table headers
+    const ths = $$("#dbCard table thead th");
+    if(ths.length >= 8){
+      dict.buttons.tableTH.forEach((t,i)=> setText(ths[i], t));
+    }
+
+    // Empty table message (if empty)
+    const tbody = $("#recordsTbody");
+    if(tbody){
+      const oneRow = tbody.querySelector("tr");
+      const tds = oneRow ? oneRow.querySelectorAll("td") : [];
+      if(tds.length === 1){
+        tds[0].textContent = dict.buttons.tableEmpty;
+      }
+    }
+
+    // Stats labels
+    const statSmalls = $$("#statsCard .summary-item small");
+    if(statSmalls.length >= 4){
+      dict.buttons.statLabels.forEach((t,i)=> setText(statSmalls[i], t));
+    }
+
+    // Rebuild distribution line in chosen language (based on stored stats)
+    try{
+      const s = loadStats();
+      const dist = Object.keys(dict.audienceLabels).map(k=>{
+        const n = (s.audience && s.audience[k]) ? s.audience[k] : 0;
+        return `- ${dict.audienceLabels[k]}: ${n}`;
+      }).join("\n");
+      const last = s.last ? s.last.replace("T"," ").slice(0,19) : "—";
+      const out = `${dict.buttons.distTitle}\n${dist}\n${dict.buttons.lastTitle} ${last}`;
+      const el = $("#stAudienceDist");
+      if(el) el.textContent = out;
+    }catch(e){}
+
+    // Translate record row buttons if table has rows
+    $$("#recordsTbody button").forEach(btn=>{
+      const t = btn.textContent || "";
+      if(t.includes("طباعة") || t.includes("Imprimer")) btn.textContent = dict.buttons.rowPrint;
+      if(t.includes("تعديل") || t.includes("Modifier")) btn.textContent = dict.buttons.rowEdit;
+      if(t.includes("حذف") || t.includes("Supprimer")) btn.textContent = dict.buttons.rowDel;
+    });
+
+    // OPTIONAL: translate existing generated analysis/official text (only when FR)
+    if(dict.lang === "fr"){
+      const analysisEl = $("#analysis");
+      const officialEl = $("#official");
+
+      if(analysisEl && analysisEl.textContent){
+        analysisEl.textContent =
+          analysisEl.textContent
+            .replaceAll("🎯 تركيز هذه الجهة:", "🎯 Priorités pour ce public :")
+            .replaceAll("✅ تشخيص سريع:", "✅ Diagnostic rapide :")
+            .replaceAll("اكتمال المعطيات", "Complétude des données")
+            .replaceAll("مؤشر المخاطر", "Indice de risque")
+            .replaceAll("جودة الإخبار", "Qualité de la notification")
+            .replaceAll("⚠️ نواقص أساسية:", "⚠️ Éléments manquants :")
+            .replaceAll("➕ عناصر يُنصح بها:", "➕ Éléments recommandés :")
+            .replaceAll("🧯 مخاطر سوء الفهم المتوقعة:", "🧯 Risques de mauvaise compréhension :")
+            .replaceAll("🏆 تفصيل التقييم:", "🏆 Détail de la note :")
+            .replaceAll("🛠️ توصيات تنفيذية:", "🛠️ Recommandations :");
+      }
+
+      if(officialEl && officialEl.textContent){
+        officialEl.textContent =
+          officialEl.textContent
+            .replaceAll("وثيقة إخبار/مراسلة تنظيمية", "Document de notification / communication organisationnelle")
+            .replaceAll("إشعار إلى", "Notification à")
+            .replaceAll("تعلن الجهة المصدرة إلى علم كافة المعنيين ما يلي:", "La direction informe les personnes concernées :")
+            .replaceAll("• نوع الإخبار:", "• Type :")
+            .replaceAll("• الموضوع:", "• Objet :")
+            .replaceAll("• التاريخ:", "• Date :")
+            .replaceAll("• التوقيت:", "• Heure :")
+            .replaceAll("• المكان:", "• Lieu :")
+            .replaceAll("الخلفية/السبب:", "Motif/Contexte :")
+            .replaceAll("المطلوب من المعنيين:", "Action demandée :")
+            .replaceAll("للتواصل:", "Contact :")
+            .replaceAll("شكراً لتفهمكم وتعاونكم.", "Merci de votre compréhension et de votre coopération.")
+            .replaceAll("حرّر بتاريخ:", "Rédigé le :")
+            .replaceAll("الجهة:", "Émetteur :")
+            .replaceAll("مؤشر الجودة:", "Indice qualité :")
+            .replaceAll("مؤشر المخاطر:", "Indice risque :");
+      }
+    }
+  }
+
+  function applyLang(lang) {
+    const dict = I18N[lang] || I18N[DEFAULT_LANG];
+    document.documentElement.lang = dict.lang;
+    document.documentElement.dir = dict.dir;
+
+    if (dict.dir === "ltr") {
+      document.body.style.direction = "ltr";
+      $$(".out, .header-box h2, .header-box p, .wrap h2, .wrap p").forEach(el => { el.style.textAlign = "left"; });
+      // Table direction for FR
+      $$("table").forEach(t=> t.style.direction = "ltr");
+    } else {
+      document.body.style.direction = "rtl";
+      $$(".out, .header-box h2, .header-box p, .wrap h2, .wrap p").forEach(el => { el.style.textAlign = ""; });
+      $$("table").forEach(t=> t.style.direction = "rtl");
+    }
+
+    setText($(".header-box h2"), dict.topTitle);
+    setText($(".header-box p"), dict.topSub);
+
+    const miniH2 = $(".wrap .no-print h2");
+    const miniP = $$(".wrap .no-print p")[0];
+    setText(miniH2, dict.miniTitle);
+    setText(miniP, dict.miniSub);
+
+    const labels = $$("label");
+    dict.labels.forEach((t, i) => setText(labels[i], t));
+    Object.entries(dict.placeholders).forEach(([id, ph]) => setPH(id, ph));
+
+    const btns = $$(".card.no-print .btns button");
+    if (btns[0]) setText(btns[0], dict.buttons.gen);
+    if (btns[1]) setText(btns[1], dict.buttons.copyOfficial);
+    if (btns[2]) setText(btns[2], dict.buttons.copyWA);
+    if (btns[3]) setText(btns[3], dict.buttons.pdf);
+    if (btns[4]) setText(btns[4], dict.buttons.clear);
+
+    setText(document.querySelector("#officialCard .no-print"), dict.buttons.printOfficial);
+
+    setText($("#quickBox h3"), dict.buttons.quick);
+    const quickSmalls = $$("#quickBox .summary-item small");
+    dict.buttons.quickCols.forEach((t, i) => setText(quickSmalls[i], t));
+
+    const setOptions = (selectId, items) => {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const map = new Map(items);
+      Array.from(sel.options).forEach(opt => {
+        if (map.has(opt.value)) opt.textContent = map.get(opt.value);
+      });
+    };
+    setOptions("audience", dict.selects.audience);
+    setOptions("type", dict.selects.type);
+    setOptions("levelStyle", dict.selects.levelStyle);
+    setOptions("tone", dict.selects.tone);
+
+    // ✅ PATCH: translate the rest sections too
+    translateExtras(dict);
+
+    localStorage.setItem(LANG_KEY, lang);
+  }
+
+  function boot() {
+    injectLangUI();
+    const saved = localStorage.getItem(LANG_KEY) || DEFAULT_LANG;
+    applyLang(saved);
+
+    // When refreshRecords/renderStats happen later, re-translate extras
+    const origRefresh = window.refreshRecords;
+    if(typeof origRefresh === "function"){
+      window.refreshRecords = async function(){
+        await origRefresh();
+        const dict = I18N[localStorage.getItem(LANG_KEY) || DEFAULT_LANG] || I18N[DEFAULT_LANG];
+        translateExtras(dict);
+      };
+    }
+
+    const origRender = window.renderStats;
+    if(typeof origRender === "function"){
+      window.renderStats = function(){
+        origRender();
+        const dict = I18N[localStorage.getItem(LANG_KEY) || DEFAULT_LANG] || I18N[DEFAULT_LANG];
+        translateExtras(dict);
+      };
+    }
+
+    const origAnalyze = window.analyzeAndGenerate;
+    if(typeof origAnalyze === "function"){
+      window.analyzeAndGenerate = function(){
+        origAnalyze();
+        const dict = I18N[localStorage.getItem(LANG_KEY) || DEFAULT_LANG] || I18N[DEFAULT_LANG];
+        translateExtras(dict);
+      };
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <title>إعدادات النظام | لوحة التحكم</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #020617; --accent: #2563eb; --danger: #ef4444; --success: #10b981;
+            --warning: #f59e0b; --bg: #0f172a; --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc; --text-dim: #94a3b8; --input-bg: #0f172a; --border: rgba(255,255,255,0.1);
+        }
+        [data-theme="light"] {
+            --primary: #1e3a8a; --bg: #f1f5f9; --card-bg: #ffffff;
+            --text-main: #0f172a; --text-dim: #475569; --input-bg: #f8fafc; --border: #e2e8f0;
+        }
+        body {
+            font-family: 'Cairo', sans-serif; background-color: var(--bg);
+            margin: 0; color: var(--text-main); transition: 0.3s;
+        }
+        .top-nav {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+            color: white; padding: 40px 20px; text-align: center; border-bottom: 5px solid var(--accent);
+        }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 20px; }
+        .card {
+            background: var(--card-bg); border-radius: 16px; padding: 25px; margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid var(--border);
+        }
+        .input-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px; }
+        input { 
+            width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 8px; 
+            background: var(--input-bg); color: var(--text-main); box-sizing: border-box; font-family: 'Cairo';
+        }
+        .logo-upload-wrapper { 
+            background: var(--input-bg); border: 2px dashed var(--accent); border-radius: 12px; 
+            padding: 15px; display: flex; align-items: center; gap: 20px; 
+        }
+        .preview-img { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; border: 2px solid var(--accent); }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn { 
+            font-family: 'Cairo'; font-weight: 700; border-radius: 8px; padding: 12px; 
+            cursor: pointer; border: none; transition: 0.3s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-update { background: var(--accent); color: white; }
+        .btn-cancel { background: var(--text-dim); color: white; display: none; } /* مخفي افتراضياً */
+        .btn-delete { background: var(--danger); color: white; margin-top: 20px; }
+        
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: rgba(0,0,0,0.1); border-radius: 8px; }
+        .data-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+        .table-logo { width: 50px; height: 50px; border-radius: 5px; }
+        
+        .edit-badge { background: var(--warning); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-bottom: 10px; display: none; }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <div class="top-nav">
+        <h1><i class="fas fa-id-card"></i> إعدادات هوية الأكاديمية</h1>
+        <p>إدارة بيانات الأكاديمية وتحديثها في جميع صفحات النظام</p>
+    </div>
+
+    <div class="container">
+        <div class="card" id="formCard">
+            <div id="editModeBadge" class="edit-badge"><i class="fas fa-pen"></i> أنت الآن في وضع التعديل</div>
+            <h3><i class="fas fa-edit"></i> <span id="formTitle">إضافة/تعديل البيانات</span></h3>
+            
+            <div class="logo-upload-wrapper">
+                <img id="logoPreview" class="preview-img" src="https://cdn-icons-png.flaticon.com/512/5323/5323982.png">
+                <div style="flex-grow: 1;">
+                    <label style="font-size: 13px; color: var(--text-dim);">شعار الأكاديمية:</label>
+                    <input type="file" id="logoUpload" accept="image/*" onchange="previewImage(this)">
+                </div>
+            </div>
+
+            <div class="input-grid">
+                <input type="text" id="academyName" placeholder="اسم الأكاديمية">
+                <input type="tel" id="academyPhone" placeholder="رقم الهاتف (واتساب)">
+                <input type="email" id="academyEmail" placeholder="البريد الإلكتروني">
+                <input type="text" id="academyAddress" placeholder="الموقع / العنوان">
+            </div>
+
+            <div class="btn-group">
+                <button id="saveBtn" class="btn btn-update" onclick="saveSettings()">
+                    <i class="fas fa-save"></i> <span id="btnText">حفظ البيانات</span>
+                </button>
+                <button id="cancelBtn" class="btn btn-cancel" onclick="cancelEdit()">
+                    <i class="fas fa-times"></i> إلغاء التعديل
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3><i class="fas fa-database"></i> البيانات الحالية</h3>
+                <button class="btn btn-update" style="width: auto; padding: 5px 15px; font-size: 13px;" onclick="enableEditMode()">
+                    <i class="fas fa-pen"></i> تعديل البيانات
+                </button>
+            </div>
+            
+            <table class="data-table">
+                <tbody id="dataTableBody">
+                    </tbody>
+            </table>
+
+            <button class="btn btn-delete" onclick="clearData()">
+                <i class="fas fa-trash"></i> مسح الهوية نهائياً
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const defaultLogo = "https://cdn-icons-png.flaticon.com/512/5323/5323982.png";
+
+        // معاينة الصورة
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => document.getElementById('logoPreview').src = e.target.result;
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // تفعيل وضع التعديل
+        function enableEditMode() {
+            const name = localStorage.getItem('academyName');
+            if(!name) {
+                alert("لا توجد بيانات محفوظة لتعديلها!");
+                return;
+            }
+
+            // تعبئة الحقول بالبيانات المخزنة
+            document.getElementById('academyName').value = name;
+            document.getElementById('academyPhone').value = localStorage.getItem('academyPhone') || "";
+            document.getElementById('academyEmail').value = localStorage.getItem('academyEmail') || "";
+            document.getElementById('academyAddress').value = localStorage.getItem('academyAddress') || "";
+            document.getElementById('logoPreview').src = localStorage.getItem('academyLogo') || defaultLogo;
+
+            // تغيير شكل النموذج
+            document.getElementById('editModeBadge').style.display = "block";
+            document.getElementById('cancelBtn').style.display = "flex";
+            document.getElementById('btnText').innerText = "تحديث البيانات الآن";
+            document.getElementById('formCard').style.borderColor = "var(--warning)";
+            
+            // التمرير للنموذج
+            document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // إلغاء التعديل
+        function cancelEdit() {
+            // تفريغ الحقول
+            document.getElementById('academyName').value = "";
+            document.getElementById('academyPhone').value = "";
+            document.getElementById('academyEmail').value = "";
+            document.getElementById('academyAddress').value = "";
+            document.getElementById('logoPreview').src = defaultLogo;
+            document.getElementById('logoUpload').value = "";
+
+            // إعادة الأزرار لحالتها الطبيعية
+            document.getElementById('editModeBadge').style.display = "none";
+            document.getElementById('cancelBtn').style.display = "none";
+            document.getElementById('btnText').innerText = "حفظ البيانات";
+            document.getElementById('formCard').style.borderColor = "var(--border)";
+        }
+
+        // الحفظ (تحديث أو إضافة)
+        function saveSettings() {
+            const name = document.getElementById('academyName').value;
+            const phone = document.getElementById('academyPhone').value;
+            const email = document.getElementById('academyEmail').value;
+            const address = document.getElementById('academyAddress').value;
+            const logo = document.getElementById('logoPreview').src;
+
+            if(!name) {
+                alert("يرجى إدخال اسم الأكاديمية");
+                return;
+            }
+
+            localStorage.setItem('academyName', name);
+            localStorage.setItem('academyPhone', phone);
+            localStorage.setItem('academyEmail', email);
+            localStorage.setItem('academyAddress', address);
+            localStorage.setItem('academyLogo', logo);
+
+            alert("✅ تم الحفظ والتحديث بنجاح!");
+            cancelEdit(); // لإعادة النموذج لوضعه الطبيعي
+            renderData(); // تحديث الجدول الأسفل
+        }
+
+        // عرض البيانات
+        function renderData() {
+            const name = localStorage.getItem('academyName') || "غير مسجل";
+            const phone = localStorage.getItem('academyPhone') || "غير مسجل";
+            const email = localStorage.getItem('academyEmail') || "غير مسجل";
+            const address = localStorage.getItem('academyAddress') || "غير مسجل";
+            const logo = localStorage.getItem('academyLogo') || defaultLogo;
+
+            document.getElementById('dataTableBody').innerHTML = `
+                <tr><td><b>الشعار</b></td><td><img src="${logo}" class="table-logo"></td></tr>
+                <tr><td><b>الاسم</b></td><td>${name}</td></tr>
+                <tr><td><b>الهاتف</b></td><td>${phone}</td></tr>
+                <tr><td><b>البريد</b></td><td>${email}</td></tr>
+                <tr><td><b>العنوان</b></td><td>${address}</td></tr>
+            `;
+        }
+
+        function clearData() {
+            if(confirm("سيتم حذف هوية الأكاديمية بالكامل، هل أنت متأكد؟")) {
+                localStorage.removeItem('academyName');
+                localStorage.removeItem('academyPhone');
+                localStorage.removeItem('academyEmail');
+                localStorage.removeItem('academyAddress');
+                localStorage.removeItem('academyLogo');
+                location.reload();
+            }
+        }
+
+        window.onload = renderData;
+    </script>
+</body></html>
